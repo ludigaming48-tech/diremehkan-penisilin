@@ -449,6 +449,22 @@ export class World {
       const botMats = botCols.map((c, i) => lam("labBot" + i, () => ({ color: c })));
       // 1. wooden floor over the furrows: y +0.02 sits ABOVE the furrow strips (+0.012) — no z-fight
       lab.add(quadUp(154, 206, 46, 94, 26, 24, 0.02), floorM);
+      // 22. CEILING (v3 fix, cacat 1): the low-angle hook (S1a, camera tilts up 7.6 deg) saw
+      // 45% sky + hills over the 6 m walls — the lab is a room now. Planks, y D0+5.99
+      // (1 cm below the wall tops so no coplanar z-fight). castShadow=false by default,
+      // so the sun still lights the room through it.
+      lab.add(quadDown(153.8, 206.2, 46, 94, 26, 24, 5.99), floorM);
+      // 23. FOREGROUND DRESSING for the hook (S1a): crates + books on the floor along the
+      // S1a view axis (camera (172,59) -> (182,71.5)) — the bottom 45% of the hook frame
+      // was bare planks. Kept low (<=0.8 m) so no head is ever covered; crate B moved
+      // east of the bin (174.5,64.5) so the two never intersect. Verified clear of the
+      // S2a/S2c/S3d/S10b cameras (checkpoint).
+      lab.add(boxGeo(V(174.6, D0, 62.4), V(175.6, D0 + 0.8, 63.4), 2), M.wood); // crate A, on-axis 5 m out
+      lab.add(boxGeo(V(175.7, D0, 65.3), V(176.7, D0 + 0.55, 66.3), 2), M.wood); // crate B, screen-right
+      lab.add(new THREE.BoxGeometry(0.5, 0.06, 0.35), creamM, m4(174.8, D0 + 0.03, 61.85, 0, 0.2, 0));
+      lab.add(new THREE.BoxGeometry(0.45, 0.06, 0.32), botMats[1], m4(174.8, D0 + 0.09, 61.85, 0, -0.15, 0));
+      lab.add(new THREE.BoxGeometry(0.5, 0.06, 0.35), creamM, m4(174.8, D0 + 0.15, 61.85, 0, 0.35, 0));
+      lab.add(new THREE.BoxGeometry(0.45, 0.04, 0.32), creamM, m4(175.35, D0 + 0.15, 61.9, 0, 0, 0.5)); // leaning book
       // 2. side walls + extended back wall (the lab is a room now, not a field)
       lab.add(boxGeo(V(153.8, D0, 46), V(154.2, D0 + 6, 94), 2), M.wall);
       lab.add(boxGeo(V(205.8, D0, 46), V(206.2, D0 + 6, 94), 2), M.wall);
@@ -975,6 +991,15 @@ function quadUp(x0: number, x1: number, z0: number, z1: number, u: number, v: nu
   const y = D0 + dy, g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute([x0, y, z1, x1, y, z1, x1, y, z0, x0, y, z1, x1, y, z0, x0, y, z0], 3));
   g.setAttribute("normal", new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0], 3));
+  g.setAttribute("uv", new THREE.Float32BufferAttribute([0, 0, u, 0, u, v, 0, 0, u, v, 0, v], 2));
+  return g;
+}
+/** downward-facing quad (ceiling): same footprint/UV convention as quadUp, winding
+ *  reversed so the geometric normal is (0,-1,0) — visible from below, invisible from above. */
+function quadDown(x0: number, x1: number, z0: number, z1: number, u: number, v: number, dy = 0) {
+  const y = D0 + dy, g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute([x0, y, z0, x1, y, z0, x1, y, z1, x0, y, z0, x1, y, z1, x0, y, z1], 3));
+  g.setAttribute("normal", new THREE.Float32BufferAttribute([0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0], 3));
   g.setAttribute("uv", new THREE.Float32BufferAttribute([0, 0, u, 0, u, v, 0, 0, u, v, 0, v], 2));
   return g;
 }

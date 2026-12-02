@@ -51,25 +51,71 @@ Bila satu framing di stills test ternyata hero-nya meja/dinding/lantai, UBAH fra
 - Set lab tipis: 1 meja + 6 cawan + 5 botol + 2 labu + 1 dinding + 1 jendela. Di luar itu
   ladang kosong.
 
-## 2. TIGA HUKUM (dari re-study)
+## 2. LIMA HUKUM FINAL (restudy 8 video, `timeless-race/STUDY-8-RESTUDY.md` §5 — target lama ≥10 setup DICABUT)
 
-1. DENSITAS — tiap frame PENUH prop detail bertekstur; tidak ada dinding/lantai datar kosong;
-   permukaan punya detail terlihat; palet SATU keluarga hangat-jenuh, konsisten antar shot
-   (preset day/golden yang sudah ada — JANGAN ubah lights.ts).
-   TARGET TEKSTUR = frame referensi Timeless (lap_var 358–616, edge 7,5–12,5%), BUKAN
-   Kentang v3 (lap_var 221, edge 1,45% — PALING SMOOTH; hasil ukur parent 3 Des 05:16).
-   Bukan resolusi (sama-sama 1080p), bukan kompresi cek (master vs cek 720p CRF 28 cuma beda
-   ~8%) — melainkan DENSITAS DETAIL (referensi 3–8x lebih banyak tepi/tekstur). MAKA:
-   JANGAN kejar setting ketajaman render; kejar DENSITAS DUNIA (prop detail, permukaan
-   bertekstur, tulisan di objek, kerumunan). Cek 720p CRF 28 tetap dipakai (bukan masalah).
-2. VARIASI SHOT — 10 setup BERBEDA (satu per shot, tanpa pengulangan); sub-shot a/b/c/d sudut
-   berbeda; keluarga sudut ≥3 (wide/medium/close-up) + sudut EKSTREM (low angle S1,
-   top-down S6, eye/medium-close S5, OTS/side S3); 2 klaster cepat (S3 lempar, S10 "200").
-   DEFINISI SETUP (koreksi L 05:16): setup dihitung BERBEDA hanya bila KOMPOSISI + AKSI +
-   KONTEN TERLIHAT-nya beda. "Shot sama, kamera beda" (wide yang sama di-dolly/push-in,
-   tokoh sama diam di tempat sama) = SATU setup. Tiap shot harus beda ISINYA, bukan cuma
-   geser kamera. Audit tiap pasangan framing di §4 terhadap definisi ini — dua yang
-   melanggar sudah diperbaiki (S6c, S9a).
+**H1 DENSITAS — target ukur (master 1080p, 5-frame mean, metode restudy §1/§4: frame full-res
+PNG persentil 5/25/50/75/95, lap_var = scipy laplace 4-tetangga, edge% = Sobel magnitude > 120,
+warna = exact unique RGB; skrip ukur: `timeless-race/restudy-8/measure_texture.py`):
+edge% ≥6%, lap_var ≥350, warna ≥100 ribu.** Referensi 1080p mean: edge 8,09%, lap 423,9,
+warna 152.308. Penisilin v2 sendiri 5-frame mean: lap 210,0 / edge 1,90% / warna 58.520 —
+PALING SMOOTH kedua setelah Piramida (1,84%). Perbaikan = isi dunia + **TEKSTUR PER OBJEK**:
+tiap material punya tekstur sendiri — bata (nat), kayu (urat), logam (kilat/pantul), kain
+(anyaman), tanah (butir/jejak), air (riak/kilau), tumbuhan, kerumunan. TIDAK ADA bidang datar
+polos >~25% frame kecuali disengaja sebagai runway/jeda fungsional (~3 dtk). Palet SATU
+keluarga hangat-jenuh, konsisten antar shot (preset day/golden yang sudah ada — JANGAN ubah
+lights.ts). JANGAN kejar setting ketajaman render; kejar DENSITAS DUNIA. Cek 720p CRF 28
+tetap dipakai (bukan masalah — master→cek lap −13,7% mean, edge malah NAIK +30,6% artefak blok).
+**KOREKSI ATAS KLAIM LAMA (restudy §4.3): label "Kentang PALING SMOOTH" DICABUT — Kentang v3
+5-frame mean lap 323,6 / edge 4,64% / warna 86.581, LEBIH BAIK dari 4 dari 5 video kami
+(hanya London mengalahkan); frame tunggal parent kemarin kebetulan frame paling datar.
+Peringatan "Kentang bukan target tekstur" TETAP (masih 1,7× di bawah mean edge referensi) —
+tapi targetnya frame referensi Timeless, bukan Kentang, dan Kentang bukan yang paling smooth.**
+
+**H2 VARIASI SHOT — target: a1 ≥16 setup benar-benar beda per video ~60 dtk (≈1 tiap ~3,7 dtk;
+mean referensi 19,0; terendah 13).** Setup baru = komposisi + aksi + konten terlihatnya beda;
+gerakan kamera saja BUKAN setup baru; perubahan state konten saja (retak→kapur) pada
+komposisi+aksi sama = setup sama. a2 ("shot sama, kamera beda") dilaporkan terpisah, dibatasi.
+Korolari: lokasi sama ≠ shot sama SELAMA staging berubah (dek Cannonballs 7× = 7 setup).
+Keluarga sudut wajib ≥3 (wide/medium/close-up) + satu sudut ekstrem (top-down ATAU low angle
+ATAU head-on tracking ATAU extreme close-up). Dua klaster cepat (3 shot <1 dtk) di dua puncak
+ketegangan (S3 lempar, S10 "200").
+**AUDIT a1 DESAIN INI (hitung sebelum render, §8 checklist butir 1): 27 framing §4, SEMUANYA
+a1 — S1a/b, S2a/b/c, S3a/b/c/d, S4a/b, S5a/b, S6a/b/c, S7a/b, S8a/b, S9a/b/c, S10a/b/c/d
+(masing-masing beda komposisi + aksi; dua pelanggar lama S6c/S9a sudah diperbaiki).
+a2 = 0. Bahkan bila 2 pasangan borderline (S2b/S2c, S9a/S9b) digabung, a1 = 25 ≥ 16.**
+
+**H3 AKTING PER BEAT — target: aksi spesifik cerita di ≥45% segmen (mean referensi ~56%;
+terendah non-race 37,5%).** Aksi = tokoh MELAKUKAN sesuatu yang memajukan beat (tangan +
+objek + gestur + ekspresi besar yang terbaca dalam 1 frame); berdiri/jalan/menunggu TANPA
+tugas = bukan aksi. Pengecualian sah: (a) reaksi ekspresif besar (marah/tertawa/kaget/
+ketakutan); (b) perangkat diagram/X-ray sebagai "aksi benda"; (c) payoff klimaks tanpa tokoh.
+**KEDUA tokoh harus beraksi, bukan satu** (builder Spiral statis di 6/7 kemunculan = cacat).
+Wajah ≥20% tinggi frame di close-up aksi. 1 gag visual tanpa kata + 1 penanda stakes
+diegetik per video bila naskah memungkinkan.
+**AUDIT DESAIN INI: aksi 10/10 shot = 100%; per framing 26/27 = 96% (hanya S6a ECU cawan
+tanpa tokoh — pengecualian sah (b), bukti sains). Fleming + rival + Florey + Chain SEMUA
+beraksi (angkat, lempar, meneteskan, menuang, mengangkat botol, menelan ejekan). Gag:
+menara cawan kotor S1a; stakes diegetik: kalender 1928 + label PENICILLIUM + papan peta.**
+
+**H4 LANDMARK SEBAGAI BUKTI (BARU) — landmark-only ≤~35% segmen DAN tiap shot landmark-only
+harus punya SATU pekerjaan:** bukti berubah-isi / diagram-reveal / payoff / aksi benda /
+kerumunan-menonton-aksi. Larangan: wide pemandangan diam tanpa fungsi, bidang kosong >3 dtk
+tanpa fungsi, shot "menunggu" yang isinya tidak berubah.
+**AUDIT DESAIN INI: landmark-only 2/27 framing = 7,4% (S2a establishing lab — pekerjaan:
+orientasi; S6a ECU cawan — pekerjaan: bukti sains jamur+zona bening); per shot 0/10.
+Keduanya fungsional. "Ladang Kentang" sebagai lokasi utama DIHAPUS (§3, §8).**
+
+**H5 TEKS DIEGETIK = SHOT (BARU) — papan/pelat/label DI DALAM DUNIA membawa fakta cerita +
+teks kinetik 1 kata/scene (putih tebal outline hitam, tengah-bawah, sinkron kata-per-kata
+dengan VO). Diagram = DI DALAM DUNIA (X-ray spiral, ramp 2.2% vs 4.5% di lereng, jalur biru
+top-down) — bukan papan datar di tepi frame. Caption TETAP putih tebal outline hitam —
+JANGAN emas.**
+**AUDIT DESAIN INI: label LYSOL (S4a/b, nampan + botol), PENICILLIUM (S6a ECU + S9a/b),
+kalender 1928 (S2a, S6c), peta perang (terlihat di S2a establishing), bagan pertumbuhan
+(S8b, dinding belakang) — semua di dunia, terbaca di frame. Diagram-as-world: bagan
+pertumbuhan + peta (di dinding lab, bukan papan datar di tepi). (Koreksi geometri pekerja:
+peta di x194 TIDAK BISA se-frame dengan meja B di S7a/S8b — klaim lama "peta di S7a/S8b"
+dibatalkan; peta tetap terlihat di S2a.)**
 3. AKTING — tiap shot ada tokoh MELAKUKAN aksi beat itu (pose + ekspresi + prop). Primitif kit
    yang tersedia (toon.ts): FrontOpts mode stand/march/stroll/sit/fall, expr
    (neutral/stern/grin/laugh/whistle/nervous/shock/relief/dazed/smile/smile_closed/lick),
@@ -132,11 +178,15 @@ YANG DITAMBAHKAN (semua Batch statis, material yang sudah ada: M.wood / M.wall /
     kamera mana pun: tutupi dengan dinding/lantai di atas, atau sembunyikan via visible=false
     di update() seperti fieldBushes (sudah ada polanya — potato bushes disembunyikan untuk
     semua shot). Periksa di stills test: tidak boleh ada pohon lollipop / alur tanah di frame.
-21. CHECKLIST DENSITAS (terukur — hasil ukur parent 3 Des 05:16): ≥30 botol di rak; ≥10 item
-    kecil di atas meja (kertas, tabung, labu, botol); setiap dinding yang terlihat di frame
-    punya ≥2 dressing (rak/poster/kalender/jam); tidak ada bidang datar kosong >2 m di frame
-    mana pun; tulisan terbaca di objek (LYSOL, PENICILLIUM, 1928, ST MARY'S, peta, bagan).
-    Gate ukur ada di §6.5 (lap_var ≥300, edge ≥6% pada stills).
+21. CHECKLIST DENSITAS (terukur — restudy §4, metode 5-frame mean 1080p: edge ≥6% / lap ≥350 /
+    warna ≥100rb; referensi mean 8,09% / 423,9 / 152.308; Penisilin v2 1,90% / 210,0 / 58.520):
+    ≥30 botol di rak; ≥10 item kecil di atas meja (kertas, tabung, labu, botol); setiap
+    dinding yang terlihat di frame punya ≥2 dressing (rak/poster/kalender/jam); tidak ada
+    bidang datar kosong >2 m di frame mana pun; tulisan terbaca di objek (LYSOL, PENICILLIUM,
+    1928, ST MARY'S, peta, bagan). TEKSTUR PER OBJEK (H1 + §8): urat kayu meja (planksHD),
+    nat bata dinding (stoneHD/brickHD — JANGAN M.wood pakai stoneHD), pantul kaca tabung/lab
+    (phong/gloss), kilau cairan di cawan, butir/jejak lantai, anyaman kain celemek.
+    Gate ukur ada di §6.5.
 
 ## 4. PETA SHOT v3 (story.ts CAMS + DOF) — 10 shot, 14+ framing, 0 pengulangan setup
 
@@ -398,14 +448,15 @@ adalah posisi BERDIRI; kamera yang membuatnya terbaca sebagai aksi.
   terpotong tepi, (f) tidak ada pohon lollipop/alur ladang di frame. Bandingkan dengan
   frame referensi Timeless (garasi padat) — bila satu framing hero-nya meja/dinding,
   perbaiki (jangan loloskan).
-- METRIK DENSITAS (baru, hasil ukur parent 3 Des 05:16 — referensi S1 lap_var 358 / edge
-  7,53% / 24.826 warna; S8 lap_var 616 / edge 12,53% / 22.536 warna; Karet-ban master
-  241,6 / 2,27% / 15.564 warna; Kentang v3 221 / 1,45% / 2.899 warna): ukur lap_var
-  (varians Laplacian) + % piksel tepi (Sobel) + jumlah warna unik pada stills test DAN
-  final dengan skrip Python numpy (tanpa OpenCV bila tak ada). Target mendekati referensi:
-  lap_var ≥300, edge ≥6%, warna ≥12.000. Bila stills test <200 / <3% / <8.000 warna,
-  dunia masih terlalu polos — TAMBAH prop/tekstur/tulisan SEBELUM full run. JANGAN
-  menaikkan ketajaman via setting render (bukan itu penyebabnya).
+- METRIK DENSITAS (baru, restudy §4 — metode 5-frame mean 1080p, skrip
+  `timeless-race/restudy-8/measure_texture.py`: frame full-res PNG persentil 5/25/50/75/95,
+  lap_var = scipy laplace 4-tetangga, edge% = Sobel magnitude > 120, warna = exact unique
+  RGB): ukur pada stills test DAN final. Target: **edge% ≥6%, lap_var ≥350, warna ≥100 ribu**
+  (referensi 1080p mean 8,09% / 423,9 / 152.308; Penisilin v2 1,90% / 210,0 / 58.520).
+  Bila stills test <3% / <200 / <60.000, dunia masih terlalu polos — TAMBAH prop/tekstur/
+  tulisan SEBELUM full run. JANGAN menaikkan ketajaman via setting render (bukan itu
+  penyebabnya). CATATAN: angka warna parent lama (frame tunggal ~25 rb) TIDAK bisa
+  direproduksi dan JANGAN dipakai — metode restudy yang konsisten di atas yang berlaku.
 - Caption = naskah persis di frame cek (kata kunci: 1928, Penicillium, 200, Lysol).
 - Tulis `REBUILD-V3-CHECKPOINT.md` + perbarui `QA-V2-REPORT.md`? TIDAK — tulis
   `QA-V3-REPORT.md` baru (format sama seperti QA-V2-REPORT.md).
@@ -420,3 +471,60 @@ adalah posisi BERDIRI; kamera yang membuatnya terbaca sebagai aksi.
   yang TIDAK BISA dianimasikan kit + yang didekati) + link cek (atau "link gagal, file lokal").
 - Bila test run gagal 2× berturut-turut atau full run gagal, laporkan SEGERA dengan status +
   log error — jangan diam.
+
+## 8. RENDER HOLD + KOREKSI §8 (MENUNGGU CEK L ATAS PILOT KARET-BAN v2) — status 3 Des 05:59
+
+**RENDER HOLD (perintah parent 05:59): lanjutkan kerja persiapan (world/script/staging/QA prep,
+termasuk test run 30 frame sebagai validasi), TAPI JANGAN trigger render final Actions (full run)
+sampai koreksi §8 Penisilin + verdict L atas pilot Karet-ban v2 diteruskan oleh parent.
+Alasan: bila formula berubah dari hasil cek pilot, render final yang sudah jalan harus diulang.
+Bila full run sudah terlanjur ter-trigger SEBELUM pesan hold sampai, laporkan apa adanya di
+`REBUILD-V3-CHECKPOINT.md` (run ID + status) — jangan sembunyikan.**
+
+### 8.1 Koreksi §8 Penisilin v3 (restudy §8 — MENUNGGU, belum berlaku final)
+- TAMBAH setup baru, target a1 ≥16: LAB (meja lab + tabung + mikroskop + cawan + rak + jendela
+  lab) — HAPUS "ladang Kentang" (field wide + furrow) sebagai lokasi utama.
+- TAMBAH aksi tangan per beat: Fleming mengangkat cawan, meneteskan, mengusap jamur, menulis
+  label. Cawan Petri = PROP AKTING, bukan objek diam.
+- UBAH dish close-up: beri konteks tangan + alat di frame (jangan ECU piring kosong saja);
+  "jamur membunuh bakteri" dibaca lewat aksi.
+- FIX rival terpotong tepi kanan (1,5 dtk terakhir) → staging ulang two-shot.
+- TAMBAH wajah ≥20% frame di close-up aksi; ekspresi berubah per beat.
+- TAMBAH tekstur: urat kayu meja, pantul kaca tabung, kilau cairan, nat bata.
+- HAPUS starburst acak f1560 → ganti efek yang terikat aksi (kilau saat jamur bekerja).
+
+### 8.2 Status desain ini terhadap §8 (audit koordinator 05:59 — sudah tercakup vs konflik)
+SUDAH TERCAKUP di desain: lab interior lengkap (§3, 20+ elemen); "ladang Kentang" dihapus
+(§3 butir 20); aksi tangan per beat (§4/§5: angkat, lempar, meneteskan, menuang, mengangkat
+botol); rival two-shot S10d tanpa potong tepi; wajah ≥20% di CU (§4 S1b/S5b/S9b/S10c);
+tekstur urat kayu/pantul kaca/kilau cairan/nat bata (§3 butir 21).
+**DUA KONFLIK yang menunggu putusan §8 final:**
+(a) S6a ECU cawan top-down TANPA karakter — §8 minta dish close-up punya konteks tangan +
+alat, bukan ECU piring kosong. Desain ini membelanya sebagai pengecualian sah H3(b)
+(bukti sains, seperti ECU roda referensi) + dipasangkan S9a (cawan diangkat ke cahaya,
+ada tangan). Bila §8 final tetap menuntut konteks tangan di S6a, ubah S6a: tangan Fleming
+masuk frame dari bawah memegang tepi cawan (fxPetri + tangan, kamera tetap top-down ~65°).
+(b) Starburst/twist burst f1542–1567 (§5 S10b, "sudah ada") — §8 minta HAPUS starburst acak
+f1560, ganti kilau terikat aksi (kilau saat jamur bekerja). Bila §8 final menegaskan,
+ganti burst itu dengan ring/kilau di cawan meja saat "200" (f1542) — JANGAN pertahankan
+starburst acak.
+**Persiapan yang boleh jalan sekarang:** buat burst S10b MUDAH diganti (satu flag/parameter
+di story.ts), dan S6a MUDAH diberi tangan (posisi tangan sudah disiapkan di staging) —
+supaya saat §8 final sampai, perubahannya tinggal 1 commit, bukan rework.
+
+### 8.3 Checklist pra-render baru (restudy §8 — berlaku penuh setelah §8 sampai)
+1. Hitung a1 SEBELUM render: target ≥16; laporkan a1/a2 di checkpoint. → **Audit desain:
+   a1 = 27, a2 = 0 (§2 H2).**
+2. Hitung aksi spesifik: target ≥45% segmen; tiap beat = 1 aksi tangan + 1 ekspresi. →
+   **Audit desain: 10/10 shot = 100%; 26/27 framing = 96% (§2 H3).**
+3. LARANGAN: bidang datar polos >25% frame; tokoh terpotong tepi; tokoh <5% frame tanpa
+   fungsi; wide lokasi sama >2× tanpa staging baru. → **Audit desain: tidak ada bidang
+   datar >25% (lab penuh prop); S10d two-shot penuh tanpa potong tepi; tokoh terkecil
+   (S2a establishing) punya fungsi orientasi; lokasi lab dipakai 27× tapi staging baru
+   tiap framing (korolari H2: lokasi sama ≠ shot sama).**
+4. Tekstur per objek: tiap material (bata/kayu/logam/kain/tanah/air) punya tekstur sendiri
+   — cek di still frame pra-render. → **§3 butir 21; gate ukur §6.5.**
+5. Diagram = di dalam dunia (pola: magnetron Microwave, X-ray Spiral, GRANIT London). →
+   **Bagan pertumbuhan + peta di dinding lab (§2 H5).**
+6. Teks diegetik: papan/label di dunia membawa fakta; teks kinetik 1 kata/scene. →
+   **LYSOL, PENICILLIUM, 1928, peta, bagan (§2 H5).**

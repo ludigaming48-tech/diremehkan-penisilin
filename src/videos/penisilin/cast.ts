@@ -13,7 +13,7 @@ import {
 } from "./toon";
 import {
   FPS, D0, FILES, ROW_GAP, COUNT, PARK, FIELD, GATE, SQUARE, SHOTS, SNAP, DROP0, DROP1, DROP_H, V3, front, marchPhase, stomp, deckY, dropW, dropU, shapeZ,
-  smooth, clamp01, dishArc, BridgeState,
+  smooth, clamp01, dishArc, BridgeState, S6A_HAND, TWIST_BURST,
 } from "./story";
 import { LIGHTS } from "./lights";
 import { NOINK } from "./ink";
@@ -494,11 +494,14 @@ export const stage = (id: number, t: number, b: BridgeState, cam: CamInfo): Stag
     if (t < 55 / 30) {
       place(FLEM, 179, 71.5, { mode: "stand", expr: "stern", wave: 1 });
       place(PRYCE, 181.6, 72, { mode: "stand", expr: "laugh" });
-      petri(179.4, D0 + 2.5, 70.8, 0.55);
+      // v3 fix (cacat 2): the dish sits ON the raised hand (hand = char + cam.right*0.33,
+      // y D0+2.1; dish = hand + 0.35 up) — the old fixed point floated 9% up-left of the
+      // head. w0.8 so it reads at 14 m (old w0.55 = 7%W, a speck on the hook).
+      petri(179 + cam.right.x * 0.33, D0 + 2.45, 71.5 + cam.right.z * 0.33, 0.8);
     } else {
       place(FLEM, 180, 71.5, { mode: "stand", expr: "nervous", headTilt: 6 });
       place(PRYCE, 181.6, 72, { mode: "stand", expr: "laugh" });
-      petri(179.5, D0 + 1.3, 70.2, 0.5);
+      // v3 fix: NO dish in S1b — pure face CU (a dish cannot fit a 2 m CU without covering the face).
     }
   } else if (id === 2) { // 1928: Fleming walks in (f200-284, east -> west across the frame), lifts the dish on "mendapati"
     const lift = t >= 289 / 30 - L;
@@ -506,16 +509,20 @@ export const stage = (id: number, t: number, b: BridgeState, cam: CamInfo): Stag
       place(FLEM, 186, 71.5, { mode: "stand", expr: "neutral" });
     } else if (t < 284 / 30) {
       const u = smooth((t - 200 / 30) / (84 / 30));
-      const x = 186 - 7 * u;
+      // v3 fix (cacat 2, solver-verified): the march ends at 179.7, not 179 — at 179 the
+      // head lands at 81% and the lifted dish at 91% (frame edge); at 179.7 the head is
+      // at 63%, the dish above the hand at 72%, PRYCE at 14% — and the S2b walk ends at
+      // 83% instead of 93% (nearly off-frame).
+      const x = 186 - 6.3 * u;
       const ph = q((((t - 200 / 30) * 2) % 1 + 1) % 1, 120);
       const view = viewOf(cam, x, 71.5, -1, 0);
       place(FLEM, x, 71.5, { mode: "march", phase: ph, expr: "neutral" },
         { mode: "march", phase: ph, stride: 0.78 * view.fs }, view);
     } else {
-      place(FLEM, 179, 71.5, { mode: "stand", expr: lift ? (t < 320 / 30 ? "shock" : "grin") : "neutral", wave: lift ? 1 : undefined });
+      place(FLEM, 179.7, 71.5, { mode: "stand", expr: lift ? (t < 320 / 30 ? "shock" : "grin") : "neutral", wave: lift ? 1 : undefined });
     }
     place(PRYCE, 182, 72, { mode: "stand", expr: "neutral" });
-    if (lift) petri(179.4, D0 + 2.5, 70.8, 0.6);
+    if (lift) petri(179.7 + cam.right.x * 0.33, D0 + 2.45, 71.5 + cam.right.z * 0.33, 0.5); // dish on the raised hand
   } else if (id === 3) { // EJEKAN: colleagues laugh, Fleming stands his ground; COL1 throws the dish in the bin
     if (t < 394 / 30) { // S3a: side 3/4, Fleming in profile facing screen-right, colleagues laughing
       place(FLEM, 179, 71.5, { mode: "stand", expr: "stern" }, { mode: "stand", expr: "stern" }, { side: true, mirror: false });
@@ -545,8 +552,11 @@ export const stage = (id: number, t: number, b: BridgeState, cam: CamInfo): Stag
     place(COL1, 176.8, 72, { mode: "stand", expr: "stern" });
     place(COL2, 181.8, 72, { mode: "stand", expr: "stern" });
     if (t >= 493 / 30) {
+      // v3 fix (cacat 2): held dish starts at (179.44, D0+1.94, 68.48) — (30%, 42%) 46%W,
+      // head at (76%, 50%), 10% gap — then lowers to the bench f540-574. The old path
+      // started 0.6 m from the lens (298%W) and ended off-frame left (-31%).
       const k = smooth((t - 540 / 30) / (34 / 30)); // dish lowers to the bench f540-574
-      petri(179.8 + (180.6 - 179.8) * k, D0 + 1.85 + (1.15 - 1.85) * k, 70.2 + (70 - 70.2) * k, 0.6);
+      petri(179.44 + (179.8 - 179.44) * k, D0 + 1.94 + (1.15 - 1.94) * k, 68.48 + (70 - 68.48) * k, 0.45);
     }
   } else if (id === 5) { // PENASARAN: Fleming leans over the microscope, spark on "penasaran"; ring blooms on "mati"
     if (t < 625 / 30) { // S5a: side view, leaning (push 0.55) toward the microscope at the east end
@@ -561,7 +571,11 @@ export const stage = (id: number, t: number, b: BridgeState, cam: CamInfo): Stag
       }
     }
   } else if (id === 6) { // PENAMAAN: top-down dish, then Fleming names it, then the failure (low angle, dust)
-    if (t < 838 / 30) { // S6b: grin on "penisilin", burst, then neutral + head down from f792
+    if (t < 747 / 30) { // S6a: dish ECU, no character — §8 PREP: with S6A_HAND, Fleming's hand
+      // enters from the bottom edge (stands at (180.6, 68.0), wave=1; hand ~(78%, 97%),
+      // head just out of frame below). Default (flag off): nobody staged, as designed.
+      if (S6A_HAND) place(FLEM, 180.6, 68.0, { mode: "stand", expr: "neutral", wave: 1 });
+    } else if (t < 838 / 30) { // S6b: grin on "penisilin", burst, then neutral + head down from f792
       const fail = t >= 792 / 30;
       place(FLEM, 179, 71.5, { mode: "stand", expr: fail ? "neutral" : "grin", headTilt: fail ? 12 : 0 });
       if (t >= 747 / 30 && t < 765 / 30) burst("name", 180.6, D0 + 2.0, 70, 0.7, (t - 747 / 30) / 0.6);
@@ -584,21 +598,31 @@ export const stage = (id: number, t: number, b: BridgeState, cam: CamInfo): Stag
   } else if (id === 8) { // MEMURNIKAN: Florey holds the flask up, burst on "memurnikan"
     place(FLOR, 161, 71.5, { mode: "stand", expr: "grin", wave: 1 });
     place(CHN, 165, 72, { mode: "stand", expr: "grin" });
-    out.fx.push({ key: "flask", cw: 300, ch: 400, draw: fxFlask, x: 161.4, y: D0 + 2.6, z: 70.8, w: 0.7, h: 0.93 });
-    if (t >= 1065 / 30 && t < 1089 / 30) burst("ok", 161.4, D0 + 2.6, 70.8, 0.9, (t - 1065 / 30) / 0.8);
+    // v3 fix (cacat 2): flask above Florey's head (90%, 42%) 19%W, w0.85 — the old
+    // (161.4, 2.6, 70.8) w0.7 sat 6% left of the hand, too small to read as held up.
+    out.fx.push({ key: "flask", cw: 300, ch: 400, draw: fxFlask, x: 161.2, y: D0 + 2.5, z: 70.5, w: 0.85, h: 1.13 });
+    if (t >= 1065 / 30 && t < 1089 / 30) burst("ok", 161.2, D0 + 2.5, 70.5, 0.9, (t - 1065 / 30) / 0.8);
   } else if (id === 9) { // REVEAL: Fleming lifts the dish to the window light, then holds it out; ring on "bening"
     if (t < 1249 / 30) { // S9a: dish up to the light, face tilted up under it
-      place(FLEM, 179, 71.5, { mode: "stand", expr: "grin", wave: 1, headTilt: -12 });
-      petri(179.4, D0 + 2.8, 70.8, 0.6);
+      // v3 fix (cacat 2): dish AT the raised hand (hand = char + cam.right*0.33) with the
+      // pulled-back S9a camera (64.5, fov 40) — (72%, 49%), head below at (61%, 62%),
+      // dish inside the window (backlit). look=+1: pupils screen-right, toward the dish
+      // (the dish is screen-right of the head now, not left as in the old framing).
+      place(FLEM, 179, 71.5, { mode: "stand", expr: "grin", wave: 1, headTilt: -12, look: 1 });
+      petri(179 + cam.right.x * 0.33, D0 + 2.45, 71.5 + cam.right.z * 0.33, 0.6);
     } else if (t < 1383 / 30) { // S9b: hold-dish CU, burst on "Penicillium"
       place(FLEM, 180, 71.5, { mode: "stand", expr: "grin" });
-      petri(180, D0 + 2.0, 69.8, 0.6);
-      if (t >= 1249 / 30 && t < 1266 / 30) burst("reveal", 180, D0 + 2.0, 69.8, 0.7, (t - 1249 / 30) / 0.57);
+      // v3 fix (cacat 2): dish BELOW the face at (22%, 75%) 29%W — the old (180, 2.0, 69.8)
+      // was 0.6 m from the lens (298%W) and covered the face.
+      petri(179.88, D0 + 1.42, 69.07, 0.3);
+      if (t >= 1249 / 30 && t < 1266 / 30) burst("reveal", 179.88, D0 + 1.42, 69.07, 0.7, (t - 1249 / 30) / 0.57);
     } else { // S9c: wider, Oxford team joins, ring blooms on "bening."
       place(FLEM, 180, 71.5, { mode: "stand", expr: "grin" });
       place(FLOR, 177.5, 72, { mode: "stand", expr: "grin" });
       place(CHN, 182, 72, { mode: "stand", expr: "grin" });
-      petri(180, D0 + 2.0, 69.8, 0.6);
+      // v3 fix: NO held dish in S9c — the old one (180, 2.0, 69.8) overlapped Fleming's
+      // head (dish 38% vs head 44%, 6% apart at the same height). The 3D bench dish +
+      // ring bloom carry the "bening" beat; the cut from S9b hides the set-down.
       if (t >= 1389 / 30 && t < 1400 / 30) {
         const u = q((t - 1389 / 30) / 0.37, 30);
         out.fx.push({ key: `ring${u}`, cw: 600, ch: 600, draw: (p) => fxRing(p, u), x: 180.6, y: D0 + 1.1, z: 70, w: 1.0, h: 1.0, flat: true });
@@ -615,8 +639,20 @@ export const stage = (id: number, t: number, b: BridgeState, cam: CamInfo): Stag
       place(FLOR, 176.8, 72, { mode: "stand", expr: "smile" });
       place(CHN, 182, 72, { mode: "stand", expr: "smile" });
       place(PRYCE, 183.8, 72.5, { mode: "stand", expr: "nervous" });
-      out.fx.push({ key: "flask", cw: 300, ch: 400, draw: fxFlask, x: 180, y: D0 + 2.7, z: 70.8, w: 0.8, h: 1.07 });
-      if (t >= 1542 / 30 && t < 1567 / 30) burst("twist", 180, D0 + 2.7, 70.8, 1.1, (t - 1542 / 30) / 0.83);
+      // v3 fix (cacat 2): flask AT the raised hand (hand = char + cam.right*0.33) with the
+      // pulled-west S10b camera — (73%, 41%), head at (65%, 50%), no overlap. The old
+      // flask (180, 2.7, 70.8) floated at 47% while the hand was at 96% (off-frame).
+      const fx = 179 + cam.right.x * 0.33, fz = 71.5 + cam.right.z * 0.33;
+      out.fx.push({ key: "flask", cw: 300, ch: 400, draw: fxFlask, x: fx, y: D0 + 2.45, z: fz, w: 0.8, h: 1.07 });
+      if (t >= 1542 / 30 && t < 1567 / 30) {
+        if (TWIST_BURST === "glint") {
+          // §8 PREP: action-bound glint on the bench dish when "200" lands (no random starburst)
+          const u = q((t - 1542 / 30) / 0.83, 30);
+          out.fx.push({ key: `glint${u}`, cw: 600, ch: 600, draw: (p) => fxRing(p, u), x: 180.6, y: D0 + 1.1, z: 70, w: 0.9, h: 0.9, flat: true });
+        } else {
+          burst("twist", fx, D0 + 2.45, fz, 1.1, (t - 1542 / 30) / 0.83);
+        }
+      }
     } else if (t < 1780 / 30) { // S10c: rival CU — shock, then nervous, head bowed from f1700
       place(FLEM, 179, 71.5, { mode: "stand", expr: "laugh" });
       place(FLOR, 176.8, 72, { mode: "stand", expr: "smile" });

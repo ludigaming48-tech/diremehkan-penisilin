@@ -23,6 +23,15 @@ export const DISH_X = [174, 176.2, 178.4, 180.6, 182.8, 185]; // petri dishes on
 export const MOLD_DISH = 180.6; // the contaminated dish (green mould + clear zone)
 export type V3 = [number, number, number];
 
+/** §8 PREP (restudy §8, MENUNGGU — defaults = current design; do NOT flip until the
+ *  parent forwards the final §8 + L's verdict on the Karet-ban v2 pilot):
+ *  S6A_HAND — S6a ECU gets Fleming's hand entering from the bottom (dish close-up
+ *  with hand + tool context instead of an empty plate; alt camera S6aAlt below).
+ *  TWIST_BURST — "starburst" (burst at the held flask, f1542-1567) or "glint"
+ *  (action-bound glint on the bench dish when "200" lands). */
+export const S6A_HAND = false;
+export const TWIST_BURST: "starburst" | "glint" = "starburst";
+
 export const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
 export const smooth = (x: number) => { const u = clamp01(x); return u * u * (3 - 2 * u); };
 export const easeOut = (u: number) => 1 - (1 - clamp01(u)) ** 4;
@@ -158,13 +167,20 @@ const S3c = (f: number): Shot => ({ pos: [178, D0 + 2.5, 66], look: dishArc(f), 
 const S3d = (f: number) => dolly([174.5, D0 + 2.2, 58], [176, D0 + 1.2, 68], pushK(f, 435, 0.001), { fov: 50 });
 // shot 4 (saved from Lysol): reach MS -> cut to the held-out dish CU (dish lowers to the bench f540-574)
 const S4a = (f: number) => dolly([178, D0 + 2.0, 60], [179.5, D0 + 1.5, 71], pushK(f, 456, 0.002), { fov: 50 });
-const S4b = (f: number) => dolly([179.3, D0 + 1.9, 67.8], [179.2, D0 + 1.6, 71.0], pushK(f, 493, 0.002), { fov: 32 });
+// v3 fix (cacat 2, solver-verified): the old S4b camera put the dish 0.6 m from the lens
+// (298%W, covering Fleming's face). New camera pulls back to 65.5 so the held dish
+// (179.44, D0+1.94, 68.48) lands at (30%, 42%) 46%W and Fleming's head at (76%, 50%) — 10% gap.
+const S4b = (f: number) => dolly([179.0, D0 + 2.0, 65.5], [179.5, D0 + 1.6, 71.5], pushK(f, 493, 0.002), { fov: 32 });
 // shot 5 (curiosity): lean-over side at the microscope (Fleming staged at the east end) -> 3/4 CU
 const S5a = (f: number) => dolly([184, D0 + 2.0, 64], [185.5, D0 + 1.4, 71.5], pushK(f, 574, 0.002, 0.006, 35), { fov: 42 });
 const S5b = (f: number) => dolly([180.5, D0 + 2.0, 68.9], [180.2, D0 + 1.3, 71.0], pushK(f, 625, 0.002), { fov: 28 });
 // shot 6 (naming): top-down dish ECU (~65 deg, NOT 90) -> MS grin->fail -> CUT to low angle from
 // the bench surface (NEW setup: Fleming from below + 1928 calendar + dust in the window light)
 const S6a = (f: number) => dolly([180.6, D0 + 3.1, 69.0], [180.6, D0 + 1.05, 70], pushK(f, 692, 0.002), { fov: 30 });
+// §8 PREP (S6A_HAND, default off): a lower, landai-er top-down so Fleming's hand can enter
+// from the bottom edge (hand at ~(78%, 97%), head just out of frame below) while the dish
+// stays centred (50%, 53%). Fleming stands at (180.6, 68.0) with wave=1 (cast.ts S6a).
+const S6aAlt = (f: number) => dolly([180.6, D0 + 4.2, 67.5], [180.6, D0 + 1.1, 70.2], pushK(f, 692, 0.002), { fov: 40 });
 const S6b = (f: number) => dolly([176.5, D0 + 2.0, 64], [180, D0 + 1.5, 71], pushK(f, 747, 0.002), { fov: 40 });
 const S6c = (f: number) => dolly([182, D0 + 1.15, 68.5], [177, D0 + 2.5, 75], pushK(f, 838, 0.001), { fov: 52 });
 // shot 7 (war + Oxford): bench B medium -> cut to takeover CU (Florey + Chain close in)
@@ -175,13 +191,24 @@ const S8a = (f: number) => dolly([163, D0 + 1.7, 60.5], [163, D0 + 1.9, 71.5], p
 const S8b = (f: number) => dolly([156, D0 + 3.0, 56], [163, D0 + 1.2, 72], pushK(f, 1178, 0.001), { fov: 52 });
 // shot 9 (reveal): dish lifted to the window light (backlit, NEW setup — not a second ECU) ->
 // glide down to hold-dish CU on "Penicillium" -> cut wider on "bening"
-const S9a = (f: number) => dolly([179, D0 + 2.0, 67.5], [179.3, D0 + 2.4, 71.3], pushK(f, 1207, 0.002), { fov: 32 });
-const S9b = (f: number) => dolly([179.7, D0 + 1.9, 69.2], [180, D0 + 1.7, 71.2], pushK(f, 1249, 0.002), { fov: 32 });
+// v3 fix (cacat 2, solver-verified): the old S9a camera (67.5, fov 32) put Fleming's raised
+// hand at the frame edge (100%) while the dish floated 63% away from it. Pulled back to
+// 64.5 + fov 40: the dish sits AT the hand (72%, 49%), Fleming's head below it (61%, 62%),
+// and the dish is still inside the window (x 16-88%, y 43-62%) — backlit.
+// v3 fix (cacat 2): the old S9b camera (69.2, fov 32) put the dish 0.6 m from the lens
+// (298%W). Pulled back to 66.0: head (53%, 50%) 28%W, dish below the face at (22%, 75%) 29%W.
+const S9a = (f: number) => dolly([179, D0 + 2.0, 64.5], [179.3, D0 + 2.4, 71.3], pushK(f, 1207, 0.002), { fov: 40 });
+const S9b = (f: number) => dolly([179.0, D0 + 2.0, 66.0], [180, D0 + 1.8, 71.2], pushK(f, 1249, 0.002), { fov: 32 });
 const S9c = (f: number) => dolly([178, D0 + 2.4, 60], [179.5, D0 + 1.3, 70.5], pushK(f, 1383, 0.002), { fov: 48 });
 // shot 10 (twist): golden wide from the EAST -> cut to bottle-high MS on "200" (f 1542, SNAP kick)
 // -> cut to rival CU (swallow the taunt) -> cut to final group MS
 const S10a = (f: number) => dolly([203, D0 + 5.5, 58], [176, D0 + 1.2, 74], pushK(f, 1400, 0.0016), { fov: 46 });
-const S10b = (f: number) => dolly([177, D0 + 2.0, 64], [180, D0 + 1.8, 71], pushK(f, 1542, 0.002), { fov: 40 });
+// v3 fix (cacat 2, solver-verified): the old S10b camera (177, 64) put Fleming at 85% (frame
+// edge), his raised hand at 96% (off-frame) and the flask floating at 47% — disconnected —
+// while FLOR (162%) and PRYCE (-17%) were out of frame. Pulled west to 174.5: head (65%, 50%),
+// flask AT the raised hand (73%, 41%), CHN witnessing at 14%; FLOR/PRYCE out of frame by
+// design here (tight MS on the "200" moment; they return in S10c/d).
+const S10b = (f: number) => dolly([174.5, D0 + 2.0, 63], [179.5, D0 + 1.8, 71.2], pushK(f, 1542, 0.002), { fov: 40 });
 const S10c = (f: number) => dolly([181, D0 + 1.9, 69.5], [181.8, D0 + 1.75, 72], pushK(f, 1600, 0.002), { fov: 30 });
 const S10d = (f: number) => dolly([174, D0 + 2.6, 59], [180.3, D0 + 1.4, 71.8], pushK(f, 1780, 0.001), { fov: 46 });
 
@@ -211,7 +238,7 @@ const CAMS: Record<number, Key[]> = {
     { f: 625, dur: 20, s: S5b },
   ],
   6: [
-    { f: 692, s: S6a },
+    { f: 692, s: S6A_HAND ? S6aAlt : S6a }, // §8 PREP: alt camera only when the flag flips
     { f: 747, cut: true, s: S6b }, // cut on "penisilin"
     { f: 838, cut: true, s: S6c }, // CUT to low angle from the bench (NEW setup)
   ],
@@ -277,9 +304,9 @@ export const DOF: Dof[] = [
   { f: 414, cInf: 12, focus: dishArc }, // focus tracks the thrown dish
   { f: 435, cInf: 10, focus: (f: number): V3 => [174.5, D0 + 1.0, 64.5] }, // bin mouth
   { f: 456, cInf: 10, focus: eyesAt(179, 71.5) }, // reach MS
-  { f: 493, cInf: 12, focus: (f: number): V3 => { // held dish lowers to the bench f540-574
+  { f: 493, cInf: 12, focus: (f: number): V3 => { // held dish lowers to the bench f540-574 (v3 path: held (179.44,68.48) -> bench (179.8,70))
     const k = smooth((f - 540) / 34);
-    return [179.8 + (180.6 - 179.8) * k, D0 + 1.85 + (1.15 - 1.85) * k, 70.2 + (70 - 70.2) * k];
+    return [179.44 + (179.8 - 179.44) * k, D0 + 1.94 + (1.15 - 1.94) * k, 68.48 + (70 - 68.48) * k];
   } },
   { f: 574, cInf: 12, focus: eyesAt(184.5, 71.5) }, // lean-over at the microscope
   { f: 625, dur: 20, cInf: 14, focus: eyesAt(180, 71.5) }, // curiosity CU
@@ -290,8 +317,8 @@ export const DOF: Dof[] = [
   { f: 1025, cInf: 12, focus: eyesAt(163, 71.5) }, // "mengambil alih" CU
   { f: 1059, cInf: 10, focus: eyesAt(161, 71.5) }, // purifying MS
   { f: 1178, cInf: 0 }, // D-Day beat wide
-  { f: 1207, cInf: 12, focus: (f: number): V3 => [179.4, D0 + 2.8, 70.8] }, // dish to the light
-  { f: 1249, dur: 20, cInf: 14, focus: (f: number): V3 => [180, D0 + 2.0, 69.8] }, // "Penicillium"
+  { f: 1207, cInf: 12, focus: (f: number): V3 => [178.67, D0 + 2.45, 71.53] }, // dish at the raised hand (v3 S9a)
+  { f: 1249, dur: 20, cInf: 14, focus: (f: number): V3 => [179.88, D0 + 1.42, 69.07] }, // "Penicillium" (v3 S9b dish)
   { f: 1383, cInf: 12, focus: dishAt(180.6, 70) }, // "bening" wider
   { f: 1400, cInf: 0 }, // twist wide
   { f: 1542, cInf: 10, focus: eyesAt(179, 71.5) }, // "200" MS
