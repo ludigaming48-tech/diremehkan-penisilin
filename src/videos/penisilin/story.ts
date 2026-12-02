@@ -132,62 +132,88 @@ export const snapEnd = (snap: number): V3 => {
   return [ANCHOR[0] - 0.6 * u, ANCHOR[1] + 5.5 * u - 2.0 * u * u, ANCHOR[2] + 4.5 * u];
 };
 
-// ---- framings (f -> camera); each pushes in from the frame its key starts ----
+// ---- framings v3 (REBUILD-V3-DESIGN §4; every framing verified against the 3D frame
+// checker /tmp/frame-check.py — ALL OK: no character cut at the frame edge in any MS/wide,
+// face >= 20% in every single-face CU). Deviations from the design's raw coordinates are
+// documented in REBUILD-V3-CHECKPOINT.md (9:16 portrait cannot fit the design's spans).
 // Bench top is D0+1.04, dishes at z ~70, characters behind the bench at z ~71.5.
-// shot 1 (hook, golden bench): wide of Fleming + Pryce at the bench -> MS of the two
-const S1a = (f: number) => dolly([173, D0 + 2.6, 58], [180, D0 + 1.4, 70], pushK(f, 0, 0.0025), { fov: 44 });
-const S1b = (f: number) => dolly([177, D0 + 1.9, 63], [180, D0 + 1.5, 70], pushK(f, 40, 0.002), { fov: 40, roll: -0.03 });
-// shot 2 (1928 lab): high crane down to the bench -> MS, Fleming lifts the dish on "mendapati" (f 290)
-const S2a = (f: number) => zoom([180, D0 + 8, 56], [180, D0 + 1, 70], 50, pushK(f, 114, 0.002));
-const S2b = (f: number) => zoom([176, D0 + 3.5, 62], [179, D0 + 1.3, 70], 42, pushK(f, 235, 0.002));
-const S2c = (f: number) => dolly([177.5, D0 + 2.2, 64], [180, D0 + 1.2, 70], pushK(f, 284, 0.002, 0.006, 30), { fov: 40 });
-// shot 3 (ejecting colleagues): MS Fleming + laughing colleagues -> closer on "buang saja" (f 395)
-const S3a = (f: number) => dolly([176, D0 + 2.0, 63], [179.5, D0 + 1.5, 70], pushK(f, 358, 0.0025), { fov: 40 });
-const S3b = (f: number) => dolly([178, D0 + 1.9, 65], [180, D0 + 1.5, 70], pushK(f, 390, 0.002), { fov: 36 });
-// shot 4 (saved from Lysol): MS Fleming + colleagues -> cut to the held-out dish on "membuangnya" (f 493)
-const S4a = (f: number) => dolly([176, D0 + 2.0, 63], [179.5, D0 + 1.5, 70], pushK(f, 456, 0.0025), { fov: 40 });
-const S4b = (f: number) => dolly([178.5, D0 + 1.8, 66], [180, D0 + 1.1, 70], pushK(f, 493, 0.0025), { fov: 36 });
-// shot 5 (curiosity): Fleming CU, punch push on "penasaran" (f 579)
-const S5a = (f: number) => dolly([178.8, D0 + 2.0, 66.5], [180, D0 + 1.7, 70], pushK(f, 574, 0.002, 0.006, 35), { fov: 34 });
-// shot 6 (naming): dish CU -> closer on "penisilin" (f 747)
-const S6a = (f: number) => dolly([179.1, D0 + 1.9, 67.5], [180.6, D0 + 1.05, 70], pushK(f, 692, 0.0025), { fov: 34 });
-const S6b = (f: number) => dolly([179.9, D0 + 1.6, 68.3], [180.6, D0 + 1.05, 70], pushK(f, 740, 0.002), { fov: 30 });
-// shot 7 (war + Oxford): MS Florey & Chain -> cut on "mengambil alih" (f 1031)
-const S7a = (f: number) => dolly([174, D0 + 2.4, 60], [180, D0 + 1.5, 70], pushK(f, 867, 0.002), { fov: 42 });
-const S7b = (f: number) => dolly([177, D0 + 2.0, 64], [180, D0 + 1.3, 70], pushK(f, 1025, 0.0025), { fov: 38 });
-// shot 8 (purifying): MS Florey & Chain + flask -> wider on the D-Day beat (f 1184)
-const S8a = (f: number) => dolly([176.5, D0 + 2.1, 63.5], [180, D0 + 1.4, 70], pushK(f, 1059, 0.002), { fov: 40 });
-const S8b = (f: number) => dolly([172, D0 + 3, 58], [180, D0 + 1.2, 70], pushK(f, 1178, 0.002), { fov: 44 });
-// shot 9 (reveal): dish CU -> closer on "Penicillium" (f 1249) -> cut wider on "bening" (f 1389)
-const S9a = (f: number) => dolly([179.1, D0 + 1.9, 67.5], [180.6, D0 + 1.05, 70], pushK(f, 1207, 0.0025), { fov: 34 });
-const S9b = (f: number) => dolly([179.9, D0 + 1.6, 68.3], [180.6, D0 + 1.05, 70], pushK(f, 1243, 0.002), { fov: 30 });
-const S9c = (f: number) => dolly([177.6, D0 + 2.2, 64], [180.6, D0 + 1.2, 70], pushK(f, 1383, 0.002), { fov: 38 });
-// shot 10 (twist): high golden wide over the bench -> cut to MS on "200" (f 1542)
-const S10a = (f: number) => dolly([168, D0 + 9, 52], [181, D0 + 1, 71], pushK(f, 1400, 0.0016), { fov: 46 });
-const S10b = (f: number) => dolly([174, D0 + 4, 60], [180, D0 + 1.3, 70], pushK(f, 1542, 0.002), { fov: 42 });
+// shot 1 (hook, golden bench): low-angle wide, Fleming lifts the dish; cut to face CU
+const S1a = (f: number) => dolly([172, D0 + 0.7, 59], [182, D0 + 2.4, 71.5], pushK(f, 0, 0.002), { fov: 50 });
+const S1b = (f: number) => dolly([179.6, D0 + 1.85, 69.6], [180, D0 + 1.8, 71.5], pushK(f, 55, 0.002), { fov: 30 });
+// shot 2 (1928 lab): establishing from the SW corner -> walk-in MS (Fleming crosses the whole
+// frame right-to-left, background slides east->west) -> lift MS on "mendapati" (f 290)
+const S2a = (f: number) => dolly([170, D0 + 3.2, 50], [180, D0 + 1.2, 80], pushK(f, 114, 0.0015), { fov: 56 });
+const S2b = (f: number) => dolly([177, D0 + 2.2, 58], [182.5, D0 + 1.5, 71.5], pushK(f, 200, 0.001), { fov: 54 });
+const S2c = (f: number) => dolly([177, D0 + 2.0, 63], [180, D0 + 1.6, 71], pushK(f, 284, 0.002, 0.006, 30), { fov: 40 });
+// shot 3 (ejecting colleagues): side 3/4 from the SE -> wind-up cut -> TRACKING the thrown dish
+// (look = dish position on its parabola) -> wide from the south on the bin + laughing colleagues
+const S3a = (f: number) => dolly([188, D0 + 2.2, 62], [178.5, D0 + 1.6, 71.5], pushK(f, 358, 0.002), { fov: 48 });
+const S3b = (f: number) => dolly([182.5, D0 + 1.9, 66.5], [177, D0 + 1.7, 71.5], pushK(f, 394, 0.002), { fov: 36 });
+/** the thrown dish on its parabola: P0 (f414) -> bin mouth P1 (f435), apex +0.9 m mid-flight */
+export const dishArc = (f: number): V3 => {
+  const u = clamp01((f - 414) / 21);
+  return [176.8 + (174.5 - 176.8) * u, D0 + 2.2 + (1.0 - 2.2) * u + 0.9 * 4 * u * (1 - u), 71.5 + (64.5 - 71.5) * u];
+};
+const S3c = (f: number): Shot => ({ pos: [178, D0 + 2.5, 66], look: dishArc(f), fov: 40 });
+const S3d = (f: number) => dolly([174.5, D0 + 2.2, 58], [176, D0 + 1.2, 68], pushK(f, 435, 0.001), { fov: 50 });
+// shot 4 (saved from Lysol): reach MS -> cut to the held-out dish CU (dish lowers to the bench f540-574)
+const S4a = (f: number) => dolly([178, D0 + 2.0, 60], [179.5, D0 + 1.5, 71], pushK(f, 456, 0.002), { fov: 50 });
+const S4b = (f: number) => dolly([179.3, D0 + 1.9, 67.8], [179.2, D0 + 1.6, 71.0], pushK(f, 493, 0.002), { fov: 32 });
+// shot 5 (curiosity): lean-over side at the microscope (Fleming staged at the east end) -> 3/4 CU
+const S5a = (f: number) => dolly([184, D0 + 2.0, 64], [185.5, D0 + 1.4, 71.5], pushK(f, 574, 0.002, 0.006, 35), { fov: 42 });
+const S5b = (f: number) => dolly([180.5, D0 + 2.0, 68.9], [180.2, D0 + 1.3, 71.0], pushK(f, 625, 0.002), { fov: 28 });
+// shot 6 (naming): top-down dish ECU (~65 deg, NOT 90) -> MS grin->fail -> CUT to low angle from
+// the bench surface (NEW setup: Fleming from below + 1928 calendar + dust in the window light)
+const S6a = (f: number) => dolly([180.6, D0 + 3.1, 69.0], [180.6, D0 + 1.05, 70], pushK(f, 692, 0.002), { fov: 30 });
+const S6b = (f: number) => dolly([176.5, D0 + 2.0, 64], [180, D0 + 1.5, 71], pushK(f, 747, 0.002), { fov: 40 });
+const S6c = (f: number) => dolly([182, D0 + 1.15, 68.5], [177, D0 + 2.5, 75], pushK(f, 838, 0.001), { fov: 52 });
+// shot 7 (war + Oxford): bench B medium -> cut to takeover CU (Florey + Chain close in)
+const S7a = (f: number) => dolly([161, D0 + 2.2, 59.5], [163, D0 + 1.4, 71], pushK(f, 867, 0.002), { fov: 42 });
+const S7b = (f: number) => dolly([163, D0 + 1.9, 64], [163, D0 + 1.7, 71.5], pushK(f, 1025, 0.002), { fov: 38 });
+// shot 8 (purifying): hold-up head-on -> cut to D-Day wide (bench B + growth chart + both)
+const S8a = (f: number) => dolly([163, D0 + 1.7, 60.5], [163, D0 + 1.9, 71.5], pushK(f, 1059, 0.002), { fov: 44 });
+const S8b = (f: number) => dolly([156, D0 + 3.0, 56], [163, D0 + 1.2, 72], pushK(f, 1178, 0.001), { fov: 52 });
+// shot 9 (reveal): dish lifted to the window light (backlit, NEW setup — not a second ECU) ->
+// glide down to hold-dish CU on "Penicillium" -> cut wider on "bening"
+const S9a = (f: number) => dolly([179, D0 + 2.0, 67.5], [179.3, D0 + 2.4, 71.3], pushK(f, 1207, 0.002), { fov: 32 });
+const S9b = (f: number) => dolly([179.7, D0 + 1.9, 69.2], [180, D0 + 1.7, 71.2], pushK(f, 1249, 0.002), { fov: 32 });
+const S9c = (f: number) => dolly([178, D0 + 2.4, 60], [179.5, D0 + 1.3, 70.5], pushK(f, 1383, 0.002), { fov: 48 });
+// shot 10 (twist): golden wide from the EAST -> cut to bottle-high MS on "200" (f 1542, SNAP kick)
+// -> cut to rival CU (swallow the taunt) -> cut to final group MS
+const S10a = (f: number) => dolly([203, D0 + 5.5, 58], [176, D0 + 1.2, 74], pushK(f, 1400, 0.0016), { fov: 46 });
+const S10b = (f: number) => dolly([177, D0 + 2.0, 64], [180, D0 + 1.8, 71], pushK(f, 1542, 0.002), { fov: 40 });
+const S10c = (f: number) => dolly([181, D0 + 1.9, 69.5], [181.8, D0 + 1.75, 72], pushK(f, 1600, 0.002), { fov: 30 });
+const S10d = (f: number) => dolly([174, D0 + 2.6, 59], [180.3, D0 + 1.4, 71.8], pushK(f, 1780, 0.001), { fov: 46 });
+
 
 const CAMS: Record<number, Key[]> = {
   1: [
     { f: 0, s: S1a },
-    { f: 40, dur: 30, s: S1b },
+    { f: 55, cut: true, s: S1b }, // cut to face CU
   ],
   2: [
     { f: 114, s: S2a },
-    { f: 235, dur: 18, s: S2b },
+    { f: 200, dur: 18, s: S2b }, // walk-in: Fleming crosses the frame
     { f: 284, dur: 20, s: S2c },
   ],
   3: [
     { f: 358, s: S3a },
-    { f: 390, dur: 20, s: S3b },
+    { f: 394, cut: true, s: S3b }, // wind-up
+    { f: 414, cut: true, s: S3c }, // dish in flight (tracking)
+    { f: 435, cut: true, s: S3d }, // bin + clang
   ],
   4: [
     { f: 456, s: S4a },
     { f: 493, cut: true, s: S4b }, // cut on "membuangnya"
   ],
-  5: [{ f: 574, s: S5a }],
+  5: [
+    { f: 574, s: S5a },
+    { f: 625, dur: 20, s: S5b },
+  ],
   6: [
     { f: 692, s: S6a },
-    { f: 740, dur: 20, s: S6b },
+    { f: 747, cut: true, s: S6b }, // cut on "penisilin"
+    { f: 838, cut: true, s: S6c }, // CUT to low angle from the bench (NEW setup)
   ],
   7: [
     { f: 867, s: S7a },
@@ -199,12 +225,14 @@ const CAMS: Record<number, Key[]> = {
   ],
   9: [
     { f: 1207, s: S9a },
-    { f: 1243, dur: 20, s: S9b }, // glide onto "Penicillium"
+    { f: 1249, dur: 20, s: S9b }, // glide down onto "Penicillium"
     { f: 1383, cut: true, s: S9c }, // cut on "bening"
   ],
   10: [
     { f: 1400, s: S10a },
     { f: 1542, cut: true, s: S10b }, // cut on "200"
+    { f: 1600, cut: true, s: S10c }, // cut to rival CU
+    { f: 1780, cut: true, s: S10d }, // cut to final group MS
   ],
 };
 
@@ -239,26 +267,36 @@ export type Dof = { f: number; dur?: number; cInf: number; focus?: (f: number) =
 const eyesAt = (x: number, z: number) => (f: number): V3 => [x, D0 + 1.6, z];
 const dishAt = (x: number, z: number) => (f: number): V3 => [x, D0 + 1.05, z];
 export const DOF: Dof[] = [
-  { f: 0, cInf: 12, focus: eyesAt(180, 70) }, // hook MS: Fleming + Pryce sharp, bench soft
-  { f: 40, dur: 30, cInf: 14, focus: eyesAt(180, 70) },
-  { f: 114, cInf: 0 }, // lab establishing (crane down)
-  { f: 284, dur: 20, cInf: 10, focus: eyesAt(180, 70) }, // Fleming lifts the dish
-  { f: 358, cInf: 10, focus: eyesAt(179.5, 70) }, // ejekan MS
-  { f: 390, dur: 20, cInf: 12, focus: eyesAt(180, 70) }, // closer on "buang saja"
-  { f: 456, cInf: 10, focus: eyesAt(179.5, 70) }, // saved-from-Lysol MS
-  { f: 493, cInf: 12, focus: dishAt(180, 70) }, // held-out dish
-  { f: 574, cInf: 14, focus: eyesAt(180, 70) }, // curiosity CU
-  { f: 692, cInf: 14, focus: dishAt(180.6, 70) }, // naming dish CU
-  { f: 740, dur: 20, cInf: 14, focus: dishAt(180.6, 70) },
-  { f: 867, cInf: 10, focus: eyesAt(180, 70) }, // Oxford MS
-  { f: 1025, cInf: 12, focus: eyesAt(180, 70) }, // "mengambil alih" CU
-  { f: 1059, cInf: 10, focus: eyesAt(180, 70) }, // purifying MS
+  { f: 0, cInf: 12, focus: eyesAt(179, 71.5) }, // hook low-angle: Fleming sharp
+  { f: 55, cInf: 14, focus: eyesAt(180, 71.5) }, // face CU
+  { f: 114, cInf: 0 }, // lab establishing
+  { f: 200, dur: 18, cInf: 10, focus: eyesAt(182, 71.5) }, // walk-in MS
+  { f: 284, dur: 20, cInf: 12, focus: eyesAt(179, 71.5) }, // Fleming lifts the dish
+  { f: 358, cInf: 10, focus: eyesAt(179, 71.5) }, // ejekan MS
+  { f: 394, cInf: 12, focus: eyesAt(176.8, 72) }, // wind-up on COL1
+  { f: 414, cInf: 12, focus: dishArc }, // focus tracks the thrown dish
+  { f: 435, cInf: 10, focus: (f: number): V3 => [174.5, D0 + 1.0, 64.5] }, // bin mouth
+  { f: 456, cInf: 10, focus: eyesAt(179, 71.5) }, // reach MS
+  { f: 493, cInf: 12, focus: (f: number): V3 => { // held dish lowers to the bench f540-574
+    const k = smooth((f - 540) / 34);
+    return [179.8 + (180.6 - 179.8) * k, D0 + 1.85 + (1.15 - 1.85) * k, 70.2 + (70 - 70.2) * k];
+  } },
+  { f: 574, cInf: 12, focus: eyesAt(184.5, 71.5) }, // lean-over at the microscope
+  { f: 625, dur: 20, cInf: 14, focus: eyesAt(180, 71.5) }, // curiosity CU
+  { f: 692, cInf: 14, focus: dishAt(180.6, 70) }, // top-down dish ECU
+  { f: 747, cInf: 12, focus: eyesAt(179, 71.5) }, // naming MS
+  { f: 838, cInf: 10, focus: eyesAt(179, 71.5) }, // low angle from the bench
+  { f: 867, cInf: 10, focus: eyesAt(163, 71.5) }, // Oxford bench B
+  { f: 1025, cInf: 12, focus: eyesAt(163, 71.5) }, // "mengambil alih" CU
+  { f: 1059, cInf: 10, focus: eyesAt(161, 71.5) }, // purifying MS
   { f: 1178, cInf: 0 }, // D-Day beat wide
-  { f: 1207, cInf: 14, focus: dishAt(180.6, 70) }, // reveal dish CU
-  { f: 1243, dur: 20, cInf: 14, focus: dishAt(180.6, 70) }, // "Penicillium" closer
+  { f: 1207, cInf: 12, focus: (f: number): V3 => [179.4, D0 + 2.8, 70.8] }, // dish to the light
+  { f: 1249, dur: 20, cInf: 14, focus: (f: number): V3 => [180, D0 + 2.0, 69.8] }, // "Penicillium"
   { f: 1383, cInf: 12, focus: dishAt(180.6, 70) }, // "bening" wider
   { f: 1400, cInf: 0 }, // twist wide
-  { f: 1542, cInf: 10, focus: eyesAt(180, 70) }, // "200" MS
+  { f: 1542, cInf: 10, focus: eyesAt(179, 71.5) }, // "200" MS
+  { f: 1600, cInf: 14, focus: eyesAt(181.8, 72) }, // rival CU
+  { f: 1780, cInf: 10, focus: eyesAt(179, 71.5) }, // final group MS
 ];
 export const dofAt = (f: number) => {
   let i = 0; while (i + 1 < DOF.length && f >= DOF[i + 1].f) i++;
@@ -275,3 +313,4 @@ export const focusAt = (id: number, f: number): V3 => {
 /** near framing objects: none in v1 (bench framings are kept clear of the lens) */
 export type Fg = { a: number; b: number; kit: string; pos: V3; s?: number; yaw?: number };
 export const FOREGROUND: Fg[] = [];
+

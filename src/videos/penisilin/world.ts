@@ -110,6 +110,7 @@ export class World {
   private clouds: THREE.Mesh[] = [];
   private sign = new THREE.Group();
   private fieldBushes: THREE.Object3D[] = [];
+  private labTrees: THREE.Object3D[] = []; // v3: trees/bushes inside (or peeking into) the lab zone — hidden in update()
   private sprouts: THREE.Object3D[] = [];
   private frustum = new THREE.Frustum();
   private m4 = new THREE.Matrix4(); private v = new THREE.Vector3(); private sph = new THREE.Sphere();
@@ -251,7 +252,7 @@ export class World {
     for (const [x, z] of [[152, 94], [164, 94], [176, 94], [188, 94], [200, 94], [144, 46], [208, 46]] as const) {
       const o = kitClone(kit, "tree_cone", 6);
       if (!o) continue;
-      o.position.set(x, D0, z); R.add(o); // trees, not potato plants: they stay in shot 9 (was: hid with the bushes)
+      o.position.set(x, D0, z); R.add(o); this.labTrees.push(o); // v3: hidden — a lab has no lollipop trees (world §3.20)
     }
     // ---- field dressing (realism pass, Dec 2026): the 27 s frame was empty flat green + lollipops. Deterministic
     // jitter so every render matches. Hedgerow trees/bushes stay in shot 9 (only the potato bushes are looted).
@@ -261,6 +262,7 @@ export class World {
       const o = kitClone(kit, "tree_cone", 5 + dj(k + 40) * 2.5);
       if (!o) continue;
       o.position.set(214 + dj(k + 9) * 2, D0, 50 + k * 8); o.rotation.y = dj(k + 21) * 6; R.add(o);
+      this.labTrees.push(o); // v3: hidden — their tops peek over the east wall into the S2a establishing shot
     }
     // oak variety cluster north of the field (breaks the identical-lollipop row)
     for (const [nm, x, z, h] of [["tree_oak", 140, 104, 8], ["tree_detailed", 156, 108, 9], ["tree_fat", 172, 104, 7.5],
@@ -427,6 +429,195 @@ export class World {
         const liq = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.1, 12),
           new THREE.MeshLambertMaterial({ color: "#d8b45a" }));
         liq.position.set(x, D0 + 1.1, 73.2); R.add(liq);
+      }
+    }
+
+    // ---- St Mary's lab interior v3 (REBUILD-V3-DESIGN §3): wooden floor, side + extended back
+    // walls, shelves with ~68 bottles, Oxford bench B, microscope, desk lamp, Lysol tray,
+    // test-tube rack, papers, stacked-dish tower (gag), bin, stool, sink, labels, calendar,
+    // map poster, charts, clock, west/east wall notices. Density checklist §3.21.
+    {
+      const lab = new Batch();
+      const m4 = (x: number, y: number, z: number, rx = 0, ry = 0, rz = 0) =>
+        new THREE.Matrix4().compose(V(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), V(1, 1, 1));
+      const floorM = lam("planksHD", () => ({ map: planksHD() }));
+      const creamM = lam("labPaper", () => ({ color: "#f2ecd8" }));
+      const glassM = lam("labGlass", () => ({ color: "#cfe0e8", transparent: true, opacity: 0.7 }));
+      const binM = lam("labBin", () => ({ color: "#4a4d55" }));
+      const basinM = lam("labBasin", () => ({ color: "#3a3d47" }));
+      const botCols = ["#7a9a5a", "#4a6a8a", "#8a6a3a", "#5a4a6a", "#3a7a6a", "#6a4a2a"];
+      const botMats = botCols.map((c, i) => lam("labBot" + i, () => ({ color: c })));
+      // 1. wooden floor over the furrows: y +0.02 sits ABOVE the furrow strips (+0.012) — no z-fight
+      lab.add(quadUp(154, 206, 46, 94, 26, 24, 0.02), floorM);
+      // 2. side walls + extended back wall (the lab is a room now, not a field)
+      lab.add(boxGeo(V(153.8, D0, 46), V(154.2, D0 + 6, 94), 2), M.wall);
+      lab.add(boxGeo(V(205.8, D0, 46), V(206.2, D0 + 6, 94), 2), M.wall);
+      lab.add(boxGeo(V(156, D0, 91.8), V(168, D0 + 6, 92.2), 2), M.wall);
+      lab.add(boxGeo(V(192, D0, 91.8), V(204, D0 + 6, 92.2), 2), M.wall);
+      // 3. back-wall shelves (2 rows x 2 sections) with ~10 bottles + 2 flasks each
+      for (const [x0, x1] of [[158, 172], [188, 202]] as const) {
+        for (const ry of [2.3, 3.4]) {
+          lab.add(boxGeo(V(x0, D0 + ry - 0.03, 91.15), V(x1, D0 + ry + 0.03, 91.65), 1), M.wood);
+          for (let k = 0; k < 10; k++) {
+            const bx = x0 + 1.2 + k * 1.29, bh = 0.35 + dj(k * 7 + ry * 13 + x0) * 0.15, br = 0.07 + dj(k * 3 + x0) * 0.02;
+            lab.add(new THREE.CylinderGeometry(br, br * 1.12, bh, 10), botMats[(k + Math.round(ry)) % botMats.length],
+              m4(bx, D0 + ry + 0.03 + bh / 2, 91.4));
+          }
+          for (const fx of [x0 + 0.4, x1 - 0.4]) {
+            lab.add(new THREE.ConeGeometry(0.16, 0.4, 12), glassM, m4(fx, D0 + ry + 0.03 + 0.2, 91.4));
+          }
+        }
+      }
+      // 4. west + east wall shelves (2 rows each, bottles along z)
+      for (const wx of [154.5, 205.5] as const) {
+        for (const ry of [2.3, 3.5]) {
+          lab.add(boxGeo(V(wx - 0.3, D0 + ry - 0.03, 60), V(wx + 0.3, D0 + ry + 0.03, 80), 1), M.wood);
+          for (let k = 0; k < 10; k++) {
+            const bz = 61 + k * 1.9, bh = 0.35 + dj(k * 5 + ry * 11 + wx) * 0.15, br = 0.07 + dj(k * 2 + wx) * 0.02;
+            lab.add(new THREE.CylinderGeometry(br, br * 1.12, bh, 10), botMats[(k + Math.round(ry) + 2) % botMats.length],
+              m4(wx, D0 + ry + 0.03 + bh / 2, bz));
+          }
+        }
+      }
+      // 5. MEJA B (Oxford bench) + flasks + beakers
+      lab.add(boxGeo(V(158, D0 + 0.92, 66), V(168, D0 + 1.04, 74), 2), M.wood);
+      for (const [x, z] of [[158.6, 66.6], [167.4, 66.6], [158.6, 73.4], [167.4, 73.4]] as const)
+        lab.add(boxGeo(V(x - 0.09, D0, z - 0.09), V(x + 0.09, D0 + 0.92, z + 0.09), 1), M.wood);
+      lab.add(boxGeo(V(159, D0 + 0.3, 67), V(167, D0 + 0.42, 73), 2), M.wood);
+      for (const [x, h] of [[160, 0.42], [162, 0.55], [164, 0.42]] as const)
+        lab.add(new THREE.ConeGeometry(0.16, h, 14), glassM, m4(x, D0 + 1.04 + h / 2, 73.2));
+      for (const x of [161, 166])
+        lab.add(new THREE.CylinderGeometry(0.12, 0.12, 0.35, 12), glassM, m4(x, D0 + 1.04 + 0.175, 70.5));
+      // 6. MICROSCOPE (east end of the main bench): base, column, 45-deg tube, stage, eyepiece
+      lab.add(boxGeo(V(186.75, D0 + 1.04, 72.025), V(187.25, D0 + 1.12, 72.375), 1), M.iron);
+      lab.add(new THREE.CylinderGeometry(0.05, 0.05, 0.5, 10), M.iron, m4(187, D0 + 1.35, 72.35));
+      lab.add(new THREE.CylinderGeometry(0.06, 0.06, 0.55, 10), M.iron, m4(187, D0 + 1.6, 72.1, 0.785, 0, 0));
+      lab.add(boxGeo(V(186.85, D0 + 1.24, 71.775), V(187.15, D0 + 1.26, 72.025), 1), M.steel);
+      lab.add(new THREE.CylinderGeometry(0.04, 0.04, 0.12, 8), M.iron, m4(187, D0 + 1.79, 72.29, 0.785, 0, 0));
+      // 7. DESK LAMP (west end of the main bench): base + tilted arm; warm shade is its own mesh below
+      lab.add(new THREE.CylinderGeometry(0.12, 0.14, 0.06, 12), M.iron, m4(171, D0 + 1.07, 73));
+      lab.add(beamBetween(V(171, D0 + 1.1, 73), V(171.3, D0 + 1.68, 72.8), 0.035), M.iron);
+      // 8. LYSOL TRAY + BOTTLE (tray top D0+1.08; bottle sits on it)
+      lab.add(boxGeo(V(170.9, D0 + 1.04, 70.1), V(172.1, D0 + 1.08, 70.9), 1), M.steel);
+      lab.add(new THREE.CylinderGeometry(0.09, 0.11, 0.45, 12), botMats[5], m4(171.2, D0 + 1.30, 70.3));
+      // 9. TEST-TUBE RACK + 6 tubes with coloured liquid
+      lab.add(boxGeo(V(182.65, D0 + 1.045, 72.675), V(183.35, D0 + 1.195, 72.925), 1), M.wood);
+      const liqCols = ["#e8b23a", "#7fae4e", "#6f97c6"];
+      for (let k = 0; k < 6; k++) {
+        const tx = 182.775 + k * 0.09;
+        lab.add(new THREE.CylinderGeometry(0.035, 0.035, 0.4, 8), glassM, m4(tx, D0 + 1.35, 72.8));
+        lab.add(new THREE.CylinderGeometry(0.028, 0.028, 0.08, 8),
+          lam("labLiq" + (k % 3), () => ({ color: liqCols[k % 3] })), m4(tx, D0 + 1.5, 72.8));
+      }
+      // 10. PAPERS (thin cream sheets, yawed)
+      for (const [px, pz, yaw] of [[175.5, 72.5, 0.3], [176.2, 72.9, -0.5], [184.5, 71.8, 0.9], [165, 71, -0.2]] as const)
+        lab.add(new THREE.BoxGeometry(0.5, 0.01, 0.7), creamM, m4(px, D0 + 1.045, pz, 0, yaw, 0));
+      // 11. STACKED-DISH TOWER (gag): 6 glass dishes, top one tilted 8 deg
+      for (let k = 0; k < 6; k++) {
+        const jx = (dj(k * 3 + 11) - 0.5) * 0.06;
+        lab.add(new THREE.CylinderGeometry(0.27, 0.27, 0.035, 24), glassM,
+          m4(189 + jx, D0 + 1.06 + k * 0.04, 72.5, 0, 0, k === 5 ? 0.14 : 0));
+      }
+      // 12. BIN (throw target, S3) — dark metal cylinder on the floor south of the main bench
+      lab.add(new THREE.CylinderGeometry(0.35, 0.32, 0.7, 16), binM, m4(174.5, D0 + 0.35, 64.5));
+      // 13. STOOL: seat + 3 legs
+      lab.add(new THREE.CylinderGeometry(0.3, 0.3, 0.06, 16), M.wood, m4(164, D0 + 0.75, 76.5));
+      for (let k = 0; k < 3; k++) {
+        const a = (k * 2 * Math.PI) / 3;
+        lab.add(new THREE.CylinderGeometry(0.03, 0.03, 0.75, 8), M.wood, m4(164 + 0.2 * Math.cos(a), D0 + 0.375, 76.5 + 0.2 * Math.sin(a)));
+      }
+      // 14. SINK: counter + dark basin + faucet (base sits on the counter's back edge, z 91.0)
+      lab.add(boxGeo(V(194, D0, 89.9), V(200, D0 + 0.9, 91.1), 2), M.cope);
+      lab.add(boxGeo(V(196.4, D0 + 0.725, 90.15), V(197.6, D0 + 0.975, 90.85), 1), basinM);
+      lab.add(new THREE.CylinderGeometry(0.04, 0.04, 0.5, 10), M.steel, m4(197, D0 + 1.15, 91.0));
+      lab.add(new THREE.CylinderGeometry(0.035, 0.035, 0.4, 10), M.steel, m4(197, D0 + 1.38, 90.85, Math.PI / 2, 0, 0));
+      lab.build(R);
+      // 7b. warm lamp shade (unlit, glows)
+      const shade = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.15, 16),
+        new THREE.MeshBasicMaterial({ color: "#ffd9a0" }));
+      shade.position.set(171.3, D0 + 1.7, 72.8); shade.layers.set(NOINK); R.add(shade);
+      // 8b/15/16/17/18/19/21. readable text objects (ctex canvas planes, facing south into the room)
+      const textPlane = (name: string, w: number, h: number, cw: number, ch: number,
+        draw: (g: CanvasRenderingContext2D) => void, x: number, y: number, z: number, ry = Math.PI, rx = 0) => {
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
+          new THREE.MeshBasicMaterial({ map: ctex(name, cw, ch, draw), color: 0xe6e6e6 }));
+        m.layers.set(NOINK); m.position.set(x, y, z); m.rotation.set(rx, ry, 0); R.add(m);
+        return m;
+      };
+      textPlane("lysolLabel", 0.2, 0.12, 200, 120, (g) => {
+        g.fillStyle = "#f6f2e8"; g.fillRect(0, 0, 200, 120);
+        g.fillStyle = "#a02318"; g.font = "bold 52px serif"; g.textAlign = "center"; g.textBaseline = "middle";
+        g.fillText("LYSOL", 100, 60);
+      }, 171.2, D0 + 1.30, 70.19);
+      textPlane("penLabel", 0.5, 0.15, 500, 150, (g) => {
+        g.fillStyle = "#f6ecd2"; g.fillRect(0, 0, 500, 150);
+        g.fillStyle = "#2e5a1e"; g.font = "bold 54px serif"; g.textAlign = "center"; g.textBaseline = "middle";
+        g.fillText("PENICILLIUM", 250, 62);
+        g.fillStyle = "#5a8a3a"; g.beginPath(); g.arc(250, 122, 14, 0, 7); g.fill();
+      }, 180.6, D0 + 1.2, 70.35, Math.PI, -0.2);
+      textPlane("cal1928", 0.9, 1.2, 450, 600, (g) => {
+        g.fillStyle = "#f6ecd2"; g.fillRect(0, 0, 450, 600);
+        g.fillStyle = "#2e2a36"; g.font = "bold 120px serif"; g.textAlign = "center";
+        g.fillText("1928", 225, 150);
+        g.strokeStyle = "#8a7a5a"; g.lineWidth = 3;
+        for (let r = 0; r < 5; r++) for (let c = 0; c < 7; c++) g.strokeRect(30 + c * 56, 210 + r * 68, 56, 68);
+        g.fillStyle = "#a02318";
+        for (let k = 0; k < 12; k++) { g.beginPath(); g.arc(58 + (k % 7) * 56, 244 + Math.floor(k / 7) * 68, 9, 0, 7); g.fill(); }
+      }, 172, D0 + 4.0, 91.7);
+      textPlane("mapPoster", 1.6, 1.1, 800, 550, (g) => {
+        g.fillStyle = "#f6ecd2"; g.fillRect(0, 0, 800, 550);
+        g.strokeStyle = "#8a7a5a"; g.lineWidth = 6; g.strokeRect(10, 10, 780, 530);
+        g.fillStyle = "#8a6a3a";
+        for (const [x, y, r] of [[200, 220, 90], [420, 180, 110], [560, 320, 80], [300, 380, 70]] as const) {
+          g.beginPath(); g.ellipse(x, y, r, r * 0.7, 0.3, 0, 7); g.fill();
+        }
+        g.fillStyle = "#a02318";
+        for (const [x, y] of [[250, 200], [430, 260], [560, 300], [330, 400]] as const) {
+          g.beginPath(); g.arc(x, y, 12, 0, 7); g.fill();
+          g.fillRect(x - 2, y - 34, 4, 24);
+        }
+        g.fillStyle = "#2e2a36"; g.font = "bold 44px serif"; g.textAlign = "center";
+        g.fillText("THE WAR — 1942", 400, 505);
+      }, 194, D0 + 3.8, 91.7);
+      textPlane("growthChart", 1.2, 0.9, 600, 450, (g) => {
+        g.fillStyle = "#f6ecd2"; g.fillRect(0, 0, 600, 450);
+        g.fillStyle = "#2e2a36"; g.font = "bold 40px serif"; g.textAlign = "center";
+        g.fillText("GROWTH", 300, 50);
+        g.strokeStyle = "#2e2a36"; g.lineWidth = 4;
+        g.beginPath(); g.moveTo(60, 380); g.lineTo(60, 90); g.moveTo(60, 380); g.lineTo(560, 380); g.stroke();
+        g.fillStyle = "#5a8a3a";
+        [60, 110, 180, 260, 340].forEach((h, i) => g.fillRect(100 + i * 90, 380 - h, 56, h));
+      }, 162, D0 + 4.4, 91.7);
+      textPlane("westNotice", 0.9, 0.7, 450, 350, (g) => {
+        g.fillStyle = "#f6ecd2"; g.fillRect(0, 0, 450, 350);
+        g.fillStyle = "#2e2a36"; g.font = "bold 56px serif"; g.textAlign = "center";
+        g.fillText("ST MARY'S", 225, 90); g.fillText("LABORATORY", 225, 160);
+        g.strokeStyle = "#8a7a5a"; g.lineWidth = 4;
+        g.beginPath(); g.moveTo(60, 210); g.lineTo(390, 210); g.moveTo(60, 250); g.lineTo(390, 250); g.moveTo(60, 290); g.lineTo(330, 290); g.stroke();
+      }, 154.35, D0 + 4.2, 70, Math.PI / 2);
+      textPlane("eastChart", 1.0, 0.8, 500, 400, (g) => {
+        g.fillStyle = "#f6ecd2"; g.fillRect(0, 0, 500, 400);
+        g.fillStyle = "#2e2a36"; g.font = "bold 38px serif"; g.textAlign = "center";
+        g.fillText("CULTURES", 250, 50);
+        g.fillStyle = "#5a8a3a";
+        for (let k = 0; k < 12; k++) { g.beginPath(); g.arc(80 + (k % 4) * 110, 130 + Math.floor(k / 4) * 80, 26, 0, 7); g.fill(); }
+      }, 205.65, D0 + 4.2, 70, -Math.PI / 2);
+      // 19. wall clock on the window lintel (face + 2 hands)
+      const clock = new THREE.Mesh(new THREE.CircleGeometry(0.3, 24),
+        new THREE.MeshBasicMaterial({ map: ctex("clockFace", 256, 256, (g) => {
+          g.fillStyle = "#f6f2e8"; g.beginPath(); g.arc(128, 128, 126, 0, 7); g.fill();
+          g.strokeStyle = "#2e2a36"; g.lineWidth = 6; g.beginPath(); g.arc(128, 128, 120, 0, 7); g.stroke();
+          g.fillStyle = "#2e2a36";
+          for (let k = 0; k < 12; k++) {
+            const a = (k * Math.PI) / 6;
+            g.beginPath(); g.arc(128 + 100 * Math.sin(a), 128 - 100 * Math.cos(a), 7, 0, 7); g.fill();
+          }
+        }), color: 0xe6e6e6 }));
+      clock.layers.set(NOINK); clock.position.set(180, D0 + 5.5, 91.7); clock.rotation.y = Math.PI; R.add(clock);
+      for (const [len, ang] of [[0.2, 0.5], [0.26, -1.2]] as const) {
+        const hg = new THREE.BoxGeometry(0.025, len, 0.01); hg.translate(0, len / 2 - 0.03, 0);
+        const hand = new THREE.Mesh(hg, new THREE.MeshBasicMaterial({ color: "#2e2a36" }));
+        hand.layers.set(NOINK); hand.position.set(180, D0 + 5.5, 91.68); hand.rotation.z = ang; R.add(hand);
       }
     }
 
@@ -618,6 +809,8 @@ export class World {
     // Penisilin: no potato rows / sprouted gardens in the lab — hidden in every shot
     for (const o of this.fieldBushes) o.visible = false;
     for (const o of this.sprouts) o.visible = false;
+    // v3: no trees inside (or peeking into) the lab zone, in any shot (world §3.20)
+    for (const o of this.labTrees) o.visible = false;
     for (const sm of this.smoke) {
       const u = (t * 0.11 + sm.k) % 1, sz = 3 + u * 9;
       sm.m.position.set(sm.top[0] - u * 18, sm.top[1] + u * 13 + u * u * 4, sm.top[2] + u * 3);
