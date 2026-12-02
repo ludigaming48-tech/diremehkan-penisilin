@@ -57,6 +57,11 @@ export const PARENT: Outfit = { jacket: "#7b5ac9", pants: "#3b3f52", boots: "#5a
 /** Kentang Parmentier cast (STUDY-KENTANG.md §5): Parmentier white hair + glasses + blue coat + gold buttons;
  *  farmer red cap + brown coat; French guard blue coat + white cross-belt + shako; noblewoman blonde hair + dress. */
 export const PARMENTIER: Outfit = { jacket: "#2f5cb5", pants: "#3b3f52", boots: "#2e2a36", hat: "hair", hair: "#f2f0ea", buttons: "#e8c45a", glasses: true };
+/** Penisilin cast (STUDY.md): Fleming re-uses Parmentier (white hair + glasses + blue coat);
+ *  Florey (dark hair, green coat) and Chain (dark hair, brown coat, glasses) are the same cut. */
+export const FLEMING: Outfit = PARMENTIER;
+export const FLOREY: Outfit = { ...PARMENTIER, hair: "#3a2a1a", jacket: "#3f6b4f", glasses: false };
+export const CHAIN: Outfit = { ...PARMENTIER, hair: "#2e2a36", jacket: "#6b4f3a" };
 export const FARMER: Outfit = { jacket: "#8a5a34", pants: "#4a3b2a", boots: "#4a3426", hat: "cap", cap: "#c22e2e" };
 export const GUARD: Outfit = { jacket: "#2f4fa0", pants: "#2e3a55", boots: "#1d1b22", hat: "shako", belt: "#f1efe6", buttons: "#e8c45a", rifle: true };
 export const NOBLE: Outfit = { jacket: "#c25a7a", pants: "#3b3f52", boots: "#5a3b2a", hat: "hair", hair: "#f2d06a", dress: "#e8b4c8" };
@@ -966,6 +971,24 @@ export const fxPig = (p: Pen) => {
   p.ell(300, 130, 60, 26, "#f7b7bd", 0);
   p.ell(150, 235, 40, 18, "#e8b23a", 6); p.ell(200, 242, 30, 14, "#e8b23a", 6);
 };
+/** a petri dish seen from above, on a 300 x 300 canvas: glass rim, pale agar, bacteria lawn, green mould + clear zone */
+export const fxPetri = (p: Pen) => {
+  p.ell(150, 150, 138, 138, "#dceef2", 10); // glass
+  p.ell(150, 150, 122, 122, "#e8d9a0", 0); // agar
+  p.ell(150, 150, 112, 112, "#cbb87e", 0); // bacteria lawn
+  p.ell(150, 150, 62, 62, "#f2ecd8", 0); // clear zone (no bacteria near the mould)
+  p.ell(150, 150, 38, 34, "#5a8a3a", 7); // green mould
+  p.ell(168, 132, 16, 13, "#7fae4e", 0);
+  p.ell(132, 166, 12, 10, "#7fae4e", 0);
+  p.ell(150, 150, 62, 62, null, 0);
+};
+/** an Erlenmeyer flask with amber liquid, on a 300 x 400 canvas */
+export const fxFlask = (p: Pen) => {
+  p.poly([[128, 30], [172, 30], [172, 120], [250, 330], [250, 360], [50, 360], [50, 330], [128, 120]], "#cfe0e8", 9);
+  p.poly([[70, 300], [230, 300], [230, 360], [70, 360]], "#d8b45a", 0);
+  p.poly([[128, 30], [172, 30], [172, 70], [128, 70]], "#8a9aa8", 7);
+};
+
 /** apothecary (mortar + pestle) sign on a 700 x 520 canvas: green roundel, white mortar bowl + pestle */
 export const fxApothecary = (p: Pen) => {
   const g = p.g;

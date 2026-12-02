@@ -328,12 +328,12 @@ export class World {
       if (!o) continue;
       o.position.set(x, D0, z); o.visible = false; this.sprouts.push(o); R.add(o);
     }
-    // PARIS sign at the field gate (faces west, toward town)
+    // ST MARY'S sign at the field gate (faces west, toward town) — re-labelled from the Kentang PARIS sign
     const parisTex = ctex("parisSign", 700, 300, (g) => {
       g.fillStyle = "#8a5a3a"; g.fillRect(0, 0, 700, 300);
       g.fillStyle = "#f6ecd2"; g.fillRect(14, 14, 672, 272);
-      g.fillStyle = "#2e2a36"; g.font = "bold 150px serif"; g.textAlign = "center"; g.textBaseline = "middle";
-      g.fillText("PARIS", 350, 158);
+      g.fillStyle = "#2e2a36"; g.font = "bold 104px serif"; g.textAlign = "center"; g.textBaseline = "middle";
+      g.fillText("ST MARY'S", 350, 158);
     });
     const parisBoard = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.73),
       new THREE.MeshBasicMaterial({ map: parisTex, color: 0xe6e6e6 }));
@@ -360,6 +360,75 @@ export class World {
     // wooden cupboard in the square (the child's cookie jar sits on top, shot 8) — west edge of the street, under the apothecary sign
     const cup = new THREE.Mesh(boxGeo(V(-5.2, D0, 52.6), V(-4.0, D0 + 1.8, 53.1), 2), M.wood);
     cup.castShadow = true; cup.receiveShadow = true; R.add(cup);
+
+    // ---- St Mary's lab bench 1928 (Penisilin): bench, petri dishes, bottles, back wall + window ----
+    // The bench re-uses the FIELD zone; the furrow strips underneath read as worn wooden floorboards.
+    {
+      const lb = new Batch();
+      // bench top + legs + lower shelf (dark wood)
+      lb.add(boxGeo(V(170, D0 + 0.92, 66), V(190, D0 + 1.04, 74), 2), M.wood);
+      for (const [x, z] of [[170.6, 66.6], [189.4, 66.6], [170.6, 73.4], [189.4, 73.4]] as const)
+        lb.add(boxGeo(V(x - 0.09, D0, z - 0.09), V(x + 0.09, D0 + 0.92, z + 0.09), 1), M.wood);
+      lb.add(boxGeo(V(171, D0 + 0.3, 67), V(189, D0 + 0.42, 73), 2), M.wood);
+      // back wall with a window opening (bright panes = the window light), behind the bench at z 92
+      lb.add(boxGeo(V(168, D0, 91.8), V(176, D0 + 6, 92.2), 2), M.wall);
+      lb.add(boxGeo(V(184, D0, 91.8), V(192, D0 + 6, 92.2), 2), M.wall);
+      lb.add(boxGeo(V(176, D0 + 5, 91.8), V(184, D0 + 6, 92.2), 2), M.wall);
+      lb.add(boxGeo(V(176, D0, 91.8), V(184, D0 + 1.2, 92.2), 2), M.wall);
+      // window frame + mullions around the opening
+      lb.add(boxGeo(V(175.9, D0 + 1.1, 91.7), V(184.1, D0 + 1.25, 92.3), 1), M.wood);
+      lb.add(boxGeo(V(175.9, D0 + 4.95, 91.7), V(184.1, D0 + 5.1, 92.3), 1), M.wood);
+      lb.add(boxGeo(V(175.9, D0 + 1.2, 91.7), V(176.1, D0 + 5, 92.3), 1), M.wood);
+      lb.add(boxGeo(V(183.9, D0 + 1.2, 91.7), V(184.1, D0 + 5, 92.3), 1), M.wood);
+      lb.add(boxGeo(V(179.9, D0 + 1.2, 91.75), V(180.1, D0 + 5, 92.25), 1), M.wood);
+      lb.add(boxGeo(V(176, D0 + 3.05, 91.75), V(184, D0 + 3.2, 92.25), 1), M.wood);
+      lb.build(R);
+      // bright window panes (unlit: the window light itself)
+      const win = new THREE.Mesh(new THREE.PlaneGeometry(8, 3.8), new THREE.MeshBasicMaterial({ color: "#eaf4ff" }));
+      win.position.set(180, D0 + 3.1, 91.9); win.rotation.y = Math.PI; win.layers.set(NOINK);
+      R.add(win);
+      // petri dishes on the bench: glass rim + agar + bacteria lawn; the mouldy dish has a clear zone ring
+      const glassM = new THREE.MeshLambertMaterial({ color: "#dceef2", transparent: true, opacity: 0.55 });
+      const agarM = new THREE.MeshLambertMaterial({ color: "#e8d9a0" });
+      const lawnM = new THREE.MeshLambertMaterial({ color: "#cbb87e" });
+      const moldM = new THREE.MeshLambertMaterial({ color: "#5a8a3a" });
+      const mold2M = new THREE.MeshLambertMaterial({ color: "#7fae4e" });
+      const clearM = new THREE.MeshBasicMaterial({ color: "#f2ecd8" });
+      for (const x of [174, 176.2, 178.4, 180.6, 182.8, 185]) {
+        const z = 70;
+        const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.27, 0.035, 24), glassM);
+        rim.position.set(x, D0 + 1.06, z); R.add(rim);
+        const agar = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.23, 0.02, 24), agarM);
+        agar.position.set(x, D0 + 1.055, z); R.add(agar);
+        const lawn = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.21, 0.012, 24), lawnM);
+        lawn.position.set(x, D0 + 1.068, z); R.add(lawn);
+        if (x === 180.6) {
+          const clear = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.045, 8, 24), clearM);
+          clear.rotation.x = -Math.PI / 2; clear.position.set(x, D0 + 1.075, z); R.add(clear);
+          for (const [dx, dz, r, mm] of [[0, 0, 0.075, moldM], [0.06, 0.04, 0.05, mold2M], [-0.05, 0.05, 0.045, mold2M]] as const) {
+            const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.03, 16), mm);
+            m.position.set(x + dx, D0 + 1.08, z + dz); R.add(m);
+          }
+        }
+      }
+      // reagent bottles + flasks on the bench back edge
+      const botCols = ["#7a9a5a", "#4a6a8a", "#8a6a3a", "#5a4a6a", "#3a7a6a"];
+      botCols.forEach((c, i) => {
+        const bm = new THREE.MeshLambertMaterial({ color: c });
+        const b = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 0.5, 12), bm);
+        b.position.set(172.5 + i * 0.55, D0 + 1.3, 73.2); b.castShadow = true; R.add(b);
+        const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.05, 0.16, 10), bm);
+        neck.position.set(172.5 + i * 0.55, D0 + 1.62, 73.2); R.add(neck);
+      });
+      for (const [x, h] of [[186.5, 0.42], [187.6, 0.55]] as const) {
+        const fm = new THREE.MeshLambertMaterial({ color: "#cfe0e8", transparent: true, opacity: 0.7 });
+        const cone = new THREE.Mesh(new THREE.ConeGeometry(0.16, h, 14), fm);
+        cone.position.set(x, D0 + 1.04 + h / 2, 73.2); R.add(cone);
+        const liq = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.1, 12),
+          new THREE.MeshLambertMaterial({ color: "#d8b45a" }));
+        liq.position.set(x, D0 + 1.1, 73.2); R.add(liq);
+      }
+    }
 
     // water: its own mesh so the ripples can drift
     // river: depression-angle gradient + sparse marks (textures.md 5.2 #4), sun visibility captured for the bridge shadow
@@ -545,8 +614,10 @@ export class World {
     this.poseBridge(b, t, tau, id);
     this.sign.visible = id >= 14;
     // potato field: bushes vanish in shot 9 (looted empty), sprouts appear only in shot 10 (the twist)
-    for (const o of this.fieldBushes) o.visible = id !== 9;
-    for (const o of this.sprouts) o.visible = id === 10;
+    // (Penisilin: the potato bushes + sprouts are hidden for every shot — this is a lab, not a field; see update())
+    // Penisilin: no potato rows / sprouted gardens in the lab — hidden in every shot
+    for (const o of this.fieldBushes) o.visible = false;
+    for (const o of this.sprouts) o.visible = false;
     for (const sm of this.smoke) {
       const u = (t * 0.11 + sm.k) % 1, sz = 3 + u * 9;
       sm.m.position.set(sm.top[0] - u * 18, sm.top[1] + u * 13 + u * u * 4, sm.top[2] + u * 3);

@@ -15,14 +15,14 @@
 #   2. Tab Actions > "Render PenisilinShort chunks" > Run workflow > mode: test
 #      dulu (30 frame pertama — membuktikan PenisilinShort jalan di runner).
 #   3. Kalau test lolos, Run workflow > mode: full — 10 job paralel, satu per
-#      rentang (total 1875 frame, 1080x1920, 30 fps, 62.500 dtk).
+#      rentang (total 1811 frame, 1080x1920, 30 fps, 60.366 dtk).
 #   4. Download 10 artifact penisilin-p*.zip, taruh di out/penisilin/frames-*/,
 #      rakit mp4 bisu dengan ffmpeg lalu mux audio/mix.wav di VM.
 #
-# Rentang (semua frame 3D, dihitung dari TOTAL=1875): p01 0-187 | p02 188-375 | p03 376-563 | p04 564-751 | p05 752-939 | p06 940-1127 | p07 1128-1315 | p08 1316-1503 | p09 1504-1691 | p10 1692-1874.
+# Rentang (semua frame 3D, dihitung dari TOTAL=1811): p01 0-181 | p02 182-363 | p03 364-545 | p04 546-727 | p05 728-909 | p06 910-1091 | p07 1092-1273 | p08 1274-1455 | p09 1456-1637 | p10 1638-1810.
 #
 # Kualitas: jpegQuality 85 per frame (pola FOMO). Estimasi artifact total
-# ~300-380 MB (1875 frame 1080x1920), di bawah jatah 500 MB akun Free.
+# ~290-360 MB (1811 frame 1080x1920), di bawah jatah 500 MB akun Free.
 # TIDAK ada mining / crypto — ini render video biasa (Remotion + Three.js).
 
 name: Render PenisilinShort chunks
@@ -31,7 +31,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "test = 30 frame pertama saja (validasi pipeline); full = 10 rentang paralel, 1875 frame"
+        description: "test = 30 frame pertama saja (validasi pipeline); full = 10 rentang paralel, 1811 frame"
         required: true
         default: test
         type: choice
@@ -78,7 +78,7 @@ jobs:
           path: out/demo/frames-penisilin-test
           retention-days: 5
 
-  # ---- Mode full: 10 job paralel, 1875 frame (satu per rentang) ----
+  # ---- Mode full: 10 job paralel, 1811 frame (satu per rentang) ----
   render:
     if: inputs.mode == 'full'
     runs-on: ubuntu-24.04
@@ -88,25 +88,25 @@ jobs:
       matrix:
         include:
           - chunk: "p01"
-            range: "0-187"
+            range: "0-181"
           - chunk: "p02"
-            range: "188-375"
+            range: "182-363"
           - chunk: "p03"
-            range: "376-563"
+            range: "364-545"
           - chunk: "p04"
-            range: "564-751"
+            range: "546-727"
           - chunk: "p05"
-            range: "752-939"
+            range: "728-909"
           - chunk: "p06"
-            range: "940-1127"
+            range: "910-1091"
           - chunk: "p07"
-            range: "1128-1315"
+            range: "1092-1273"
           - chunk: "p08"
-            range: "1316-1503"
+            range: "1274-1455"
           - chunk: "p09"
-            range: "1504-1691"
+            range: "1456-1637"
           - chunk: "p10"
-            range: "1692-1874"
+            range: "1638-1810"
     steps:
       - uses: actions/checkout@v4
       - name: Setup Node 22

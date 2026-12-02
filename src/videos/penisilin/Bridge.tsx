@@ -65,7 +65,7 @@ const Inner: React.FC<{ id: number; kit: Kit }> = ({ id, kit }) => {
   // `dispose={null}` prop below onto the pass object itself
   // (fx.ink.dispose = null), so a cleanup calling fx.ink.dispose() throws
   // "dispose is not a function" the first time a crossfade layer unmounts
-  // (frame 192, 619, 792, 1230, 1605, 1740 — verified firsthand). The pass
+  // (frames 110, 452, 688, 1055, 1203, 1396 — XFADE starts ±4 f, verified from story.ts v2).
   // is per-ShotView and the render page is torn down after each chunk, so
   // skipping the manual dispose leaks at most one pass per crossfade.
   const post = useMemo(() => (
@@ -115,9 +115,9 @@ export const BridgeShort: React.FC = () => {
   if (!kit) return null;
   const flash = f >= FLASH_AT && f < FLASH_AT + 4 ? [1, 0.75, 0.45, 0.2][f - FLASH_AT] : 0;
   // kinetic word: one word at a time, white bold with a black outline, bottom-centre, timed to words.json.
-  // The year word renders as a big "1780" card (STUDY-KENTANG.md §6: the original shows 1708; we show 1780).
+  // The year word renders as a big "1928" card (STUDY.md: year only — never a day date).
   const w = wordAt(f / 30);
-  const year = w === "1780";
+  const year = w === "1928";
   return (
     <AbsoluteFill style={{ background: "#cfe3f2" }}>
       {layersAt(f).map((l, i) => <ShotView key={i ? "over" : "base"} id={l.id} kit={kit} alpha={l.alpha} />)}
