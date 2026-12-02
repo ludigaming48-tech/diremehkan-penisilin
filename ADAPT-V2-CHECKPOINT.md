@@ -15,3 +15,5 @@
   peringatan chunks.py); shot kontigu; CAMS key di dalam shot; DOF terurut <1811; tsc: NOL error
   di story/cast/words.ts (error lain hanya di file template tak tersentuh + resolusi modul lokal;
   Actions npm ci akan membuktikan bundling).
+- Test run 46898099312 HIJAU 21m14s (semua step OK). 30 frame terunduh, 1080x1920, mean ~117, visual OK: bench emas + Fleming/Pryce + cawan, caption BAYANGKAN (f0) / OBAT (f29) tepat.
+- CACAT VISUAL f750/f1249/f1270: dish-CU shot 6+9 aim x=180, cawan jamur di x=180.6 -> di luar frame (16 deg off-axis, fov 30), ~350 frame meja kosong. FIX: S6a/S6b/S9a/S9b/S9c recenter ke MOLD_DISH x=180.6 (pos+0.6, look 180->180.6). Re-render chunk terdampak p04/p05/p07/p08 via full run baru.

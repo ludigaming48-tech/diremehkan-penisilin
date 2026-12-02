@@ -150,8 +150,8 @@ const S4b = (f: number) => dolly([178.5, D0 + 1.8, 66], [180, D0 + 1.1, 70], pus
 // shot 5 (curiosity): Fleming CU, punch push on "penasaran" (f 579)
 const S5a = (f: number) => dolly([178.8, D0 + 2.0, 66.5], [180, D0 + 1.7, 70], pushK(f, 574, 0.002, 0.006, 35), { fov: 34 });
 // shot 6 (naming): dish CU -> closer on "penisilin" (f 747)
-const S6a = (f: number) => dolly([178.5, D0 + 1.9, 67.5], [180, D0 + 1.05, 70], pushK(f, 692, 0.0025), { fov: 34 });
-const S6b = (f: number) => dolly([179.3, D0 + 1.6, 68.3], [180, D0 + 1.05, 70], pushK(f, 740, 0.002), { fov: 30 });
+const S6a = (f: number) => dolly([179.1, D0 + 1.9, 67.5], [180.6, D0 + 1.05, 70], pushK(f, 692, 0.0025), { fov: 34 });
+const S6b = (f: number) => dolly([179.9, D0 + 1.6, 68.3], [180.6, D0 + 1.05, 70], pushK(f, 740, 0.002), { fov: 30 });
 // shot 7 (war + Oxford): MS Florey & Chain -> cut on "mengambil alih" (f 1031)
 const S7a = (f: number) => dolly([174, D0 + 2.4, 60], [180, D0 + 1.5, 70], pushK(f, 867, 0.002), { fov: 42 });
 const S7b = (f: number) => dolly([177, D0 + 2.0, 64], [180, D0 + 1.3, 70], pushK(f, 1025, 0.0025), { fov: 38 });
@@ -159,9 +159,9 @@ const S7b = (f: number) => dolly([177, D0 + 2.0, 64], [180, D0 + 1.3, 70], pushK
 const S8a = (f: number) => dolly([176.5, D0 + 2.1, 63.5], [180, D0 + 1.4, 70], pushK(f, 1059, 0.002), { fov: 40 });
 const S8b = (f: number) => dolly([172, D0 + 3, 58], [180, D0 + 1.2, 70], pushK(f, 1178, 0.002), { fov: 44 });
 // shot 9 (reveal): dish CU -> closer on "Penicillium" (f 1249) -> cut wider on "bening" (f 1389)
-const S9a = (f: number) => dolly([178.5, D0 + 1.9, 67.5], [180, D0 + 1.05, 70], pushK(f, 1207, 0.0025), { fov: 34 });
-const S9b = (f: number) => dolly([179.3, D0 + 1.6, 68.3], [180, D0 + 1.05, 70], pushK(f, 1243, 0.002), { fov: 30 });
-const S9c = (f: number) => dolly([177, D0 + 2.2, 64], [180, D0 + 1.2, 70], pushK(f, 1383, 0.002), { fov: 38 });
+const S9a = (f: number) => dolly([179.1, D0 + 1.9, 67.5], [180.6, D0 + 1.05, 70], pushK(f, 1207, 0.0025), { fov: 34 });
+const S9b = (f: number) => dolly([179.9, D0 + 1.6, 68.3], [180.6, D0 + 1.05, 70], pushK(f, 1243, 0.002), { fov: 30 });
+const S9c = (f: number) => dolly([177.6, D0 + 2.2, 64], [180.6, D0 + 1.2, 70], pushK(f, 1383, 0.002), { fov: 38 });
 // shot 10 (twist): high golden wide over the bench -> cut to MS on "200" (f 1542)
 const S10a = (f: number) => dolly([168, D0 + 9, 52], [181, D0 + 1, 71], pushK(f, 1400, 0.0016), { fov: 46 });
 const S10b = (f: number) => dolly([174, D0 + 4, 60], [180, D0 + 1.3, 70], pushK(f, 1542, 0.002), { fov: 42 });
