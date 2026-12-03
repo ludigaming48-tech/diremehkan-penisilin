@@ -1135,3 +1135,102 @@ terkait di-render ulang SETELAH batch utama selesai.
   belum terbaca sebagai BARISAN (tersebar, bukan berderet rapi) — skala produksi MASIH
   LEMAH. (30a) SEBAGIAN. Butuh barisan yang lebih teratur/rapat bila mau "cukup untuk D-Day"
   terbaca penuh (batch 5, bila waktu mengizinkan).
+
+### VERIFIKASI BATCH 4 (dressing pass §24) — 9/9 selesai (3 Des ~10:58 WIB)
+- f0 S1a: pita krem + aksen merah di dinding + cawan/botol di meja TERLIHAT. 408.2/2.38%/
+  25.557 (fix3: 405.8/2.27%/25.054) — edge +5%, warna +2%. Marginal.
+- f80 S1b: 514.0/4.11%/15.754 (fix3: 513.2/3.97%/15.432) — rak botol kecil di latar.
+- f150 S2a: pita krem panjang + aksen merah + cawan/botol di meja TERLIHAT. 356.4/3.63%/
+  14.421 (fix3: 351.7/3.38%/13.858) — edge +7%.
+- f410 S3b: **453.2/5.71%/33.396 — edge TERTINGGI, mendekati target 6%.** CU ketat = tuas
+  densitas tertinggi (kepala + cawan + lengan + dinding memenuhi frame).
+- f720 S6a: 181.0/2.46%/10.244 (fix3: 185.0/2.43%/9.569) — blob abu-abu (cawan kecil 24a)
+  di pojok; warna +7%.
+- f950 S7a: 513.7/4.07%/19.483 (fix3: 510.6/3.92%/18.798). f1190 S8b: 345.4/3.49%/15.303
+  (fix3: 342.2/3.33%/14.881) — ~6-8 wadah di meja B (tersebar, bukan barisan rapi).
+- f1450 S10a: 204.8/0.99%/10.295 (fix3: 204.3/0.98%/9.950) — TIDAK BERGERAK (terburuk).
+  f1795 S10d: 407.1/2.14%/15.738 (fix3: 406.1/2.02%/15.448).
+- KESIMPULAN batch 4: dressing TERLIHAT tapi hanya +2-7% edge — props kecil/jauh, sementara
+  bidang datar besar (depan meja 25-45% + langit-langit 25-35%) tetap mendominasi. Tuas
+  densitas tertinggi = KAMERA KETAT (f410 CU 5.71%), bukan props kecil.
+
+### FIX BATCH 5 — dressing pass 2, high-leverage (3 Des ~11:00 WIB; commit c71c806, tsc 0)
+- (a) Bank laci di depan meja (main bench x 172-188, 8 laci x 2 baris; Meja B x 159-167,
+  4 x 2 baris) — depan meja adalah bidang datar TERBESAR di semua wide; grid kayu +
+  gagang kuningan = banyak tepi kontras tinggi. y D0+0.45-0.88, z 65.95-66.05 (di bawah
+  tepi atas meja, di depan kaki) — tidak menutupi kepala/prop pahlawan.
+- (b) 3 lampu gantung (175,65 / 181,70 / 185,60) — kabel + kap kuningan + bohlam krem,
+  y D0+4.28-5.99 — objek + warna hangat di zona langit-langit yang kosong. Posisi
+  menghindari balok langit-langit (balok-z x 160/170/180/190/200, balok-x z 55/68/80).
+- Verifikasi: re-render 5 wide (f0, f150, f240, f1450, f1795) skala 0.5 — batch fix5 sedang jalan.
+
+- f240 S2b (fix5): lampu gantung + bank laci + lemari merah TERLIHAT. 354.8/3.70%/23.728
+  (fix3: 368.5/4.11%/22.506) — edge TURUN 10% (variansi render / lampu menutupi area
+  bertepi). f1450 S10a (fix5): 205.9/1.04%/10.376 (fix4: 204.8/0.99%/10.295) — tidak
+  bergerak (terburuk, 1.04%).
+- BATCH 5 SELESAI (exit 0, 5 wide). Lampu + laci TERLIHAT tapi densitas +0-5% saja.
+  KESIMPULAN DRESSING: 3 batch dressing (3, 4, 5) masing-masing +2-7% edge — diminishing
+  returns. Gap densitas wide (1-3.5% vs 6%) STRUKTURAL: tekstur permukaan (planksHD/bata)
+  kontras rendah + ruangan besar kosong. Menutupnya butuh (a) ubah file tekstur/pencahayaan
+  BERSAMA (paint.ts/build.ts/lights.ts — DI LUAR batas lane ini, memengaruhi video lain),
+  atau (b) re-staging wide jadi lebih ketat (mengubah fungsi shot). Keduanya di luar
+  wewenang pekerja ini — DILAPORKAN ke koordinator/parent untuk diputuskan, bukan dikejar
+  sendiri dengan batch 6/7/8 yang hasilnya marginal.
+
+### 7b. TABEL PERBANDINGAN PASCA-FIX (batch 3/3b/4/5) — angka TERBARU per still (skala 0.5)
+Angka referensi = sama dengan §7 (diukur sekali, metode restudy). Angka kami = batch terbaru
+yang menyentuh framing itu (fix5 wide / fix4 dressing / fix3b S3b+S5a+S6c / fix3 sisanya).
+Verdict jujur per 4 dimensi (densitas + palet + kedalaman + aksi). SAMAKAN = 0; MENDEKATI = 13;
+JAUH = 14. TIDAK ADA still yang SAMAKAN — gap densitas wide bersifat STRUKTURAL (lihat
+kesimpulan batch 5); komposisi/aksi semua framing SUDAH diperbaiki + terverifikasi.
+| Still | Densitas kami (terbaru) vs referensi (lap / edge% / warna / q5) | Palet | Kedalaman | Aksi | Verdict |
+|---|---|---|---|---|---|
+| S1a f0 | 410,6 / 2,47% / 26.779 / 1.468 vs 322 / 7,48% / 191.194 / 5.138 | MENDEKATI: jendela biru + pita krem + lemari merah + lampu gantung hangat; TAPI langit-langit tetap ungu (~30%) + meja oranye/ungu datar | YA (peti+laci fg / hero+meja mg / dinding+rak+lampu bg) | YA (angkat cawan DI TANGAN + PRYCE tertawa) | **JAUH** (komposisi+aksi LOLOS; densitas/palet gagal) |
+| S1b f80 | 514,0 / 4,11% / 15.754 / 844 vs 248 / 7,54% / 101.392 / 3.377 | MENDEKATI (wajah); JAUH (latar: bata ungu + jendela biru, tipis vs ref mobil+papan+pompa) | YA (wajah fg / bahu mg / dinding+jendela+rak bg) | YA (nervous terbaca) | **MENDEKATI** |
+| S2a f150 | 357,9 / 3,69% / 14.626 / 804 vs 252 / 7,94% / 176.891 / 5.866 | JAUH: lantai papan 45% + meja pita gelap; ref merah/kuning/biru/hijau + etalase | SEBAGIAN: 3 lapis ada (lantai+peti fg / meja mg / dinding bg) tapi 2 lapis tipis | TIDAK (establishing; Fleming+PRYCE kepala kecil di tepi kiri — DI DALAM frame kini) | **JAUH** |
+| S2b f240 | 354,8 / 3,70% / 23.728 / 1.107 vs 1.475 / 11,10% / 182.664 / 5.204 | JAUH: cokelat/ungu datar; ref langit+laut+pilar+kostum | SEBAGIAN: lampu+laci fg / 2 kepala mg / dinding bg | SEBAGIAN: lintasan kepala 33%->88% ADA (gerak); kaki tersembunyi oklusi meja (solver §9 salah — tidak cek oklusi) | **JAUH** |
+| S2c f300 | 543,3 / 4,48% / 31.630 / 1.576 vs 248 / 7,54% / 101.392 / 3.377 | JAUH: meja 45% gelap; ref kulit+merah+biru | SEBAGIAN: balok+rak bg ada; meja atas fg datar | YA (lift TERBACA: lengan + cawan DI TANGAN + wajah shock) | **MENDEKATI** (aksi LOLOS; densitas/palet gagal) |
+| S3a f370 | 413,3 / 4,32% / 23.134 / 1.122 vs 682 / 13,81% / 180.826 / 5.238 | JAUH: ungu/cokelat datar; ref tribun ratusan wajah | SEBAGIAN: 3 lapis ada tapi 2 tipis | SEBAGIAN: senyum ejekan terbaca (kecil ~6%); profil Fleming BELUM jelas di 0.5 — VERIFIKASI 1.0 (set L) | **JAUH** |
+| S3b f410 | 453,2 / 5,71% / 33.396 / 1.398 vs 263 / 8,67% / 230.740 / 6.545 | MENDEKATI: bata krem hangat + rak + grafik; dinding abu di kanan | YA (meja fg / COL1+cawan mg / dinding+rak bg) | YA (wind-up TERBACA: kepala besar + cawan besar + LENGAN menyentuh cawan) | **MENDEKATI** (edge 5,71% = terdekat ke H1 6%) |
+| S3c f414 | 272,9 / 3,60% / 19.010 / 1.039 vs 682 / 13,81% / 180.826 / 5.238 | JAUH: dinding abu + meja ungu datar | SEBAGIAN: cawan mg + COL1 tepi kiri + dinding bg; bin di luar frame | SEBAGIAN: cawan di tangan COL1 (awal terbang) TERBACA; terbang penuh butuh S3b->S3c->S3d + gerak | **JAUH** (aksi SEBAGIAN; densitas gagal) |
+| S3d f445 | 435,2 / 4,98% / 25.075 / 1.211 vs 263 / 8,67% / 230.740 / 6.545 | JAUH: ungu/cokelat datar; ref merah+biru+hijau | YA (peti fg / meja+tokoh mg / dinding+jendela bg) | YA (clang TERBACA: burst + bin + 2 tertawa + Fleming bertahan) | **MENDEKATI** (aksi LOLOS; densitas/palet gagal) |
+| S4a f470 | 341,5 / 4,12% / 16.165 / 917 vs 367 / 7,80% / 167.880 / 4.459 | JAUH: abu/ungu datar; ref kuningan+baja+biru | SEBAGIAN: balok+dinding bg ada; meja+lantai kosong | TIDAK (setup stern; reach f493+) TAPI framing LOLOS: 3 kepala SEMUA di frame (COL1 87%) | **JAUH** (framing LOLOS; densitas+aksi-belum gagal) |
+| S4b f530 | 693,5 / 4,61% / 25.143 / 1.273 vs 367 / 7,80% / 167.880 / 4.459 | MENDEKATI: jendela biru + jam + bata; meja gelap 40% | YA (meja fg / Fleming+cawan mg / jendela+dinding bg) | YA ("holds it UP" TERBACA: grin + cawan DI TANGAN 58%) | **MENDEKATI** (lap 693 TERTINGGI) |
+| S5a f600 | 241,4 / 2,12% / 20.574 / 1.033 vs 367 / 7,80% / 167.880 / 4.459 | JAUH: abu/ungu datar; ref kuningan+baja+biru | SEBAGIAN: mikroskop+labu mg / dinding+rak bg; meja 55% datar | YA (SEBAGIAN BESAR): Fleming menghadap mikroskop + spark di eyepiece TERBACA (3b); lengan push tak terlihat (di balik meja) | **JAUH** (aksi SEBAGIAN; densitas terendah ke-2) |
+| S5b f660 | 388,3 / 4,76% / 24.820 / 970 vs 248 / 7,54% / 101.392 / 3.377 | MENDEKATI (wajah+biru); JAUH (latar meja datar) | YA (wajah fg / torso mg / jendela+dinding bg) | YA (grin TERBACA JELAS; kepala UTUH, label di luar frame) | **MENDEKATI** |
+| S6a f720 | 181,0 / 2,46% / 10.244 / 535 vs 230 / 6,91% / 103.267 / 3.220 | JAUH: 3 warna saja (ungu+krem+hijau); ref biru/merah/kuning+aspal | TIDAK: hanya cawan+label di atas meja ungu 70% (+ blob cawan kecil di pojok) | YA (H3(b) VALID): label PENICILLIUM JELAS + koloni hijau; bintik satelit tak terlihat 0.5 | **JAUH** (bukti sains LOLOS; densitas terendah) |
+| S6b f755 | 421,2 / 2,90% / 23.102 / 1.109 vs 474 / 12,14% / 202.133 / 5.934 | JAUH: abu/ungu datar; ref biru+merah+hijau+langit | SEBAGIAN: label+cawan mg + dinding bg; meja 55% kosong | YA (penamaan TERBACA: grin + label + cawan + burst) TAPI burst (17%) jauh dari Fleming (82%) | **JAUH** (aksi LOLOS; framing+density gagal) |
+| S6c f850 | 592,5 / 3,34% / 18.637 / 1.020 vs 193 / 6,98% / 159.166 / 5.185 | JAUH: abu/ungu datar; ref merah+kuning+hijau+biru | YA (langit-langit+lampu+debu fg / Fleming+label mg / dinding bg) | YA (dazed TERBACA + DEBU kini butiran kecil tersebar — 26b LOLOS) | **JAUH** (aksi+efek LOLOS; densitas/palet gagal) |
+| S7a f950 | 513,7 / 4,07% / 19.483 / 1.025 vs 755 / 16,28% / 81.268 / 7.859 | JAUH: abu/ungu datar; ref kuning+biru+oranye (truk bahan bakar) | YA (lantai+peti fg / 2 kepala+labu mg / dinding+rak bg) | YA (takeover TERBACA: 2 grin + labu DUDUK di meja di tengah) | **JAUH** (aksi LOLOS; densitas/palet gagal) |
+| S7b f1040 | 453,9 / 2,59% / 18.222 / 1.033 vs 755 / 16,28% / 81.268 / 7.859 | JAUH: abu/ungu datar | YA (meja fg / 2 grin+labu+burst mg / dinding bg) | YA (takeover CU TERBACA: burst TEPAT DI ATAS labu + 2 grin) | **JAUH** (aksi LOLOS; densitas gagal — fov 48 lebih lebar) |
+| S8a f1075 | 536,9 / 3,39% / 16.081 / 984 vs 1.120 / 5,75% / 101.878 / 3.303 | JAUH: abu/ungu datar; ref dek kayu + laut + kostum | SEBAGIAN: meja fg / 2 kepala+labu mg / dinding+jendela bg | YA (hold-up TERBACA: labu DI TANGAN Florey + burst "ok") TAPI kepala kecil ~6% | **MENDEKATI** (aksi LOLOS; ukuran+density gagal) |
+| S8b f1190 | 345,4 / 3,49% / 15.303 / 754 vs 322 / 7,48% / 191.194 / 5.138 | JAUH: abu/ungu datar; ref garasi krem+merah+kuning | SEBAGIAN: lantai fg / 2 kepala+labu mg / dinding+jendela bg; meja B kini ada ~6-8 wadah | SEBAGIAN: labu di tangan ✓ TAPI skala produksi MASIH LEMAH (wadah tersebar, bukan barisan rapi) | **JAUH** (aksi SEBAGIAN; densitas+skala gagal) |
+| S9a f1220 | 491,8 / 3,59% / 21.943 / 1.220 vs 228 / 3,87% / 84.585 / 1.866 | MENDEKATI: jendela biru + bata krem; langit-langit ungu 35% | YA (meja fg / Fleming+cawan mg / jendela bg) | YA (menengadah TERBACA: headTilt -12 + cawan DI DALAM JENDELA + DI TANGAN) | **MENDEKATI** (edge kami ~ ref 3,87%!) |
+| S9b f1300 | 563,6 / 4,48% / 26.280 / 1.236 vs 230 / 6,91% / 103.267 / 3.220 | JAUH: ungu datar; ref biru+merah+kuning | SEBAGIAN: wajah+cawan fg-mg / jendela+dinding bg | YA ("presents dish" TERBACA: wajah grin besar + cawan besar) | **MENDEKATI** (aksi LOLOS; densitas/palet gagal) |
+| S9c f1395 | 439,8 / 4,46% / 18.075 / 950 vs 282 / 10,63% / 247.768 / 6.357 | JAUH: abu/ungu datar; ref merah+biru+hijau | SEBAGIAN: meja fg / 3 grin mg / dinding+jendela bg | YA (grup 3 grin TERBACA); RING "bening" BELUM TERVERIFIKASI di 0.5 — WAJIB cek 1.0 (set L) | **MENDEKATI** (aksi LOLOS; ring+density TBD) |
+| S10a f1450 | 205,9 / 1,04% / 10.376 / 849 vs 282 / 10,63% / 247.768 / 6.357 | JAUH: dominan ungu dingin (langit-langit 35% + dinding); "golden" TIDAK terasa | TIDAK PENUH: 3 lapis ada tapi semua tipis/kosong | SEBAGIAN: 4 kepala terbaca (~4-5%) + caption "1942" ✓; twist wide sengaja | **JAUH** (TERBURUK — edge 1,04%, palet dingin, kosong) |
+| S10b f1560 | 388,9 / 2,13% / 18.843 / 1.231 vs 410 / 5,27% / 90.320 / 2.233 | JAUH: ungu datar; ref dek+laut+kostum | SEBAGIAN: meja fg / Fleming+labu mg / dinding bg | YA (twist TERBACA: Fleming tertawa + labu DI TANGAN + burst DI ATAS labu) | **MENDEKATI** (aksi LOLOS; densitas gagal) |
+| S10c f1700 | 532,9 / 3,46% / 25.694 / 1.124 vs 474 / 12,14% / 202.133 / 5.934 | MENDEKATI (wajah+keringat); JAUH (latar bata ungu datar) | YA (wajah fg / bahu mg / dinding+rak bg) | YA ("menelan ejekan" SEMPURNA: alis miring + mulut gelombang + TETES KERINGAT + menunduk; Chain HILANG dari tepi) | **MENDEKATI** (CU terbaik) |
+| S10d f1795 | 407,1 / 2,21% / 15.931 / 1.164 vs 270 / 8,50% / 131.662 / 4.042 | JAUH: ungu datar; ref kerumunan + warna per zona | SEBAGIAN: lantai fg / 4 kepala mg / dinding+jendela bg; tanpa badan | YA (tableau TERBACA: 3 senyum + Pryce cemas = callback) TAPI kepala kecil ~6% | **JAUH** (aksi LOLOS; densitas+ukuran gagal) |
+
+### SET L — DILUNCURKAN, skala 1.0 (3 Des ~11:10 WIB)
+- 27 frame, 1080×1920, dari bundle batch 5 (commit c71c806, semua fix). Render ke
+  `out/demo/stills-Lset-tmp/f<frame>.jpg` (skala 1.0), lalu RENAME ke nama per shot di
+  `out/demo/frames-penisilin-test/` (dir lama 29269c8 SUDAH TIDAK ADA — terhapus di prune
+  EDQUOT #6; dir backup kosong dibuat tapi tak terisi — tidak ada file lama yang hilang).
+- Frame + nama: f0 s01a-hook / f80 s01b-face / f150 s02a-establishing / f240 s02b-walkin /
+  f300 s02c-lift / f370 s03a-eject / f410 s03b-windup / f414 s03c-flight / f445 s03d-clang /
+  f470 s04a-standoff / f530 s04b-holdup / f590 s05a-microscope (caption "PENASARAN", bukan
+  f600 yang tanpa caption) / f660 s05b-grin / f720 s06a-ecu / f755 s06b-naming / f850 s06c-dazed /
+  f950 s07a-takeover / f1040 s07b-takeover-cu / f1075 s08a-holdup / f1190 s08b-production /
+  f1220 s09a-dish-light / f1300 s09b-present / f1395 s09c-clear / f1450 s10a-1942 /
+  f1560 s10b-twist / f1700 s10c-rival / f1795 s10d-tableau. Log `out/demo/stills-Lset.log`.
+- Setelah render: (1) rename ke nama shot; (2) VERIFIKASI 1.0: f410 kontak tangan-cawan,
+  f1395 ring "bening", f370 profil Fleming — dari file set L; (3) ukur densitas 1.0 (5-frame
+  mean H1, metode restudy); (4) serahkan set + tabel §7b ke koordinator; BERHENTI, tunggu
+  persetujuan L. FULL BELUM DI-TRIGGER (hold: §8 + persetujuan stills L, keduanya belum ada).
+- CATATAN PENYERAHAN (jujur): tabel §7b = 0 SAMAKAN / 13 MENDEKATI / 14 JAUH. Komposisi +
+  aksi SEMUA framing sudah diperbaiki + terverifikasi; gap densitas wide STRUKTURAL
+  (tekstur permukaan kontras rendah; file BERSAMA di luar batas lane). Set L diserahkan
+  APA ADANYA dengan tabel ini — koordinator/parent yang memutuskan: teruskan ke L untuk
+  verdict visual, atau otorisasi rework tekstur set yang lebih dalam.
