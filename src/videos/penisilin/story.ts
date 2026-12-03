@@ -216,8 +216,10 @@ const S5b = (f: number) => dolly([180.5, D0 + 2.0, 69.4], [180.2, D0 + 1.6, 71.0
 // shot is DELETED — its slot f808-867 is the failed-writing framing (§2 #18).
 const S6a = (f: number) => dolly([180.6, D0 + 3.1, 69.0], [180.6, D0 + 1.05, 70], pushK(f, 692, 0), { fov: 30 }); // pass-3: rate 0 (was 0.002). Unused while S6A_HAND is on (CAMS picks S6aAlt).
 // §8 (S6A_HAND, flipped true in rework staging v3): a lower, landai-er top-down so
-// Fleming's hand can enter from the bottom edge while the dish stays centred (50%, 56%)
-// and the label stays readable (50%, 44%). CORRECTION to the old comment: at z=68.0 the
+// Fleming's hand can enter from the bottom edge while the dish stays centred (50%, 56%).
+// Pass-3.1 (M3): the PENICILLIUM label moved to the bench's south edge (180.0, 68.0),
+// so it no longer reads in this top-down (it stood at (50%, 44%) before) — the dish +
+// hand + pen carry the ECU without it. CORRECTION to the old comment: at z=68.0 the
 // hand is at (91%, 140%) — OUT of frame, not "(78%, 97%)". Fleming must stand at
 // (180.6, 68.8) (cast.ts S6a): hand (83.2%, 92.4%) in frame, head top (50%, 86.6%)
 // peeking in at the bottom edge, chest at the edge (50%, 100.1%).

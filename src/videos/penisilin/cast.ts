@@ -496,9 +496,14 @@ export const stage = (id: number, t: number, b: BridgeState, cam: CamInfo): Stag
   const handAt = (x: number, z: number): [number, number, number] => [x + cam.right.x * 0.37, D0 + 1.43, z + cam.right.z * 0.37];
   /** 0..1 ramp over a frame window, quantised to q(u,30) like every other animated key */
   const win = (f0: number, f1: number) => q(smooth((F - f0) / (f1 - f0)), 30);
-  /** fxPen (120x400, anchor top-centre): pin the anchor to the hand, pen hangs down from it */
-  const penAt = (hx: number, hy: number, hz: number, u: number, key = "pen", rot = 0) =>
-    out.fx.push({ key: `${key}${q(u, 30)}`, cw: 120, ch: 400, draw: (p) => fxPen(p, q(u, 30)), x: hx, y: hy - 0.48 * 0.5, z: hz, w: 0.15, h: 0.5, rot });
+  /** fxPen (120x400, anchor top-centre): pin the anchor to the hand, pen hangs down from it.
+   *  Pass-3.1 (M3): `drop` stretches the card (h = 0.5+drop, centre down drop/2, top stays
+   *  at the hand) so the nib reaches the label card on screen in the S6b writing CU —
+   *  drop 0.35 puts the tip at the card centre (solver: tip (66.1%, 83.4%) vs card
+   *  (65.6%, 83.0%)); the part below the desk is occluded by the bench top, so the pen
+   *  visibly ends ON the card. S6c pen-down keeps drop 0 (the f808 cut hides the change). */
+  const penAt = (hx: number, hy: number, hz: number, u: number, key = "pen", rot = 0, drop = 0) =>
+    out.fx.push({ key: `${key}${q(u, 30)}`, cw: 120, ch: 400, draw: (p) => fxPen(p, q(u, 30)), x: hx, y: hy - 0.48 * 0.5 - drop / 2, z: hz, w: 0.15, h: 0.5 + drop, rot });
   /** fxPipet (120x400, anchor top-centre): hand grips the tube, tip just above the dish below */
   const pipetAt = (hx: number, hy: number, hz: number, u: number) =>
     out.fx.push({ key: `pipet${q(u, 30)}`, cw: 120, ch: 400, draw: (p) => fxPipet(p, q(u, 30)), x: hx, y: hy - 0.48 * 0.45 + 0.1, z: hz, w: 0.135, h: 0.45 });
@@ -747,11 +752,12 @@ export const stage = (id: number, t: number, b: BridgeState, cam: CamInfo): Stag
       // hand is at 67.9%, 9% off the card). Head (53.1%, 48.3%), dish (69%, 61.1%).
       // ORIENTATION FLAG: fxLabelWrite assumes canvas-top -> far side of the desk; if the
       // S6 still shows the word upside-down / mirrored, flip the card 180 deg (rot).
-      // (Pen tip vs card contact must be checked in the still: the pen is camera-sticky,
-      // the card is 2.4 m east of the hand in world space — they align only on screen.)
+      // Pass-3.1 (M3): card y D0+1.06 -> D0+1.11 (above paper 24a D0+1.085, which hid
+      // "PENICILLIN") + pen drop 0.35 (tip at the card centre on screen) — verify in stills
+      // that the word reads fully and the pen touches the card.
       const [hx, hy, hz] = handAt(fx, 71.5);
-      penAt(hx, hy, hz, wu, "penWrite");
-      labelAt(181.2, D0 + 1.06, 69.8, wu);
+      penAt(hx, hy, hz, wu, "penWrite", 0, 0.35); // pass-3.1 (M3): drop 0.35 — tip touches the card
+      labelAt(181.2, D0 + 1.11, 69.8, wu); // pass-3.1 (M3): card raised above paper 24a (D0+1.085)
       // PASS-2 (6b): the "name" glint was small (w 0.3, milestone 4) but FLOATING
       // on the chalkboard (180.6, D0+2.0, 70) — (69.7%, 34.2%), ~30% of the frame
       // above the dish (S6b f755). It now sits ON the dish (180.6, D0+1.2, 70) —
@@ -771,7 +777,7 @@ export const stage = (id: number, t: number, b: BridgeState, cam: CamInfo): Stag
       // Pen descends with the hand and tips over to lie on the desk (rot 0 -> 1.2) while the
       // hand withdraws; the finished label stays visible (t = 1).
       penAt(hx, hy - 0.09 * put, hz, 1, "penDown", 1.2 * put);
-      labelAt(181.2, D0 + 1.06, 69.8, 1);
+      labelAt(181.2, D0 + 1.11, 69.8, 1); // pass-3.1 (M3): same raised card as S6b (continuity)
     }
   } else if (id === 7) { // PERANG + OXFORD (pass-3 §2 #19-20): MENUANG labu->labu, FLOR + CHAIN BERDUA
     // Pass-3.1 (M1+M2): flasks w 0.36 h 0.48 (0,6×), centre = hand + h/2 − 0.15 = D0+1.52

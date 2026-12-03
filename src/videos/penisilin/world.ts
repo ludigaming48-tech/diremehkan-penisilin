@@ -1008,12 +1008,20 @@ export class World {
         g.fillStyle = "#a02318"; g.font = "bold 52px serif"; g.textAlign = "center"; g.textBaseline = "middle";
         g.fillText("LYSOL", 100, 60);
       }, 171.2, D0 + 1.30, 70.19);
+      // Pass-3.1 (M3): moved (180.6, D0+1.2, 70.35) -> (180.0, D0+1.2, 68.0) — the old spot
+      // sat exactly on Fleming's face in S2a/S10a (solver: label (24.6%, 53.0%) vs his eye
+      // (22.8%, 49.5%)) AND inside the S6b writing CU (55%), where the wrong word
+      // "PENICILLIUM" competed with the "PENICILLIN" writing card. New spot: bench's
+      // south edge, in front of the characters — IN S2a (33.3%, 73.5%) + S10a (50.0%,
+      // 76.6%), OUT of S6b (341.8%), S4b, S5b, S2c, S1a/S1b; S9c (29.5%, 54.7%) IN.
+      // Trade-off: it no longer reads in the S6a top-down dish ECU (it stood at (50%, 44%)
+      // there) — the dish + hand + pen carry S6a without it.
       textPlane("penLabel", 0.5, 0.15, 500, 150, (g) => {
         g.fillStyle = "#f6ecd2"; g.fillRect(0, 0, 500, 150);
         g.fillStyle = "#2e5a1e"; g.font = "bold 54px serif"; g.textAlign = "center"; g.textBaseline = "middle";
         g.fillText("PENICILLIUM", 250, 62);
         g.fillStyle = "#5a8a3a"; g.beginPath(); g.arc(250, 122, 14, 0, 7); g.fill();
-      }, 180.6, D0 + 1.2, 70.35, Math.PI, -0.2);
+      }, 180.0, D0 + 1.2, 68.0, Math.PI, -0.2);
       textPlane("cal1928", 0.9, 1.2, 450, 600, (g) => {
         g.fillStyle = "#f6ecd2"; g.fillRect(0, 0, 450, 600);
         g.fillStyle = "#2e2a36"; g.font = "bold 120px serif"; g.textAlign = "center";
