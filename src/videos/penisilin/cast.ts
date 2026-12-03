@@ -716,15 +716,23 @@ export const stage = (id: number, t: number, b: BridgeState, cam: CamInfo): Stag
       // base (48,7%) terlihat UTUH di kiri kepala; tangan push (0,48 m ke timur)
       // mendarat DI mikroskop (187,08) = lean-over terbaca. Kamera TAK BERUBAH.
       // Pass-3 §2 #14: condong DIFILMKAN f574-600 (pose 0 -> 0.55), bukan pose statis.
-      place(FLEM, 186.6, 72.0, { mode: "stand", expr: t >= 578 / 30 - L ? "grin" : "neutral" },
+      // Pass-3.1 (M4): Fleming (186.9, 72.15) — suggestion D (§2 #14): eye-eyepiece gap
+      // dx +23.3% -> +4.3% (solver; dy +14.4% stays, structural). The F1 lean (pose 0.55)
+      // and hand [520,620] are unchanged.
+      place(FLEM, 186.9, 72.15, { mode: "stand", expr: t >= 578 / 30 - L ? "grin" : "neutral" },
         { mode: "push", pose: q(0.55 * smooth((F - 574) / 26), 30), hand: [520, 620] }, { side: true, mirror: true });
       // PASS-2 FIX: spark S5a DIHAPUS. Alasan jujur: fxBurst tak bisa diedit
       // (toon.ts) — di w 0,35 pun sinar hitamnya tetap terbaca asterisk/laba-laba
       // di atas tabung berlatar dinding pucat (bukti: crop 3x f590). Pola glint
       // S10b hanya bekerja DI DALAM objek berwarna (labu/cawan); di eyepiece tak
       // ada wadahnya. Lean + mikroskop membawa beat "penasaran" tanpa spark.
-    } else { // S5b: 3/4 CU, grin
-      place(FLEM, 180, 71.5, { mode: "stand", expr: "grin" });
+    } else { // S5b: ECU of the dish ("yang dilihat") — Fleming STAYS at the microscope
+      // (186.6, 72.0), leaning over it as in S5a — he is OFF-frame in the ECU (solver:
+      // head x 192%). Pass-3 staged him at (180, 71.5) in front of the dish, and the old
+      // face camera made his head fill ~85% of the frame — the §2 "kamera lama
+      // dipertahankan" error. The ring still blooms on the dish (180.6, D0+1.1, 70).
+      place(FLEM, 186.6, 72.0, { mode: "stand", expr: "grin" },
+        { mode: "push", pose: 0.55, hand: [520, 620] }, { side: true, mirror: true });
       if (t >= 642 / 30 && t < 655 / 30) {
         const u = q((t - 642 / 30) / 0.43, 30);
         out.fx.push({ key: `ring${u}`, cw: 600, ch: 600, draw: (p) => fxRing(p, u), x: 180.6, y: D0 + 1.1, z: 70, w: 1.0, h: 1.0, flat: true });
