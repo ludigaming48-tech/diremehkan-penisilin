@@ -197,7 +197,7 @@ const S6a = (f: number) => dolly([180.6, D0 + 3.1, 69.0], [180.6, D0 + 1.05, 70]
 // hand is at (91%, 140%) — OUT of frame, not "(78%, 97%)". Fleming must stand at
 // (180.6, 68.8) (cast.ts S6a): hand (83.2%, 92.4%) in frame, head top (50%, 86.6%)
 // peeking in at the bottom edge, chest at the edge (50%, 100.1%).
-const S6aAlt = (f: number) => dolly([180.6, D0 + 4.2, 67.5], [180.9, D0 + 1.1, 70.2], pushK(f, 692, 0.002), { fov: 40 }); // rework v3: look +0.3 E — rw-720 showed the wave hand OFF-frame right (arm exits at the right edge); the pan pulls the hand to ~87% while dish/label/head (all x 180.6) stay aligned at ~32%
+const S6aAlt = (f: number) => dolly([180.6, D0 + 4.2, 67.5], [180.6, D0 + 1.1, 70.2], pushK(f, 692, 0.002), { fov: 40 }); // rework v3: look REVERTED to 180.6 — the +0.3E pan (milestone 3) moved the dish RIGHT to 60% (the north-looking camera's right is -x, so a look-east pan shifts the scene right, not left) and barely moved the hand (billboard-sticky). The hand fix is Fleming +0.1E in cast.ts instead — the hand moves with the character 1:1.
 const S6b = (f: number) => dolly([184.5, D0 + 1.9, 67.5], [179.8, D0 + 1.44, 71], pushK(f, 747, 0.002), { fov: 36 }); // rework staging v3 (§9 solver, E1 — camera from the EAST, new): the old SW camera could not enlarge the head without losing the dish+label (1.6 m apart, too wide for 9:16 — solver §9). From the east, head + label + dish stack VERTICALLY: head (53%, 48%, ~11% tall), label (52%, 60%), dish (69%, 66%), burst (70%, 34%). Look y D0+1.44 = true head centre (toon.ts bodyFront).
 const S6c = (f: number) => dolly([182, D0 + 1.15, 68.5], [177, D0 + 2.5, 75], pushK(f, 838, 0.001), { fov: 52 });
 // shot 7 (war + Oxford): bench B medium -> cut to takeover CU (Florey + Chain close in)

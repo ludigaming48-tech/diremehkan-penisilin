@@ -626,15 +626,26 @@ export const stage = (id: number, t: number, b: BridgeState, cam: CamInfo): Stag
     if (t < 747 / 30) { // S6a: dish ECU — §8 S6A_HAND is ON (rework staging v3):
       // Fleming leans over the bench from the south so his hand enters from the bottom
       // edge. CORRECTION: at z=68.0 the hand projects to (91%, 140%) — OUT of frame
-      // (the old "(78%, 97%)" was never solver-checked). At z=68.8: hand (83.2%, 92.4%)
-      // in frame, head top (50%, 86.6%) peeking in at the bottom edge, dish (50%, 56.4%)
-      // + label (50%, 43.7%) readable. His card stands inside the bench footprint —
-      // the slab hides everything below D0+1.04, which is exactly the lean-over read.
-      if (S6A_HAND) place(FLEM, 180.6, 68.8, { mode: "stand", expr: "neutral", wave: 1 });
+      // (the old "(78%, 97%)" was never solver-checked). SOLVER BUG (found in rw-720):
+      // the solver used cam.right=+x, but for the NORTH-looking S6aAlt camera the
+      // screen-right is -x (west) — so the wave hand (char + cam.right*0.37) sits WEST
+      // of Fleming, i.e. screen-RIGHT. At (180.6, 68.8) the hand was at ~98% x, half
+      // cut by the right edge (arm exits at the edge), NOT (83.2%, 92.4%) as predicted.
+      // FIX (milestone 4): Fleming +0.1 E to (180.7, 68.8) — the hand moves with the
+      // character 1:1 (a look pan does NOT move it: the billboarded hand is camera-
+      // sticky). Expected: hand ~82% x, head ~38-43% x, dish/label back at ~50% x
+      // (look reverted to 180.6 in story.ts). His card stands inside the bench
+      // footprint — the slab hides everything below D0+1.04, which is exactly the
+      // lean-over read.
+      if (S6A_HAND) place(FLEM, 180.7, 68.8, { mode: "stand", expr: "neutral", wave: 1 });
     } else if (t < 838 / 30) { // S6b: grin on "penisilin", burst, then neutral + head down from f792
       const fail = t >= 792 / 30;
       place(FLEM, 179, 71.5, { mode: "stand", expr: fail ? "neutral" : "grin", headTilt: fail ? 12 : 0 });
-      if (t >= 747 / 30 && t < 765 / 30) burst("name", 180.6, D0 + 2.0, 70, 0.7, (t - 747 / 30) / 0.6);
+      // rework staging v3 (milestone 4): the "name" burst was w 0.7 — rw-755 showed a
+      // GIANT black starburst (~25% of the frame) dominating the S6b CU and covering
+      // the red poster. Same §8 rule as the S10b twist burst: glint KECIL, not a big
+      // starburst. w 0.3 = a small sparkle above the head at the same position.
+      if (t >= 747 / 30 && t < 765 / 30) burst("name", 180.6, D0 + 2.0, 70, 0.3, (t - 747 / 30) / 0.6);
     } else { // S6c: dazed, head bowed +14 deg, dust drifting in the window light
       place(FLEM, 179, 71.5, { mode: "stand", expr: "dazed", headTilt: 14 });
       // v3 fix batch 3 (26): the old single big puff (w 1.2) read as bokeh/clouds, not dust

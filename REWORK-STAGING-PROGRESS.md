@@ -244,4 +244,81 @@ lum_std ~58, P5–P95 ~195. Caption di 81,2–83,5% y (diukur dari still).
 - RENCANA VERIFIKASI ULANG: bundle LAMA hilang — rebuild dari HEAD final,
   render 15 frame (14 + f0) @0.5 ke frames-penisilin-v3/rw-* (timpa 3 lama),
   ukur + lihat semua. Set rw-* lama (bundle pra-91384b9) SUDAH tidak final.
+- VERIFIKASI LOOK BARU (bundle 775c331, 47,9 MB) — f0 + f1700, DILIHAT LANGSUNG:
+  UNGU HILANG TOTAL. f0 (S1a hook): langit-langit KAYU HANGAT (bukan ungu),
+  dinding bata krem, lantai kayu hangat, jendela biru cerah + bukit hijau di tepi
+  kanan ✓; Fleming + tokoh berkacamata angkat cawan (koloni hijau terbaca) ✓;
+  runner merah terbaca sebagai band di depan meja ✓; caption "BAYANGKAN" ✓.
+  ANGKA f0 (0.5-scale): lap 694,6 ✓ / edge 6,28% ✓ (LOLOS H1 — frame pertama
+  yang lolos edge!) / warna 41.194 / colorful 56,0 (target ≥70 — BELUM) /
+  sat 0,67 ✓ / lum_mean 116,3 (target ≥120 — dekat) / lum_std 23,1 /
+  P5–P95 62 (target ≥180 — JAUH; frame didominasi kayu hangat satu nada;
+  jendela biru hanya selarik di tepi kanan S1a). f1700 (S10c, look baru): dinding
+  bata hangat + rak botol WARNA (hijau/merah/oranye terbaca) ✓; mulut ~62% y
+  TETAP BERSIH dari "SEJARAH" (~82%) ✓ (fix caption terverifikasi di look baru
+  juga). ANGKA f1700: lap 550,2 ✓ / edge 5,03% / warna 35.728 / colorful 55,1 /
+  sat 0,59 ✓ / lum_mean 125,3 ✓ / lum_std 45,9 (target ≥55 — dekat) /
+  P5–P95 174 (target ≥180 — 6 poin lagi). SISA GAP WARNA (jujur): colorful
+  ~55-56 di dua frame (butuh blok hue besar LEBIH BESAR dari yang staging bisa
+  beri di ruangan backlit — jendela biru tidak bisa masuk frame S1a/S10a tanpa
+  putar kamera; kurva S keras sudah dicoba LOOK dan gagal) + lum_std/P5–P95
+  (tidak ada bayangan pekat nyata — AO/blob adalah domain lights, bukan staging).
+  Domain staging sudah maksimal; putusan akhir di tangan worker VERIFIKASI +
+  parent.
+- RENDER 16 FRAME CRASH: Chrome "Target closed" (Page.captureScreenshot) di
+  frame ke-3 (f720) setelah 995 dtk — kemungkinan OOM (Mem 7,9 GB, free 1,0 GB,
+  lane lain padat). Hanya f0 + f1700 (baru) terselamatkan; rw-240 (05:35) +
+  rw-1450 (05:32) yang ada di disk adalah versi LOOK LAMA dari resume render
+  yang terbunuh restart (staging OK, look lama — JANGAN pakai sebagai final).
+  RETRY 14 frame (720,1450,240,755,1300,200,280,425,1190,1560,1795,150,445,850)
+  diluncurkan dari bundle 775c331; bila crash lagi, resume sisanya.
+- VERIFIKASI 16 FRAME (bundle 775c331, 0.5-scale) — ANGKA KESELURUHAN: lap mean
+  581,4 (L-set 251,7) — 16/16 ≥350 ✓; edge mean 6,0% (L-set 2,57%) — 8/16 ≥6%
+  (f0 6,28 / f1300 6,94 / f1450 6,09 / f150 6,26 / f425 6,76 / f445 7,59 /
+  f755 7,31 / f850 7,78); di bawah 6%: f1190 5,83 / f1560 4,60 / f1700 5,03 /
+  f1795 5,54 / f200 4,99 / f240 5,00 / f280 4,94 / f720 5,43. Warna 0.5-scale
+  mean 38.691 (gate warna 100k adalah gate FULL-res — angka 0.5-scale TIDAK
+  bisa memutuskannya; worker VERIFIKASI ukur di 1.0). SAT: 16/16 LOLOS
+  (0,49-0,67) ✓✓. Colorful ≥70: HANYA f1300 (71,3). lum_mean ≥120: f1300 /
+  f1700 / f445 / f850. lum_std ≥55: 0/16 (maks 45,9 f1700). P5–P95 ≥180: 0/16
+  (maks 174 f1700). f1300 3/5 gate (terbaik), f1700/f445/f850 2/5, sisanya 1/5.
+- VERIFIKASI PER FRAME (dilihat langsung, 16/16):
+  f0 S1a SELESAI (kayu hangat, jendela biru, cawan+tokoh, runner; edge 6,28% ✓).
+  f150 S2a SELESAI (jendela besar, runner, mat, crates; kepala kecil = wide).
+  f200/f240/f280 S2b SELESAI ✓✓ (masuk tepi kiri 0%, lintas tengah badan penuh
+  + kaki, keluar tepi kanan — walk-in terbaca penuh).
+  f425 S3c SELESAI (3 cawan berjejer = jejak terbang + tong terlihat; pelempar
+  di S3b sesuai desain cut).
+  f445 S3d SELESAI ✓ (burst "clang" KECIL tepat di mulut tong).
+  f720 S6a SEBAGIAN — tangan di tepi kanan (~98% x, ~50% terpotong), BUKAN
+  (83,2%) seperti prediksi solver (tanda cam.right solver terbalik untuk
+  kamera menghadap utara). Cawan+label terbaca, kepala mengintip ✓. Caption
+  f720 mid-transisi ("IA") — still S6a sebaiknya ~f735.
+  f755 S6b SEBAGIAN — reframe E1 BERHASIL (kepala+label+cawan bertumpuk
+  vertikal) TAPI starburst "name" w0,7 RAKSASA (~25% frame, hitam, menutupi
+  poster merah) — cacat visual.
+  f850 S6c SEBAGIAN — debu = bintik putih kecil tersebar (bukan gumpal besar
+  lagi ✓) TAPI sumber cahaya (lampu/jendela) TIDAK di frame (kamera low-angle;
+  lampu 53° off-axis, jendela di luar frame) — caption "TERBENGKALAI" membawa
+  beat. Diterima sebagai parsial (perbaiki butuh ubah framing shot / shaft
+  cahaya — risiko ke shot lain, beat minor).
+  f1190 S8b SELESAI (deretan labu + lab penuh + labu hero menapak di meja —
+  tidak melayang; kepala tetap ~4% di wide establishing, row terbaca sebagai
+  meja sibuk, bukan garis rapi).
+  f1300 S9b SELESAI ✓✓ (cawan tepi kanan ~22% x, caption "PEMBUNUH" mulai
+  ~30% x — BERSIH; jendela langit besar; colorful 71,3 LOLOS — satu-satunya).
+  f1450 S10a SELESAI (staging): 6 kepala + runner merah + poster merah +
+  papan tulis + rak botol warna + langit-langit kayu hangat; edge 6,09% ✓.
+  f1560 S10b SELESAI ✓ (glint KECIL di dalam labu, starburst besar HILANG).
+  f1700 S10c SELESAI ✓✓ (mulut ~62% y bersih dari caption; P5–P95 174).
+  f1795 S10d SELESAI ✓ (4 kepala di frame, FLOR ~90% x di dalam tepi).
+- MILESTONE 4 — 2 PERBAIKAN DARI VERIFIKASI (SELESAI di kode, tsc 0):
+  a. S6a tangan: look S6aAlt DIKEMBALIKAN 180,9 → 180,6 (pan timur ternyata
+     geser scene ke KANAN + tangan billboard-sticky) + Fleming S6aAlt
+     (180,6, 68,8) → (180,7, 68,8) — tangan ikut tokoh 1:1. Perkiraan: tangan
+     ~82% x, kepala ~38-43% x, cawan/label ~50% x. Komentar solver di cast.ts
+     dikoreksi (tanda cam.right untuk kamera utara).
+  b. S6b burst "name" w 0,7 → 0,3 (glint kecil, posisi sama) — aturan §8 yang
+     sama dengan twist burst S10b.
+  Verifikasi ulang: rebuild bundle + render f720 + f755 saja.
 - [hasil verifikasi frame lain di bawah]
