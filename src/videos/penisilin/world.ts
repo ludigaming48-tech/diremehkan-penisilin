@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { staticFile } from "remotion";
 import { Batch, Strand, boxGeo, V, lam, buildTown, house, flagTex, Kit, Ray, kitClone } from "./build";
-import { beam, bed, rep, ctex, planksHD, planksWarmHD, windowGlass, beamHD, stoneHD, cobbleHD, grassHD, furrowHD, chainHD, waterNear, waterFar, cloudHD } from "./paint";
+import { beam, bed, rep, ctex, planksHD, planksWarmHD, glassClean, windowSky, beamHD, stoneHD, cobbleHD, grassHD, furrowHD, chainHD, waterNear, waterFar, cloudHD } from "./paint";
 import { Pen, fxSign, fxApothecary } from "./toon";
 import { LIGHTS, LOOK, LightPreset } from "./lights";
 import { TONE, CHAR, LFB, twoTone, untone } from "./shade";
@@ -386,25 +386,17 @@ export class World {
       lb.add(boxGeo(V(176, D0 + 3.05, 91.75), V(184, D0 + 3.2, 92.25), 1), M.wood);
       lb.build(R);
       // bright window panes (unlit: the window light itself)
-      // rework staging v3 (colour order, L 3 Des 11:55: "Kurang cerah dan gak jreng"):
-      // the pale #bcd8e8 plane (batch 3) was a flat blue field — the window must
-      // CONTAIN a bright sky: saturated sky blue #79c7f2 + a yellow sun + white clouds
-      // + a green hill band at the bottom. All content sits at z 91.88, inside the
-      // opening (x 176-184, y D0+1.2-5.0), behind the mullions (z 91.75-92.25) — so it
-      // reads as the world outside, not as props in the room. The S9a backlit dish
-      // (pale cream) now has a bright blue sky + dark green hill behind it = contrast.
-      const win = new THREE.Mesh(new THREE.PlaneGeometry(8, 3.8), new THREE.MeshBasicMaterial({ color: "#79c7f2" }));
-      win.position.set(180, D0 + 3.1, 91.9); win.rotation.y = Math.PI; win.layers.set(NOINK);
+      // PASS-2 WORLD [6a]: the old window was a flat blue plane + 5 SQUARE skyPiece
+      // cards (square yellow sun, rectangular white clouds) — replaced by ONE plane
+      // with the windowSky() texture: ROUND sun + BLOB clouds + green hills, painted
+      // in one canvas so nothing can read as a rectangle. z 91.88, inside the
+      // opening (x 176-184, y D0+1.2-5.0), behind the mullions (z 91.75-92.25).
+      // The S9a backlit dish (pale cream) now has a bright blue sky + dark green
+      // hill behind it = contrast.
+      const win = new THREE.Mesh(new THREE.PlaneGeometry(8, 3.8),
+        new THREE.MeshBasicMaterial({ map: windowSky() }));
+      win.position.set(180, D0 + 3.1, 91.88); win.rotation.y = Math.PI; win.layers.set(NOINK);
       R.add(win);
-      const skyPiece = (w: number, h: number, color: string, x: number, y: number) => {
-        const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color }));
-        m.position.set(x, y, 91.88); m.rotation.y = Math.PI; m.layers.set(NOINK); R.add(m);
-      };
-      skyPiece(0.7, 0.7, "#ffd94a", 182.3, D0 + 4.3); // sun, top-right pane
-      skyPiece(1.2, 0.3, "#ffffff", 177.3, D0 + 3.9); // clouds
-      skyPiece(0.9, 0.25, "#ffffff", 180.8, D0 + 2.6);
-      skyPiece(1.4, 0.35, "#ffffff", 177.8, D0 + 4.5);
-      skyPiece(7.6, 0.5, "#3f8f3f", 180, D0 + 1.45); // green hill band at the sill
       // petri dishes on the bench: glass rim + agar + bacteria lawn; the mouldy dish has a clear zone ring
       const glassM = new THREE.MeshLambertMaterial({ color: "#dceef2", transparent: true, opacity: 0.55 });
       const agarM = new THREE.MeshLambertMaterial({ color: "#e8d9a0" });
@@ -412,6 +404,9 @@ export class World {
       const moldM = new THREE.MeshLambertMaterial({ color: "#5a8a3a" });
       const mold2M = new THREE.MeshLambertMaterial({ color: "#7fae4e" });
       const clearM = new THREE.MeshBasicMaterial({ color: "#f2ecd8" });
+      // PASS-2 WORLD [6d]: bright opaque glass rim ring (a dish must read as a DISH,
+      // not a flat white ellipse — the rim catches the light from every angle).
+      const rimM = new THREE.MeshLambertMaterial({ color: "#f4fbfd" });
       for (const x of [174, 176.2, 178.4, 180.6, 182.8, 185]) {
         const z = 70;
         const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.27, 0.035, 24), glassM);
@@ -420,9 +415,20 @@ export class World {
         agar.position.set(x, D0 + 1.055, z); R.add(agar);
         const lawn = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.21, 0.012, 24), lawnM);
         lawn.position.set(x, D0 + 1.068, z); R.add(lawn);
+        const rimRing = new THREE.Mesh(new THREE.TorusGeometry(0.255, 0.016, 8, 28), rimM);
+        rimRing.rotation.x = -Math.PI / 2; rimRing.position.set(x, D0 + 1.078, z); R.add(rimRing);
+        // satellite colonies on EVERY dish (not just the hero): 4 tiny green dots
+        // around the lawn — a petri dish with life on it, from the S6a ECU as well.
+        for (let k = 0; k < 4; k++) {
+          const a = (k * 1.7 + x) % (Math.PI * 2), rr2 = 0.11 + (k % 2) * 0.05;
+          const s = new THREE.Mesh(new THREE.CylinderGeometry(0.014 + (k % 3) * 0.004, 0.014 + (k % 3) * 0.004, 0.012, 10), k % 2 ? mold2M : moldM);
+          s.position.set(x + Math.cos(a) * rr2, D0 + 1.072, z + Math.sin(a) * rr2); R.add(s);
+        }
         if (x === 180.6) {
           const clear = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.045, 8, 24), clearM);
           clear.rotation.x = -Math.PI / 2; clear.position.set(x, D0 + 1.075, z); R.add(clear);
+          const clearInner = new THREE.Mesh(new THREE.TorusGeometry(0.095, 0.006, 8, 24), clearM);
+          clearInner.rotation.x = -Math.PI / 2; clearInner.position.set(x, D0 + 1.076, z); R.add(clearInner);
           for (const [dx, dz, r, mm] of [[0, 0, 0.075, moldM], [0.06, 0.04, 0.05, mold2M], [-0.05, 0.05, 0.045, mold2M]] as const) {
             const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.03, 16), mm);
             m.position.set(x + dx, D0 + 1.08, z + dz); R.add(m);
@@ -431,7 +437,8 @@ export class World {
           // read as flat rings + one smooth green blob (colors 9,569, worst in the video).
           // Five tiny satellite colonies speckle the agar around the main colony (like the
           // ref wheel's tread + lug nuts: small dense detail on the hero object itself).
-          for (const [dx, dz, r, mm] of [[0.12, -0.08, 0.02, mold2M], [-0.11, -0.06, 0.016, moldM], [0.09, 0.1, 0.018, moldM], [-0.13, 0.09, 0.014, mold2M], [0.02, -0.13, 0.015, mold2M]] as const) {
+          for (const [dx, dz, r, mm] of [[0.12, -0.08, 0.02, mold2M], [-0.11, -0.06, 0.016, moldM], [0.09, 0.1, 0.018, moldM], [-0.13, 0.09, 0.014, mold2M], [0.02, -0.13, 0.015, mold2M],
+            [0.15, 0.06, 0.012, moldM], [-0.15, -0.1, 0.012, mold2M], [0.05, 0.15, 0.011, moldM]] as const) {
             const s = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.012, 10), mm);
             s.position.set(x + dx, D0 + 1.072, z + dz); R.add(s);
           }
@@ -475,9 +482,12 @@ export class World {
       // bright cream/amber planks back to flat cream — S10a/S1a dark ceiling).
       const ceilM = lam("planksWarm", () => ({ map: planksWarmHD() }));
       const creamM = lam("labPaper", () => ({ color: "#f2ecd8" }));
-      // LOOK handoff (91384b9): lab glass = windowGlass sky texture (bright blue + clouds),
-      // opacity 0.85 per paint.ts doc. Still lam() two-tone: the shaded side is dimmed by shade.
-      const glassM = lam("labGlass", () => ({ map: windowGlass(), transparent: true, opacity: 0.85 }));
+      // PASS-2 WORLD [6c]: lab glass = glassClean(), NOT windowGlass(). windowGlass
+      // paints sky + clouds + rooflines + specks — on a 0.3 m flask that reads as a
+      // blue-grey mottled map (S5a/S6a/S7a/S7b/S8a/S8b). Clean glass: pale gradient
+      // + one soft highlight only. Still lam() two-tone: the shaded side is dimmed
+      // by shade. (windowGlass stays available in paint.ts for real window glass.)
+      const glassM = lam("labGlass", () => ({ map: glassClean(), transparent: true, opacity: 0.85 }));
       const binM = lam("labBin", () => ({ color: "#4a4d55" }));
       const basinM = lam("labBasin", () => ({ color: "#3a3d47" }));
       // LOOK handoff (91384b9): botCols PEKAT (see note above; purple -> pink, brown -> amber).
@@ -530,15 +540,26 @@ export class World {
       // grounds the stool (183, 60), which sits on it. 0.025 thick, clear of the bin
       // (174.5, 64.5), the books (174.8, 61.85), crate B (175.7, 65.3) and the S2b
       // walk line (z 64.5).
-      lab.add(boxGeo(V(176, D0 + 0.005, 58), V(184, D0 + 0.03, 62), 2), lam("labMat", () => ({ color: "#6e2a22" })));
+      // PASS-2 WORLD [3]: darkened #6e2a22 -> #471512 — the old mat read mid-tone,
+      // not a dark zone; it must pull P5 down in the S2a/S2b foreground.
+      // (Verified in f150: the mat IS the dark brown band at the frame bottom-left.)
+      lab.add(boxGeo(V(176, D0 + 0.005, 58), V(184, D0 + 0.03, 62), 2), lam("labMat", () => ({ color: "#471512" })));
+      // PASS-2 WORLD [4] runner REMOVED (f150-verify): the 16-stripe runner at z 52-58
+      // is BELOW the frame bottom of every north-looking wide — S2a/S1a bottom ray
+      // hits the floor at z ~59.6, S10a/S10d cameras sit at z 60/62 (runner behind
+      // them) — f150 shows NO stripes at the bottom edge, geometry confirms why.
+      // The visible south-floor band is z 59-66 and is filled by the mat + the two
+      // big rugs (31c) + side tables (31b) instead. (Revert = restore this loop.)
       // 2. side walls + extended back wall (the lab is a room now, not a field)
       lab.add(boxGeo(V(153.8, D0, 46), V(154.2, D0 + 6, 94), 2), M.wall);
       lab.add(boxGeo(V(205.8, D0, 46), V(206.2, D0 + 6, 94), 2), M.wall);
       lab.add(boxGeo(V(156, D0, 91.8), V(168, D0 + 6, 92.2), 2), M.wall);
       lab.add(boxGeo(V(192, D0, 91.8), V(204, D0 + 6, 92.2), 2), M.wall);
-      // 3. back-wall shelves (2 rows x 2 sections) with ~10 bottles + 2 flasks each
+      // 3. back-wall shelves (3 rows x 2 sections) with ~10 bottles + 2 flasks each
+      // PASS-2 WORLD [7]: third row y 5.0 — "rak PENUH" (L 15:25); 5.0 clears the
+      // growth chart (top 4.85), calendar (4.6) and map poster (4.35) below it.
       for (const [x0, x1] of [[158, 172], [188, 202]] as const) {
-        for (const ry of [2.3, 3.4]) {
+        for (const ry of [2.3, 3.4, 5.0]) {
           lab.add(boxGeo(V(x0, D0 + ry - 0.03, 91.15), V(x1, D0 + ry + 0.03, 91.65), 1), M.wood);
           for (let k = 0; k < 10; k++) {
             const bx = x0 + 1.2 + k * 1.29, bh = 0.35 + dj(k * 7 + ry * 13 + x0) * 0.15, br = 0.07 + dj(k * 3 + x0) * 0.02;
@@ -550,9 +571,11 @@ export class World {
           }
         }
       }
-      // 4. west + east wall shelves (2 rows each, bottles along z)
+      // 4. west + east wall shelves (3 rows each, bottles along z)
+      // PASS-2 WORLD [7]: third row y 5.0 — clears westNotice (top 4.55) and
+      // eastChart (top 4.6) below it.
       for (const wx of [154.5, 205.5] as const) {
-        for (const ry of [2.3, 3.5]) {
+        for (const ry of [2.3, 3.5, 5.0]) {
           lab.add(boxGeo(V(wx - 0.3, D0 + ry - 0.03, 60), V(wx + 0.3, D0 + ry + 0.03, 80), 1), M.wood);
           for (let k = 0; k < 10; k++) {
             const bz = 61 + k * 1.9, bh = 0.35 + dj(k * 5 + ry * 11 + wx) * 0.15, br = 0.07 + dj(k * 2 + wx) * 0.02;
@@ -608,15 +631,28 @@ export class World {
       const redM = lam("labRed", () => ({ color: "#a83a22" }));
       const brassM = lam("labBrass", () => ({ color: "#e8b020" }));
       const agar24M = lam("labAgar24", () => ({ color: "#e8d9a0" }));
+      // PASS-2 WORLD [6d]: lawn + mould greens for the dressing dishes / stacks /
+      // small ECU dish (defined here so (12)/(24a)/(30a) below can use them).
+      const lawn24M = lam("labLawn24", () => ({ color: "#cbb87e" }));
+      const mold24M = lam("labMold24", () => ({ color: "#5a8a3a" }));
       // (4c) RED WALL CHART above the chalkboard (rework staging v3 — colour gap:
       // S10a needs a BIG saturated hue block on the far wall; the chalkboard alone is
       // dark, not colourful). Red backing + gold disc + white bars, flat on the west
       // wall (x 154.22-154.32), z 83-85, y D0+3.9-5.0 — directly above the chalkboard,
       // north of the shelves (z 60-80), clear of the westNotice (z 70).
-      lab.add(boxGeo(V(154.22, D0 + 3.9, 83), V(154.28, D0 + 5.0, 85), 2), redM);
-      lab.add(new THREE.CylinderGeometry(0.32, 0.32, 0.03, 24), brassM, m4(154.30, D0 + 4.55, 84, 0, 0, Math.PI / 2));
-      lab.add(boxGeo(V(154.28, D0 + 4.0, 83.4), V(154.32, D0 + 4.06, 84.6), 2), chalkLineM);
-      lab.add(boxGeo(V(154.28, D0 + 4.15, 83.6), V(154.32, D0 + 4.21, 84.4), 2), chalkLineM);
+      // PASS-2 WORLD [2]: widened z 83-85 -> 82.5-85.5, y 3.9-5.0 -> 3.85-5.05,
+      // disc r 0.32 -> 0.40 — the old chart was a postage stamp at wide distance.
+      lab.add(boxGeo(V(154.22, D0 + 3.85, 82.5), V(154.28, D0 + 5.05, 85.5), 2), redM);
+      lab.add(new THREE.CylinderGeometry(0.4, 0.4, 0.03, 24), brassM, m4(154.30, D0 + 4.55, 84, 0, 0, Math.PI / 2));
+      lab.add(boxGeo(V(154.28, D0 + 4.0, 83.1), V(154.32, D0 + 4.06, 84.9), 2), chalkLineM);
+      lab.add(boxGeo(V(154.28, D0 + 4.15, 83.3), V(154.32, D0 + 4.21, 84.7), 2), chalkLineM);
+      // PASS-2 WORLD [3]: DARK SKIRTING at the wall bases — a dark band (P5 down) in
+      // every wide looking north/west/east. 0.08 m proud of the wall face, y 0-0.28.
+      // Clear of the sink counter (z <= 91.1), red cabinet (y >= 1.04), shelves (y >= 2.3).
+      const skirtM = lam("labSkirt", () => ({ color: "#20140e" }));
+      lab.add(boxGeo(V(156, D0, 91.7), V(204, D0 + 0.28, 91.78), 2), skirtM);
+      lab.add(boxGeo(V(154.15, D0, 50), V(154.3, D0 + 0.28, 90), 2), skirtM);
+      lab.add(boxGeo(V(205.7, D0, 50), V(205.85, D0 + 0.28, 90), 2), skirtM);
       // (1) two-tone back wall: a cream band above the bench (y D0+1.2-2.0, two segments
       // either side of the window x 176-184) + a red-brown chair rail just above the bench
       // top (y D0+1.04-1.18). Both sit 0.05 proud of the wall face (z 91.8) — no z-fight.
@@ -624,12 +660,20 @@ export class World {
         lab.add(boxGeo(V(x0, D0 + 1.2, 91.7), V(x1, D0 + 2.0, 91.75), 2), creamM);
         lab.add(boxGeo(V(x0, D0 + 1.04, 91.7), V(x1, D0 + 1.18, 91.75), 2), redM);
       }
-      // (2) red drawer cabinet on the back wall (x 193-197, y D0+1.04-2.2) — below the east
-      // shelves (y 2.3/3.4), east of the window. 3 drawer fronts + brass handles.
-      lab.add(boxGeo(V(193, D0 + 1.04, 91.5), V(197, D0 + 2.2, 91.75), 2), redM);
-      for (const dy of [0.15, 0.55, 0.95] as const) {
-        lab.add(boxGeo(V(193.2, D0 + 1.04 + dy, 91.45), V(196.8, D0 + 1.04 + dy + 0.3, 91.5), 2), M.wood);
-        lab.add(boxGeo(V(194.8, D0 + 1.04 + dy + 0.12, 91.4), V(195.2, D0 + 1.04 + dy + 0.18, 91.45), 2), brassM);
+      // (2) red drawer cabinet on the back wall (x 192-202, y D0+1.04-2.2) — below
+      // the east shelves (y 2.3/3.4), east of the window, above the sink counter
+      // (top D0+0.9, z 89.9-91.1). 5 columns x 3 drawers + brass handles.
+      // PASS-2 WORLD [2]: widened x 193-197 -> 192-202 (10 m) — the old 4 m cabinet
+      // was a red postage stamp at wide distance; this is now the BIG red hue block
+      // on the far wall in every north-looking wide (S2a/S2b/S10a/S10d), and its
+      // dark-red mass doubles as a dark zone next to the bright window.
+      lab.add(boxGeo(V(192, D0 + 1.04, 91.5), V(202, D0 + 2.2, 91.75), 2), redM);
+      for (let col = 0; col < 5; col++) {
+        const x0 = 192.2 + col * 1.95;
+        for (const dy of [0.15, 0.55, 0.95] as const) {
+          lab.add(boxGeo(V(x0, D0 + 1.04 + dy, 91.45), V(x0 + 1.75, D0 + 1.04 + dy + 0.3, 91.5), 2), M.wood);
+          lab.add(boxGeo(V(x0 + 0.72, D0 + 1.04 + dy + 0.12, 91.4), V(x0 + 1.02, D0 + 1.04 + dy + 0.18, 91.45), 2), brassM);
+        }
       }
       // (8) S1b background: a small bottle shelf left of the window (x 172.5, y D0+2.8) —
       // visible behind Fleming's head in the S1b CU (fov 30) + in the wides.
@@ -642,6 +686,11 @@ export class World {
       for (const [x, z] of [[172.5, 68.5], [174, 69.5], [186, 69.6], [188, 69.5]] as const) {
         lab.add(new THREE.CylinderGeometry(0.15, 0.15, 0.03, 16), glassM, m4(x, D0 + 1.06, z));
         lab.add(new THREE.CylinderGeometry(0.12, 0.12, 0.015, 16), agar24M, m4(x, D0 + 1.055, z));
+        // PASS-2 WORLD [6d]: lawn + 2 satellite colonies — dressing dishes must read
+        // as dishes too, not bare glass discs (S3b/S10d wides).
+        lab.add(new THREE.CylinderGeometry(0.1, 0.1, 0.012, 16), lawn24M, m4(x, D0 + 1.068, z));
+        for (const [dx, dz] of [[0.05, 0.03], [-0.04, -0.05]] as const)
+          lab.add(new THREE.CylinderGeometry(0.016, 0.016, 0.014, 8), mold24M, m4(x + dx, D0 + 1.072, z + dz));
       }
       for (const [x, z, bi] of [[173, 69, 2], [187, 69, 4], [175, 69.6, 1]] as const)
         lab.add(new THREE.CylinderGeometry(0.08, 0.09, 0.4, 10), botMats[bi], m4(x, D0 + 1.04 + 0.2, z));
@@ -658,6 +707,19 @@ export class World {
       // stages a character at z 67.8-68.9).
       lab.add(boxGeo(V(173, D0 + 1.045, 67.8), V(187, D0 + 1.09, 68.9), 2), redM);
       lab.add(boxGeo(V(173, D0 + 1.09, 68.25), V(187, D0 + 1.115, 68.45), 2), brassM);
+      // (12d) GREEN BENCH BLOTTER (PASS-2 WORLD [2] hue block + [3] dark zone):
+      // dark-green leather blotter under the dish row, x 173.5-186.5, z 69.4-71.3,
+      // top y D0+1.05 — dishes/flasks sit ~7 mm into it (reads as seated, not
+      // buried); brass frame + 2 cross-bars break the flat green into panels (edge).
+      // In the S6a ECU it is the big green field under the hero dish; in the wides
+      // it is the second BIG hue block after the red cabinet. Clearances: runner
+      // ends z 68.9 (0.5 m wood gap); bright bottles (175.2/186.2, z 69.2) stay on
+      // wood; cross-bars dodge the dishes (178.4/182.8) and flask 24a (180.0, 69.7).
+      lab.add(boxGeo(V(173.5, D0 + 1.04, 69.4), V(186.5, D0 + 1.05, 71.3), 2), lam("labBlotter", () => ({ color: "#1e4a2e" })));
+      for (const [x0, x1, z0, z1] of [[173.5, 186.5, 69.4, 69.5], [173.5, 186.5, 71.2, 71.3], [173.5, 173.6, 69.4, 71.3], [186.4, 186.5, 69.4, 71.3]] as const)
+        lab.add(boxGeo(V(x0, D0 + 1.05, z0), V(x1, D0 + 1.065, z1), 2), brassM);
+      for (const bx of [177.8, 182.2] as const)
+        lab.add(boxGeo(V(bx - 0.04, D0 + 1.05, 69.5), V(bx + 0.04, D0 + 1.065, 71.2), 2), brassM);
       for (const [x, z] of [[185.5, 69], [171.5, 69.5]] as const)
         lab.add(new THREE.ConeGeometry(0.14, 0.35, 12), glassM, m4(x, D0 + 1.04 + 0.175, z));
       // (12b) BRIGHT bottles (rework staging v3 — colour order CERAH+JRENG, L 3 Des
@@ -677,8 +739,10 @@ export class World {
       // (24a) props close to the S6a main dish (180.6, 70) — within 0.6 m, filling the gaps
       // to its neighbours (178.4 / 182.8): a small flask + papers + a small dish.
       lab.add(new THREE.ConeGeometry(0.13, 0.35, 12), glassM, m4(180.0, D0 + 1.04 + 0.175, 69.7));
-      lab.add(new THREE.BoxGeometry(0.4, 0.02, 0.3), creamM, m4(181.2, D0 + 1.05, 69.8, 0, 0.2, 0));
-      lab.add(new THREE.BoxGeometry(0.35, 0.02, 0.28), creamM, m4(181.2, D0 + 1.07, 69.8, 0, -0.1, 0));
+      // PASS-2 WORLD: papers raised +0.015 (1.05->1.065 / 1.07->1.085) — they sit
+      // ON the green blotter (top D0+1.05), not half-buried in it.
+      lab.add(new THREE.BoxGeometry(0.4, 0.02, 0.3), creamM, m4(181.2, D0 + 1.065, 69.8, 0, 0.2, 0));
+      lab.add(new THREE.BoxGeometry(0.35, 0.02, 0.28), creamM, m4(181.2, D0 + 1.085, 69.8, 0, -0.1, 0));
       lab.add(new THREE.CylinderGeometry(0.15, 0.15, 0.03, 16), glassM, m4(180.3, D0 + 1.06, 70.5));
       // (24b) S6a ECU colour (rework staging v3 — the L-set S6a was the flattest still,
       // colorful 20.6): yellow agar in the small dish + red liquid in the 24a flask
@@ -688,6 +752,10 @@ export class World {
       // S6b E1 sightline by ~0.08 m).
       lab.add(new THREE.CylinderGeometry(0.12, 0.12, 0.015, 16),
         lam("labAgarY", () => ({ color: "#f2c230" })), m4(180.3, D0 + 1.055, 70.5));
+      // PASS-2 WORLD [6d]: 3 tiny green colonies on the yellow agar — the small ECU
+      // dish must read as a living culture, not a yellow coin (S6a).
+      for (const [dx, dz] of [[0.05, 0.02], [-0.05, 0.04], [0.01, -0.06]] as const)
+        lab.add(new THREE.CylinderGeometry(0.014, 0.014, 0.014, 8), mold24M, m4(180.3 + dx, D0 + 1.068, 70.5 + dz));
       lab.add(new THREE.CylinderGeometry(0.07, 0.09, 0.08, 12), brightLiq[0], m4(180.0, D0 + 1.1, 69.7));
       lab.add(new THREE.CylinderGeometry(0.03, 0.03, 0.5, 8), glassM, m4(181.55, D0 + 1.07, 69.55, 0, 0, Math.PI / 2));
       lab.add(new THREE.SphereGeometry(0.06, 12, 8), brightLiq[0], m4(181.85, D0 + 1.07, 69.55));
@@ -703,9 +771,15 @@ export class World {
         lab.add(new THREE.ConeGeometry(0.15, h, 12), glassM, m4(x, D0 + 1.04 + h / 2, 70.5));
         lab.add(new THREE.CylinderGeometry(0.1, 0.12, 0.1, 12), brightLiq[li], m4(x, D0 + 1.1, 70.5));
       }
-      for (const [sx, sz] of [[160, 69.5], [166, 69.5]] as const)
+      for (const [sx, sz] of [[160, 69.5], [166, 69.5]] as const) {
         for (let k = 0; k < 3; k++)
           lab.add(new THREE.CylinderGeometry(0.14, 0.14, 0.03, 16), glassM, m4(sx, D0 + 1.06 + k * 0.035, sz));
+        // PASS-2 WORLD [6d]: agar + lawn in the TOP dish of each stack — a stack of
+        // bare glass discs reads as a grey smudge (S8b/S10d); a filled top dish
+        // reads as a culture stack. Top dish centre y 1.13, rim top ~1.145.
+        lab.add(new THREE.CylinderGeometry(0.11, 0.11, 0.015, 16), agar24M, m4(sx, D0 + 1.138, sz));
+        lab.add(new THREE.CylinderGeometry(0.09, 0.09, 0.012, 16), lawn24M, m4(sx, D0 + 1.146, sz));
+      }
       // 25. DRESSING PASS 2 (v3 fix batch 5 — density, high-leverage): the batch-4 dressing is
       // visible but moved the wides' edge only +2-7% — the props are small/far, while the
       // bench FRONT (25-45% of every wide) and the CEILING (25-35%) are still flat. Two big
@@ -727,10 +801,21 @@ export class World {
       }
       // (b) pendant lamps: cords from the ceiling (D0+5.99) + brass shades + cream bulbs.
       // Positions dodge the ceiling beams (z-beams x 160/170/180/190/200, x-beams z 55/68/80).
-      for (const [lx, lz] of [[175, 65], [181, 70], [185, 60]] as const) {
-        lab.add(new THREE.CylinderGeometry(0.02, 0.02, 1.39, 6), M.iron, m4(lx, D0 + 5.3, lz));
-        lab.add(new THREE.ConeGeometry(0.35, 0.35, 16), brassM, m4(lx, D0 + 4.45, lz));
-        lab.add(new THREE.SphereGeometry(0.09, 12, 8), creamM, m4(lx, D0 + 4.28, lz));
+      // PASS-2 WORLD [7] (perintah L 15:25 — "lampu MENYALA, bukan mati"): shades
+      // lowered D0+4.45 -> D0+3.90 so the lamps sit INSIDE the wide frames (before,
+      // at 4.45 they floated above the frame top); bulbs are now MeshBasicMaterial
+      // #ffe6a8 (self-lit warm) + an additive halo sphere each, added via R (NOT the
+      // lab batch — a glow halo must never cast a shadow). Two more pendants over
+      // Meja B (165, 62) and the east strip (195, 68) so the ceiling reads full.
+      const bulbM = new THREE.MeshBasicMaterial({ color: "#ffe6a8" });
+      const haloM = new THREE.MeshBasicMaterial({ color: "#ffdf9e", transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false });
+      for (const [lx, lz] of [[175, 65], [181, 70], [185, 60], [165, 62], [195, 68]] as const) {
+        lab.add(new THREE.CylinderGeometry(0.02, 0.02, 1.74, 6), M.iron, m4(lx, D0 + 5.12, lz));
+        lab.add(new THREE.ConeGeometry(0.35, 0.35, 16), brassM, m4(lx, D0 + 3.9, lz));
+        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 8), bulbM);
+        bulb.position.set(lx, D0 + 3.73, lz); bulb.layers.set(NOINK); R.add(bulb);
+        const halo = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 8), haloM);
+        halo.position.set(lx, D0 + 3.73, lz); halo.layers.set(NOINK); R.add(halo);
       }
       // 6. MICROSCOPE (east end of the main bench): base, column, 45-deg tube, stage, eyepiece
       lab.add(boxGeo(V(186.75, D0 + 1.04, 72.025), V(187.25, D0 + 1.12, 72.375), 1), M.iron);
@@ -775,6 +860,136 @@ export class World {
       lab.add(boxGeo(V(196.4, D0 + 0.725, 90.15), V(197.6, D0 + 0.975, 90.85), 1), basinM);
       lab.add(new THREE.CylinderGeometry(0.04, 0.04, 0.5, 10), M.steel, m4(197, D0 + 1.15, 91.0));
       lab.add(new THREE.CylinderGeometry(0.035, 0.035, 0.4, 10), M.steel, m4(197, D0 + 1.38, 90.85, Math.PI / 2, 0, 0));
+      // 31. PASS-2 WORLD [7] — ISI RUANGAN (perintah L 15:25: "ruangnya terlalu polos
+      // gak ada apa-apa nya", "jadi gk sedep di pandang"). S10a/S2a/S1a bawah frame
+      // (~45% lantai kayu kosong) + strip dinding samping harus TERISI perabot nyata
+      // 1928, bukan bidang warna. Semua item di bawah dicek terhadap: kamera S1a
+      // (172,59)->(182,71.5), S2a (173,55)->(181,75), S2b jalan z 64.5 x 179.7-186,
+      // S10a (195,60)->(180,72), S10d (175.5,62)->(180,71.5), bin (174.5,64.5),
+      // tokoh (x 179-183, z 68-72) + prop hero (cawan 180.6/70, mikroskop 187/72).
+      // (31a) TALL CABINETS (lemari kayu gelap) di dasar dinding barat + timur, z 84-88
+      // — di bawah papan tulis (y >= 2.2), clear rak dinding (z <= 80). Pintu +
+      // gagang kuningan + botol/buku di atasnya (y 2.0, tanpa rak di atas — aman).
+      const darkWoodM = lam("labDarkWood", () => ({ color: "#4a2e1a" }));
+      for (const [cx0, cx1] of [[154.2, 154.75], [205.45, 206]] as const) {
+        lab.add(boxGeo(V(cx0, D0, 84), V(cx1, D0 + 2.0, 88), 2), darkWoodM);
+        // door panels: thin slabs proud of the ROOM face (west cabinet faces +x,
+        // east cabinet faces -x), two doors per cabinet + brass knob spheres.
+        const face = cx0 < 160 ? cx1 : cx0, th = cx0 < 160 ? 0.03 : -0.03;
+        for (const [z0, z1] of [[84.2, 85.9], [86.1, 87.8]] as const)
+          lab.add(boxGeo(V(Math.min(face, face + th), D0 + 0.15, z0), V(Math.max(face, face + th), D0 + 1.85, z1), 2), M.wood);
+        for (const kz of [85, 87] as const)
+          lab.add(new THREE.SphereGeometry(0.035, 8, 6), brassM, m4(face, D0 + 1.0, kz));
+        for (let k = 0; k < 4; k++)
+          lab.add(new THREE.CylinderGeometry(0.07, 0.08, 0.38, 10), botMats[(k + 1) % botMats.length],
+            m4((cx0 + cx1) / 2, D0 + 2.0 + 0.19, 84.5 + k * 0.85));
+        lab.add(new THREE.BoxGeometry(0.5, 0.06, 0.35), creamM, m4((cx0 + cx1) / 2, D0 + 2.03, 87.6, 0, 0.3, 0));
+        lab.add(new THREE.BoxGeometry(0.45, 0.06, 0.32), botMats[1], m4((cx0 + cx1) / 2, D0 + 2.09, 87.6, 0, -0.2, 0));
+      }
+      // (31b) SIDE WORK TABLES (meja kerja kecil penuh gelas) — REPOSISI pasca-f150:
+      // barat (172-176, z 59-62) masuk foreground-kiri S2a+S1a; timur (187-191,
+      // z 62-65) masuk band bawah S10a (x ~186-193, z 62-68). Top y 0.95 + 3 labu
+      // cairan warna + 2 botol + 1 cawan (agar+lawn) + kertas. Clear: jalan S2b
+      // (z 64.5, x 179.7-186), bin (174.5, 64.5), sumbu S1a (x ~173-175 di
+      // z 60-63 — meja barat di sumbu tapi jauh di bawah tinggi kepala).
+      // Stool/ember/buku per meja EKSPLISIT (bukan offset loop): barat — stool
+      // (177.5,60.5) lantai telanjang, ember (179.5,63.5) + buku (179.5,64.5)
+      // di atas karpet barat (alas +0,065); timur — stool (192.5,63.5),
+      // ember (185.5,65.5), buku (192.5,65.5) di atas karpet timur.
+      for (const [tx0, tz0, sx, sz, ux, uz, kx, kz] of [
+        [172, 59, 177.5, 60.5, 179.5, 63.5, 179.5, 64.5],
+        [187, 62, 192.5, 63.5, 185.5, 65.5, 192.5, 65.5],
+      ] as const) {
+        lab.add(boxGeo(V(tx0, D0 + 0.85, tz0), V(tx0 + 4, D0 + 0.95, tz0 + 3), 2), M.wood);
+        for (const [lx, lz] of [[tx0 + 0.2, tz0 + 0.2], [tx0 + 3.8, tz0 + 0.2], [tx0 + 0.2, tz0 + 2.8], [tx0 + 3.8, tz0 + 2.8]] as const)
+          lab.add(boxGeo(V(lx - 0.07, D0, lz - 0.07), V(lx + 0.07, D0 + 0.85, lz + 0.07), 1), M.wood);
+        for (const [fx, fz, li] of [[tx0 + 0.8, tz0 + 0.7, 0], [tx0 + 2.0, tz0 + 1.0, 2], [tx0 + 3.0, tz0 + 0.6, 3]] as const) {
+          lab.add(new THREE.ConeGeometry(0.15, 0.42, 12), glassM, m4(fx, D0 + 0.95 + 0.21, fz));
+          lab.add(new THREE.CylinderGeometry(0.1, 0.12, 0.1, 12), brightLiq[li], m4(fx, D0 + 1.0, fz));
+        }
+        for (const [bx, bz, bi] of [[tx0 + 1.2, tz0 + 2.2, 1], [tx0 + 2.6, tz0 + 2.3, 4]] as const)
+          lab.add(new THREE.CylinderGeometry(0.08, 0.09, 0.4, 10), botMats[bi], m4(bx, D0 + 0.95 + 0.2, bz));
+        lab.add(new THREE.CylinderGeometry(0.15, 0.15, 0.03, 16), glassM, m4(tx0 + 2.0, D0 + 0.97, tz0 + 2.0));
+        lab.add(new THREE.CylinderGeometry(0.12, 0.12, 0.015, 16), agar24M, m4(tx0 + 2.0, D0 + 0.965, tz0 + 2.0));
+        lab.add(new THREE.CylinderGeometry(0.1, 0.1, 0.012, 16), lawn24M, m4(tx0 + 2.0, D0 + 0.978, tz0 + 2.0));
+        lab.add(new THREE.BoxGeometry(0.5, 0.01, 0.7), creamM, m4(tx0 + 1.0, D0 + 0.955, tz0 + 1.6, 0, 0.4, 0));
+        // stool beside each side table + a bucket + a floor book stack — the bucket
+        // and books sit ON the big rugs (top D0+0.065), so their bases are raised.
+        lab.add(new THREE.CylinderGeometry(0.3, 0.3, 0.06, 16), M.wood, m4(sx, D0 + 0.75, sz));
+        for (let k = 0; k < 3; k++) {
+          const a = (k * 2 * Math.PI) / 3;
+          lab.add(new THREE.CylinderGeometry(0.03, 0.03, 0.75, 8), M.wood,
+            m4(sx + 0.2 * Math.cos(a), D0 + 0.375, sz + 0.2 * Math.sin(a)));
+        }
+        lab.add(new THREE.CylinderGeometry(0.22, 0.19, 0.35, 14), binM, m4(ux, D0 + 0.24, uz));
+        lab.add(new THREE.BoxGeometry(0.5, 0.06, 0.35), creamM, m4(kx, D0 + 0.095, kz, 0, 0.2, 0));
+        lab.add(new THREE.BoxGeometry(0.45, 0.06, 0.32), botMats[1], m4(kx, D0 + 0.155, kz, 0, -0.15, 0));
+        lab.add(new THREE.BoxGeometry(0.5, 0.06, 0.35), creamM, m4(kx, D0 + 0.215, kz, 0, 0.35, 0));
+      }
+      // (31c) BIG FLOOR RUGS (karpet besar bermotif) — REPOSISI pasca-f150: barat
+      // x 172-184, z 62.5-66 (melayani S2a+S1a+S10d + sliver S10a; peti A/B + bin
+      // duduk di atasnya, tenggelam 6,5 cm — wajar) + timur x 184-194, z 61.5-66
+      // (melayani S10a; meja timur duduk di atasnya). Karpet GELAP + bingkai
+      // terang = zona gelap + hue block + tepi Sobel di lantai bawah frame.
+      // Medali tengah DIHAPUS (tersembunyi di bawah perabot). Clear: jalan S2b
+      // (x 179.7-186, z 64.5 — jalan melintas DI ATAS karpet, wajar).
+      for (const [rx0, rx1, rz0, rz1, base, bord] of [
+        [172, 184, 62.5, 66, "#1e3a24", "#c8a03a"],
+        [184, 194, 61.5, 66, "#5a1f1a", "#d8c49a"],
+      ] as const) {
+        lab.add(boxGeo(V(rx0, D0 + 0.02, rz0), V(rx1, D0 + 0.05, rz1), 2), lam("labRugBig" + rx0, () => ({ color: base })));
+        const bM = lam("labRugBigB" + rx0, () => ({ color: bord }));
+        lab.add(boxGeo(V(rx0, D0 + 0.05, rz0), V(rx1, D0 + 0.065, rz0 + 0.3), 2), bM);
+        lab.add(boxGeo(V(rx0, D0 + 0.05, rz1 - 0.3), V(rx1, D0 + 0.065, rz1), 2), bM);
+        lab.add(boxGeo(V(rx0, D0 + 0.05, rz0), V(rx0 + 0.3, D0 + 0.065, rz1), 2), bM);
+        lab.add(boxGeo(V(rx1 - 0.3, D0 + 0.05, rz0), V(rx1, D0 + 0.065, rz1), 2), bM);
+      }
+      // (31d) BARRELS (tong kayu + cincin besi) — REPOSISI pasca-f150: barat
+      // (178, 63) di atas karpet barat (alas +0,065; melayani S2a+S1a; clear
+      // jalan S2b, peti B, bin, meja barat) + timur (191, 68) di timur ujung
+      // bangku (lantai telanjang, alas 0; melayani S10a; clear bangku, meja
+      // timur, mikroskop, Meja C). Tak menutupi tokoh (x jauh dari 179-183).
+      for (const [bx, bz, ra] of [[178, 63, 0.065], [191, 68, 0]] as const) {
+        lab.add(new THREE.CylinderGeometry(0.42, 0.42, 0.95, 16), M.wood, m4(bx, D0 + 0.475 + ra, bz));
+        for (const hy of [0.25, 0.7] as const)
+          lab.add(new THREE.CylinderGeometry(0.43, 0.43, 0.04, 16), M.iron, m4(bx, D0 + hy + ra, bz));
+      }
+      // (31e) MEJA C (timur, x 188-196, z 78-82) + BANGKU SEMPIT (barat, x 154.6-158,
+      // z 78-84) — REPOSISI pasca-f150: Meja C geser 6 m ke barat (melayani tepi
+      // kanan S2a + S1a + sliver S10d). Bangku barat TETAP (melayani sliver kiri
+      // S10a). Meja C: top + kaki + 4 labu cairan warna + 2 botol + kertas.
+      // Bangku barat: top + kaki + 3 botol + kertas. Clear: sink (z >= 89.9),
+      // rak (y >= 2.3).
+      lab.add(boxGeo(V(188, D0 + 0.85, 78), V(196, D0 + 0.95, 82), 2), M.wood);
+      for (const [lx, lz] of [[188.2, 78.2], [195.8, 78.2], [188.2, 81.8], [195.8, 81.8]] as const)
+        lab.add(boxGeo(V(lx - 0.07, D0, lz - 0.07), V(lx + 0.07, D0 + 0.85, lz + 0.07), 1), M.wood);
+      for (const [fx, fz, li] of [[189, 78.8, 1], [191, 79.2, 4], [193, 78.7, 0], [195, 79.4, 2]] as const) {
+        lab.add(new THREE.ConeGeometry(0.15, 0.42, 12), glassM, m4(fx, D0 + 0.95 + 0.21, fz));
+        lab.add(new THREE.CylinderGeometry(0.1, 0.12, 0.1, 12), brightLiq[li], m4(fx, D0 + 1.0, fz));
+      }
+      for (const [bx, bz, bi] of [[190, 81.2, 3], [194, 81.3, 0]] as const)
+        lab.add(new THREE.CylinderGeometry(0.08, 0.09, 0.4, 10), botMats[bi], m4(bx, D0 + 0.95 + 0.2, bz));
+      lab.add(new THREE.BoxGeometry(0.5, 0.01, 0.7), creamM, m4(192, D0 + 0.955, 80.2, 0, -0.3, 0));
+      lab.add(boxGeo(V(154.6, D0 + 0.85, 78), V(158, D0 + 0.95, 84), 2), M.wood);
+      for (const [lx, lz] of [[154.8, 78.2], [157.8, 78.2], [154.8, 83.8], [157.8, 83.8]] as const)
+        lab.add(boxGeo(V(lx - 0.07, D0, lz - 0.07), V(lx + 0.07, D0 + 0.85, lz + 0.07), 1), M.wood);
+      for (const [bx, bz, bi] of [[155.4, 78.8, 2], [156.6, 79.0, 0], [157.4, 78.7, 5]] as const)
+        lab.add(new THREE.CylinderGeometry(0.08, 0.09, 0.4, 10), botMats[bi], m4(bx, D0 + 0.95 + 0.2, bz));
+      lab.add(new THREE.BoxGeometry(0.5, 0.01, 0.7), creamM, m4(156.5, D0 + 0.955, 81, 0, 0.5, 0));
+      // (31f) POTTED PLANTS (tanaman dalam pot) di dasar dinding belakang — hijau
+      // hidup di kaki dinding yang kosong: barat (170, 89.5) TETAP (terlihat S10a),
+      // timur (198, 89.3) — REPOSISI pasca-f150 (masuk kerucut S2a dinding
+      // belakang; 0,26 m dari depan sink z 89,9).
+      // Clear: sink (x 194-200, z 89.9-91.1), rak bawah (y >= 2.3), bangku (z <= 74).
+      for (const [px, pz] of [[170, 89.5], [198, 89.3]] as const) {
+        lab.add(new THREE.CylinderGeometry(0.22, 0.17, 0.4, 12), lam("labPot", () => ({ color: "#a8542e" })), m4(px, D0 + 0.2, pz));
+        const leafM = lam("labLeaf", () => ({ color: "#2f6a2f" }));
+        const leaf2M = lam("labLeaf2", () => ({ color: "#3a7a35" }));
+        lab.add(new THREE.SphereGeometry(0.34, 12, 8), leafM, m4(px, D0 + 0.75, pz));
+        lab.add(new THREE.SphereGeometry(0.26, 12, 8), leaf2M, m4(px - 0.22, D0 + 1.0, pz + 0.1));
+        lab.add(new THREE.SphereGeometry(0.24, 12, 8), leaf2M, m4(px + 0.2, D0 + 1.05, pz - 0.08));
+        lab.add(new THREE.SphereGeometry(0.18, 10, 8), leafM, m4(px, D0 + 1.3, pz));
+      }
       lab.build(R);
       // 7b. warm lamp shade (unlit, glows)
       const shade = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.15, 16),
@@ -846,6 +1061,44 @@ export class World {
         g.fillStyle = "#5a8a3a";
         for (let k = 0; k < 12; k++) { g.beginPath(); g.arc(80 + (k % 4) * 110, 130 + Math.floor(k / 4) * 80, 26, 0, 7); g.fill(); }
       }, 205.65, D0 + 4.2, 70, -Math.PI / 2);
+      // PASS-2 WORLD [7] — three more wall charts so no back/side wall reads empty:
+      // ELEMENTS grid poster (back wall, between growth chart and calendar),
+      // ACIDS bars (east wall, z 84 — clear of the tall cabinet below it),
+      // LAB RULES notice (west wall, z 56 — clear of the west shelves z 60-80).
+      textPlane("elementsPoster", 1.2, 0.9, 600, 450, (g) => {
+        g.fillStyle = "#f6ecd2"; g.fillRect(0, 0, 600, 450);
+        g.strokeStyle = "#8a7a5a"; g.lineWidth = 6; g.strokeRect(10, 10, 580, 430);
+        g.fillStyle = "#2e2a36"; g.font = "bold 44px serif"; g.textAlign = "center";
+        g.fillText("ELEMENTS", 300, 60);
+        const cols = ["#d92b1f", "#f5b81e", "#1f9d4d", "#2266ee", "#e05aa0"];
+        const syms = ["Fe", "Zn", "Cu", "H", "Sn", "Au", "Ag", "Pb", "Na", "Cl", "Ca", "K", "O", "N", "S", "Br", "I", "Mn", "Co", "Ni"];
+        for (let r2 = 0; r2 < 4; r2++) for (let c = 0; c < 5; c++) {
+          g.fillStyle = cols[(r2 + c) % 5];
+          g.fillRect(52 + c * 104, 100 + r2 * 78, 84, 58);
+          g.fillStyle = "#f6ecd2"; g.font = "bold 30px serif";
+          g.fillText(syms[r2 * 5 + c], 94 + c * 104, 138 + r2 * 78);
+        }
+      }, 166, D0 + 3.9, 91.7);
+      textPlane("acidsChart", 1.0, 0.8, 500, 400, (g) => {
+        g.fillStyle = "#f6ecd2"; g.fillRect(0, 0, 500, 400);
+        g.fillStyle = "#2e2a36"; g.font = "bold 38px serif"; g.textAlign = "center";
+        g.fillText("ACIDS", 250, 50);
+        const cols = ["#d92b1f", "#f5b81e", "#1f9d4d", "#2266ee", "#e05aa0"];
+        [150, 210, 120, 260, 180].forEach((h, i) => {
+          g.fillStyle = cols[i]; g.fillRect(70 + i * 78, 340 - h, 52, h);
+        });
+        g.strokeStyle = "#2e2a36"; g.lineWidth = 4;
+        g.beginPath(); g.moveTo(50, 340); g.lineTo(50, 90); g.moveTo(50, 340); g.lineTo(460, 340); g.stroke();
+      }, 205.65, D0 + 4.2, 84, -Math.PI / 2);
+      textPlane("labRules", 0.9, 0.7, 450, 350, (g) => {
+        g.fillStyle = "#f6ecd2"; g.fillRect(0, 0, 450, 350);
+        g.fillStyle = "#a02318"; g.font = "bold 52px serif"; g.textAlign = "center";
+        g.fillText("LAB RULES", 225, 80);
+        g.fillStyle = "#2e2a36"; g.font = "bold 40px serif";
+        g.fillText("NO SMOKING", 225, 160); g.fillText("WASH HANDS", 225, 220);
+        g.strokeStyle = "#8a7a5a"; g.lineWidth = 4;
+        g.beginPath(); g.moveTo(60, 270); g.lineTo(390, 270); g.moveTo(60, 300); g.lineTo(330, 300); g.stroke();
+      }, 154.35, D0 + 4.2, 56, Math.PI / 2);
       // 19. wall clock on the window lintel (face + 2 hands)
       const clock = new THREE.Mesh(new THREE.CircleGeometry(0.3, 24),
         new THREE.MeshBasicMaterial({ map: ctex("clockFace", 256, 256, (g) => {

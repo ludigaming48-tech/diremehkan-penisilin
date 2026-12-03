@@ -486,8 +486,8 @@ export const stage = (id: number, t: number, b: BridgeState, cam: CamInfo): Stag
     out.places.push(person(cam, who, x, D0, z, view, { ...fo, blink: fo.blink ?? blink }, { ...so, blink: so.blink ?? blink }, scale));
     blob(out, x, D0, z, scale);
   };
-  const petri = (x: number, y: number, z: number, w: number, soft = false, key = "petri") =>
-    out.fx.push({ key, cw: 300, ch: 300, draw: fxPetri, x, y, z, w, h: w, soft });
+  const petri = (x: number, y: number, z: number, w: number, soft = false, key = "petri", flat = false) =>
+    out.fx.push({ key, cw: 300, ch: 300, draw: fxPetri, x, y, z, w, h: w, soft, flat });
   const burst = (key: string, x: number, y: number, z: number, w: number, u: number) =>
     out.fx.push({ key: `${key}${q(u, 30)}`, cw: 500, ch: 500, draw: (p) => fxBurst(p, q(u, 30)), x, y, z, w, h: w });
   if (id === 1) { // HOOK: Fleming lifts the dish (wave = raised arm), Pryce laughs; cut to face CU, nervous
@@ -507,9 +507,14 @@ export const stage = (id: number, t: number, b: BridgeState, cam: CamInfo): Stag
   } else if (id === 2) { // 1928: Fleming walks in (f200-284, east -> west across the frame), lifts the dish on "mendapati"
     const lift = t >= 289 / 30 - L;
     if (t < 200 / 30) {
-      // Idle stays at 183, 71.5 (behind the bench): in the rework S2a camera (B2) it
-      // reads at 17.9% with PRYCE at 29.3%; at (186, 64.5) the head would be -73.9%.
-      place(FLEM, 183, 71.5, { mode: "stand", expr: "neutral" });
+      // PASS-2 [8] (B8c): idle PINDAH ke bawah jendela — FLEM (183->180.5, 71.5),
+      // PRYCE (182->179, 72). Kamera S2a baru lurus dari selatan (179.75, 64);
+      // di posisi lama tokoh berjarak ~20 deg dr sumbu jendela & tak muat berdua
+      // di fov 36. Di posisi baru solver: FLEM 10.3% (21%), PRYCE 9.7% (77%),
+      // jendela utuh 7-88%. Cut f200 menyembunyikan lompatan ke march start
+      // (186, 64.5); PRYCE kembali ke (182, 72) utk S2b/S2c (di sana dia di luar
+      // frame — posisinya tak berpengaruh).
+      place(FLEM, 180.5, 71.5, { mode: "stand", expr: "neutral" });
     } else if (t < 284 / 30) {
       const u = smooth((t - 200 / 30) / (84 / 30));
       // rework staging v3 (§9 solver, CAND-A): march 186 -> 179.7 IN FRONT of the bench
@@ -527,7 +532,9 @@ export const stage = (id: number, t: number, b: BridgeState, cam: CamInfo): Stag
     } else {
       place(FLEM, 179.7, 71.5, { mode: "stand", expr: lift ? (t < 320 / 30 ? "shock" : "grin") : "neutral", wave: lift ? 1 : undefined });
     }
-    place(PRYCE, 182, 72, { mode: "stand", expr: "neutral" });
+    // PASS-2 [8]: PRYCE di (179, 72) HANYA selama S2a (idle di bawah jendela);
+    // utk S2b/S2c kembali ke (182, 72) seperti semula.
+    place(PRYCE, t < 200 / 30 ? 179 : 182, 72, { mode: "stand", expr: "neutral" });
     // v3 fix batch 3 (rumus #11): dish on the raised hand (hand = char + cam.right*0.37,
     // y D0+1.43; dish centre = hand + w/2 = D0+1.68 for w0.5). The old D0+2.45 floated it
     // 1.02 m above the hand (S2c f300: dish (73.5%, 35.5%) vs hand (74.6%, 52.6%)).
@@ -575,10 +582,11 @@ export const stage = (id: number, t: number, b: BridgeState, cam: CamInfo): Stag
       place(FLEM, 179, 71.5, { mode: "stand", expr: "stern" });
       place(COL1, 176.8, 72, { mode: "stand", expr: "laugh" });
       place(COL2, 180, 72, { mode: "stand", expr: "laugh" });
-      // rework staging v3: the burst centre was D0+1.2 (bottom D0+0.75), floating just
-      // above the bin mouth (bin top D0+0.7). Lowered to D0+0.95 — bottom D0+0.5,
-      // overlapping the mouth rim, so the clang reads as anchored in the bin.
-      if (t < 450 / 30) burst("clang", 174.5, D0 + 0.95, 64.5, 0.9, (t - 435 / 30) / (15 / 30));
+      // PASS-2 (6b): the "clang" burst was w 0.9 — a big black asterisk floating
+      // above the bin mouth (S3d f445: centre 55% y, rim 62%). Now a small glint
+      // (w 0.35) centred on the mouth rim (78.6%, 60.2%), its base touching the
+      // rim (64.3%) — the clang flash sits IN the bin, not above it.
+      if (t < 450 / 30) burst("clang", 174.5, D0 + 0.95, 64.5, 0.35, (t - 435 / 30) / (15 / 30));
     }
   } else if (id === 4) { // DISELAMATKAN: Fleming reaches for the dish, holds it out, saves it
     place(FLEM, 179, 71.5, { mode: "stand", expr: t >= 523 / 30 - L ? "grin" : "stern", tilt: 6, wave: t >= 493 / 30 ? 1 : undefined });
@@ -599,22 +607,24 @@ export const stage = (id: number, t: number, b: BridgeState, cam: CamInfo): Stag
     }
   } else if (id === 5) { // PENASARAN: Fleming leans over the microscope, spark on "penasaran"; ring blooms on "mati"
     if (t < 625 / 30) { // S5a: side view, leaning (push 0.55) toward the microscope at the east end
-      // v3 fix batch 3 (21): the old staging was BACKWARDS — Fleming stood at (184.5, 71.5),
-      // 2.5 m WEST of the microscope (187, 72), facing WEST (mirror:false = screen-right),
-      // i.e. with his back to it; the push hand (0.48 m) could never reach it (S5a f600).
-      // Now he stands at (186.6, 71.5), 0.4 m from the microscope, facing EAST (mirror:true
-      // = screen-left, toward the microscope) — a true lean-over. Camera re-aimed (story.ts).
-      // v3 fix batch 3b (verifikasi f600): at (186.6, 71.5) Fleming stood 0.5 m SOUTH of the
-      // microscope, so from the south camera his head HID the microscope body (only the
-      // eyepiece + spark poked above his head) — "leaning over" did not read. He moves to
-      // (186.0, 71.8): 1.0 m west + 0.2 m south of the microscope — solver: head (66.8%,
-      // 49.4%), microscope eyepiece (33.5%, 40.5%) + base (35.0%, 56.8%), push hand (50.7%,
-      // 51.9%) between them. Side by side, no overlap; he faces the microscope (screen-left).
-      place(FLEM, 186.0, 71.8, { mode: "stand", expr: t >= 578 / 30 - L ? "grin" : "neutral" },
+      // PASS-2 FIX (f590 GAGAL — re-solve F1, 3 Des): Fleming (186.8, 72.0) berdiri
+      // hampir tepat di SELATAN mikroskop (dx 0,2 m, dz 0,29 m) — dari kamera
+      // selatan dia tepat DI DEPAN mikroskop (kepala menyembunyikan badannya)
+      // DAN stage (x 186,85-187,15, y D0+1,25) melintasi mulutnya (batang abu-abu
+      // di wajah). F1: geser 0,2 m ke BARAT, (186.6, 72.0) — solver: mata (55,9%,
+      // 49,1%) vs eyepiece (49,3%, 43,0%) = 6,6% x / 6,1% y (kepala menempel
+      // tabung, mata tepat di bawah-kanan eyepiece — batas kit: eyepiece D0+1,79
+      // selalu 0,30 m di atas mata D0+1,49, tak ada pose berdiri yg menyamakan);
+      // stage (41,4-51,7%) JELAS 5,9% di kiri mulut (57,6%); tabung (48,0%) +
+      // base (48,7%) terlihat UTUH di kiri kepala; tangan push (0,48 m ke timur)
+      // mendarat DI mikroskop (187,08) = lean-over terbaca. Kamera TAK BERUBAH.
+      place(FLEM, 186.6, 72.0, { mode: "stand", expr: t >= 578 / 30 - L ? "grin" : "neutral" },
         { mode: "push", pose: 0.55, hand: [520, 620] }, { side: true, mirror: true });
-      // v3 fix batch 3 (21c): the spark moves to the microscope eyepiece (187, D0+1.9, 71.8) —
-      // the old (185.5, D0+2.5, 71) floated mid-air with no source (S5a f600).
-      if (t >= 578 / 30 - L && t < 603 / 30) burst("spark", 187, D0 + 1.9, 71.8, 0.8, (t - (578 / 30 - L)) / 0.9);
+      // PASS-2 FIX: spark S5a DIHAPUS. Alasan jujur: fxBurst tak bisa diedit
+      // (toon.ts) — di w 0,35 pun sinar hitamnya tetap terbaca asterisk/laba-laba
+      // di atas tabung berlatar dinding pucat (bukti: crop 3x f590). Pola glint
+      // S10b hanya bekerja DI DALAM objek berwarna (labu/cawan); di eyepiece tak
+      // ada wadahnya. Lean + mikroskop membawa beat "penasaran" tanpa spark.
     } else { // S5b: 3/4 CU, grin
       place(FLEM, 180, 71.5, { mode: "stand", expr: "grin" });
       if (t >= 642 / 30 && t < 655 / 30) {
@@ -641,11 +651,12 @@ export const stage = (id: number, t: number, b: BridgeState, cam: CamInfo): Stag
     } else if (t < 838 / 30) { // S6b: grin on "penisilin", burst, then neutral + head down from f792
       const fail = t >= 792 / 30;
       place(FLEM, 179, 71.5, { mode: "stand", expr: fail ? "neutral" : "grin", headTilt: fail ? 12 : 0 });
-      // rework staging v3 (milestone 4): the "name" burst was w 0.7 — rw-755 showed a
-      // GIANT black starburst (~25% of the frame) dominating the S6b CU and covering
-      // the red poster. Same §8 rule as the S10b twist burst: glint KECIL, not a big
-      // starburst. w 0.3 = a small sparkle above the head at the same position.
-      if (t >= 747 / 30 && t < 765 / 30) burst("name", 180.6, D0 + 2.0, 70, 0.3, (t - 747 / 30) / 0.6);
+      // PASS-2 (6b): the "name" glint was small (w 0.3, milestone 4) but FLOATING
+      // on the chalkboard (180.6, D0+2.0, 70) — (69.7%, 34.2%), ~30% of the frame
+      // above the dish (S6b f755). It now sits ON the dish (180.6, D0+1.2, 70) —
+      // solver (69.4%, ~61%), at the dome's top edge — the naming sparkle belongs
+      // to the dish being named, not to the board behind it.
+      if (t >= 747 / 30 && t < 765 / 30) burst("name", 180.6, D0 + 1.2, 70, 0.3, (t - 747 / 30) / 0.6);
     } else { // S6c: dazed, head bowed +14 deg, dust drifting in the window light
       place(FLEM, 179, 71.5, { mode: "stand", expr: "dazed", headTilt: 14 });
       // v3 fix batch 3 (26): the old single big puff (w 1.2) read as bokeh/clouds, not dust
@@ -664,22 +675,52 @@ export const stage = (id: number, t: number, b: BridgeState, cam: CamInfo): Stag
     // and ~23%/77% (S7b, fov 48). (27b): the flask SITS on the bench now — the old
     // (164, D0+1.9, 70.5) floated 0.56 m above it (base D0+1.6 vs bench D0+1.04); centred
     // at x=163 between the two heads, y = D0+1.04+0.30 = D0+1.34 (base on the bench).
-    if (t < 1025 / 30) { // S7a: medium, Chain tilts in, flask on the bench
+    // PASS-2 (5b): the flask is HELD — CHN raises his arm (wave:1) and the flask
+    // sits at his raised hand (rumus #11: char + cam.right*0.37, y D0+1.43+h/2-0.15
+    // = D0+1.68 for h 0.8). The v3 flask sat ON the bench (163, D0+1.34, 70.5),
+    // tilted (rot 0.3), isolated mid-frame with no arm near it — it read as
+    // FLOATING in both stills (S7a f950, S7b f1040). CHN holds it (his hand lands
+    // nearest the centre: S7a (38.4%, 49.1%), S7b (32.7%, 54.2%) — between the
+    // two heads); FLOR's hand would put it at the frame edge (~82%/85%).
+    // Flask enlarged w 0.45->0.6, h 0.6->0.8 so the held object reads at 7-12 m
+    // (reference: S8a's held flask w 0.85). Upright now (rot 0 — the tilt was
+    // part of the floating read).
+    const chx = 164 + cam.right.x * 0.37, chz = 71.5 + cam.right.z * 0.37;
+    if (t < 1025 / 30) { // S7a: medium, Chain tilts in, holding the flask up
       place(FLOR, 162, 71.5, { mode: "stand", expr: "grin" });
-      place(CHN, 164, 71.5, { mode: "stand", expr: "grin", tilt: 8 });
-      out.fx.push({ key: "flask", cw: 300, ch: 400, draw: fxFlask, x: 163, y: D0 + 1.34, z: 70.5, w: 0.45, h: 0.6, rot: 0.3 });
-    } else { // S7b: takeover CU, burst on "mengambil"
+      place(CHN, 164, 71.5, { mode: "stand", expr: "grin", tilt: 8, wave: 1 });
+      out.fx.push({ key: "flask", cw: 300, ch: 400, draw: fxFlask, x: chx, y: D0 + 1.68, z: chz, w: 0.6, h: 0.8 });
+    } else { // S7b: takeover CU, glint on "mengambil" inside the held flask
       place(FLOR, 162, 71.5, { mode: "stand", expr: "grin", tilt: 5 });
-      place(CHN, 164, 71.5, { mode: "stand", expr: "grin", tilt: 5 });
-      out.fx.push({ key: "flask", cw: 300, ch: 400, draw: fxFlask, x: 163, y: D0 + 1.34, z: 70.5, w: 0.45, h: 0.6, rot: 0.3 });
-      // v3 fix batch 3 (27c): the "takeover" burst moves WITH the flask (163, D0+1.6, 70.5)
-      // — the old (163, D0+2.2, 70) floated high above an empty bench (S7b f1040).
-      if (t >= 1030 / 30 && t < 1054 / 30) burst("takeover", 163, D0 + 1.6, 70.5, 0.9, (t - 1030 / 30) / 0.8);
+      place(CHN, 164, 71.5, { mode: "stand", expr: "grin", tilt: 5, wave: 1 });
+      out.fx.push({ key: "flask", cw: 300, ch: 400, draw: fxFlask, x: chx, y: D0 + 1.68, z: chz, w: 0.6, h: 0.8 });
+      // PASS-2 (6b): the "takeover" burst was a big black asterisk (w 0.9) floating
+      // above the flask (S7b f1040) — now a small glint (w 0.35) INSIDE the held
+      // flask, same §8 rule as the S10b twist glint.
+      if (t >= 1030 / 30 && t < 1054 / 30) burst("takeover", chx, D0 + 1.68, chz, 0.35, (t - 1030 / 30) / 0.8);
     }
   } else if (id === 8) { // MEMURNIKAN: Florey holds the flask up, burst on "memurnikan"
     // v3 fix batch 3 (28b): Florey/Chain close in (161->162, 165->164) like S7 — the old
     // 4 m span put their heads at the frame edges (S8a f1100: 8%/92%).
-    place(FLOR, 162, 71.5, { mode: "stand", expr: "grin", wave: 1 });
+    // PASS-2 FIX (f1190: labu FLOR terpotong tepi kanan S8b — ukur pusat ~94%, solver
+    // bilang 90,0%; koreksi empiris pusat ukur = solver + 5%; labu setengah-lebar ~10%):
+    // FLOR 162 -> 162.25 (0,25 m timur). Solver: labu (81,4%, 40,5%) -> ukur ~86,4%,
+    // rentang ~76-96% = UTUH (margin ~4%); kepala FLOR (68,7%, 48,3%), CHN tetap
+    // (11,6%). 0,5 m (162,5) terlalu jauh — kepala FLOR jatuh ke 60,2% menumpuk
+    // di bawah growth chart + komposisi terkompresi. Berlaku S8a juga (labu S8a
+    // 72,7% -> ~68,5% solver, aman). Kamera S8b C13 TAK BERUBAH.
+    // KOREKSI 3 Des ~17:20 (worker pengganti, f1190 r2): perbaikan di atas GAGAL —
+    // labu MASIH terpotong tepi kanan (dasar kanan ~102-104%, kuning + outline keluar
+    // frame, banding crop lama-vs-baru). AKAR: jangkar labu di bawah HARDCODE 162
+    // (bukan FLOR.x) — FLOR pindah ke 162,25 tapi labu TETAP di tempat; klaim "labu
+    // mengikuti tangan FLOR — otomatis ikut" SALAH. Ukur r2: leher labu ~89-90% (nyaris
+    // tak bergerak vs lama ~90%), kepala FLOR ~58% (bukan 68,7% klaim solver — solver
+    // meleset lagi, ke-3 kalinya di geometri ini). FIX #2 (satu-satunya retry): jangkar
+    // labu 162 -> 162,25 (= FLOR.x, labu kembali TEPAT di tangan) — labu geser kiri
+    // ~0,25 m (~8% lebar frame di fov 36): leher ~90% -> ~81-82%, dasar kanan ~103% ->
+    // ~95% = UTUH. S8a ikut: labu 66% (ukur r2, UTUH) -> ~57-58% (tetap utuh, tetap
+    // di tangan; glint "ok" ikut fhx). Re-verify: f1190 + f1075.
+    place(FLOR, 162.25, 71.5, { mode: "stand", expr: "grin", wave: 1 });
     place(CHN, 164, 72, { mode: "stand", expr: "grin" });
     // v3 fix batch 3 (11, 28a): the flask goes to Florey's raised hand — the old
     // (161.2, D0+2.5, 70.5) floated 1.07 m above the hand AND was cut off at the top
@@ -687,9 +728,12 @@ export const stage = (id: number, t: number, b: BridgeState, cam: CamInfo): Stag
     // h/2 - 0.15 = D0+1.85 for h1.13 (hand grips near the base). The "ok" burst moves
     // with the flask. (The old comment claimed "(90%, 42%)" — the flask was at (92%, 42%)
     // cut off, not held.)
-    const fhx = 162 + cam.right.x * 0.37, fhz = 71.5 + cam.right.z * 0.37;
+    const fhx = 162.25 + cam.right.x * 0.37, fhz = 71.5 + cam.right.z * 0.37; // FIX #2: jangkar = FLOR.x (dulu hardcode 162 — labu tidak ikut FLOR pindah)
     out.fx.push({ key: "flask", cw: 300, ch: 400, draw: fxFlask, x: fhx, y: D0 + 1.85, z: fhz, w: 0.85, h: 1.13 });
-    if (t >= 1065 / 30 && t < 1089 / 30) burst("ok", fhx, D0 + 1.85, fhz, 0.9, (t - 1065 / 30) / 0.8);
+    // PASS-2 (6b): the "ok" burst was w 0.9 — its rays spanned 65.7-81.1% x and
+    // touched the top of Florey's head (67.1%, 52.1%) in S8a f1075. Now a small
+    // glint (w 0.35) inside the held flask (70.4-76.4%), clear of the head.
+    if (t >= 1065 / 30 && t < 1089 / 30) burst("ok", fhx, D0 + 1.85, fhz, 0.35, (t - 1065 / 30) / 0.8);
   } else if (id === 9) { // REVEAL: Fleming lifts the dish to the window light, then holds it out; ring on "bening"
     if (t < 1249 / 30) { // S9a: dish up to the light, face tilted up under it
       // v3 fix batch 3 (29a, rumus #11): dish AT the raised hand (hand = char +
@@ -712,31 +756,45 @@ export const stage = (id: number, t: number, b: BridgeState, cam: CamInfo): Stag
       // screen-LEFT; moving the dish west was the wrong direction.) Dish-in-hand is
       // NOT possible in this kit's front view (no forward-hold arm — recorded kit limit).
       petri(179.91, D0 + 1.42, 69.07, 0.26);
-      if (t >= 1249 / 30 && t < 1266 / 30) burst("reveal", 179.91, D0 + 1.42, 69.07, 0.7, (t - 1249 / 30) / 0.57);
+      if (t >= 1249 / 30 && t < 1266 / 30) burst("reveal", 179.91, D0 + 1.42, 69.07, 0.35, (t - 1249 / 30) / 0.57); // PASS-2 (6b): w 0.7 -> 0.35 — same small-glint rule (not in the f1300 still, but the same black-asterisk defect in the video).
     } else { // S9c: wider, Oxford team joins, ring blooms on "bening."
       place(FLEM, 180, 71.5, { mode: "stand", expr: "grin" });
       place(FLOR, 177.5, 72, { mode: "stand", expr: "grin" });
       place(CHN, 182, 72, { mode: "stand", expr: "grin" });
-      // v3 fix: NO held dish in S9c — the old one (180, 2.0, 69.8) overlapped Fleming's
-      // head (dish 38% vs head 44%, 6% apart at the same height). The 3D bench dish +
-      // ring bloom carry the "bening" beat; the cut from S9b hides the set-down.
+      // PASS-2 (5c): the "bening" ring is now a FILLED dish top view, not a thin
+      // line ring. The old fxRing (w 1.0, flat, f1389-1400) was INVISIBLE in the
+      // v3 still f1395: its lines are ~2 px pale-on-white at 11 m, and the dish
+      // is seen at a 7-degree grazing angle — a flat ring can never read there.
+      // This flat fxPetri card lies on the 3D dish (centre 180.6, 70) with its
+      // pale clear zone + green mould drawn as FILLED areas, which survive the
+      // shallow angle as a thin pale ellipse with a green centre — readable as
+      // the clear zone in context (PENICILLIUM label + "BENING" caption). It
+      // grows 0.45 -> 0.7 over the window (the bloom); at f1395 (u 0.54) w 0.59.
+      // y D0+1.13 sits 1 cm above the 3D clear torus top (D0+1.12) — no z-fight —
+      // and covers the 3D mould (its drawn mould replaces it at the same place).
       if (t >= 1389 / 30 && t < 1400 / 30) {
-        const u = q((t - 1389 / 30) / 0.37, 30);
-        out.fx.push({ key: `ring${u}`, cw: 600, ch: 600, draw: (p) => fxRing(p, u), x: 180.6, y: D0 + 1.1, z: 70, w: 1.0, h: 1.0, flat: true });
+        const u = (t - 1389 / 30) / 0.37;
+        petri(180.6, D0 + 1.13, 70, 0.45 + 0.25 * u, false, "petriClear", true);
       }
     }
   } else if (id === 10) { // TWIST: golden wide, then the 200-juta number, then the rival swallows the taunt
     if (t < 1542 / 30) { // S10a: Fleming laughs, Oxford smiles, Pryce nervous
-      // rework staging v3 (L rejected the L-set S10a: 4 heads ~4-5% in a flat purple
-      // room): the group is clustered + COL1/COL2 join as a crowd (6 heads, solver
-      // CAND-A2: 15.3-70.4% x, ~1.75x bigger) + the tight A2 camera + chalkboard on
-      // the west wall + bright window (world.ts) for the CERAH+JRENG colour order.
-      place(FLEM, 179, 71.5, { mode: "stand", expr: "laugh" });
-      place(FLOR, 177.8, 72, { mode: "stand", expr: "smile" });
-      place(CHN, 181, 72, { mode: "stand", expr: "smile" });
-      place(PRYCE, 182.6, 72.5, { mode: "stand", expr: "nervous" });
-      place(COL1, 176.2, 72.3, { mode: "stand", expr: "laugh" });
-      place(COL2, 183.8, 72.3, { mode: "stand", expr: "laugh" });
+      // PASS-2 [8] (A16-CLUS3): grup DIKLASTER ke jarak 0.42 m, rentang 2.1 m
+      // (dulu 7.6 m: COL1 176.2 -> COL2 183.8). Kamera baru 7.4 m dr grup, fov 36 —
+      // tanpa klaster, kepala terluar keluar frame di semua kandidat (ronde 1-2).
+      // Kepala 0.51 m lebar = ~19% lebar frame di tinggi 10%: 6 kepala tanpa
+      // overlap butuh 113% lebar frame — klaster 0.42 m = overlap ~18% antar
+      // kepala, terbaca kerumunan (pola yg sama sudah ada di still v3: kepala
+      // gelap di belakang Fleming). Z staggered (FLEM 71.4 depan, sayap 72.0)
+      // memberi kedalaman. HANYA cabang S10a yg berubah — S10b/c/d pakai posisi
+      // sendiri; cut f1542 menyembunyikan lompatan. Solver: 6 kepala 9.8-10.7%,
+      // x 12-90%, jendela + jam di frame, plafon keluar.
+      place(FLEM, 179.765, 71.4, { mode: "stand", expr: "laugh" });
+      place(FLOR, 179.345, 71.7, { mode: "stand", expr: "smile" });
+      place(CHN, 180.185, 71.7, { mode: "stand", expr: "smile" });
+      place(PRYCE, 180.605, 72.0, { mode: "stand", expr: "nervous" });
+      place(COL1, 178.925, 72.0, { mode: "stand", expr: "laugh" });
+      place(COL2, 181.025, 72.0, { mode: "stand", expr: "laugh" });
     } else if (t < 1600 / 30) { // S10b: Fleming holds the flask high, burst on "200"
       place(FLEM, 179, 71.5, { mode: "stand", expr: "laugh", wave: 1 });
       place(FLOR, 176.8, 72, { mode: "stand", expr: "smile" });

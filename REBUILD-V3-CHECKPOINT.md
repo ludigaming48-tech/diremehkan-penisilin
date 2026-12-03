@@ -1295,3 +1295,92 @@ kesimpulan batch 5); komposisi/aksi semua framing SUDAH diperbaiki + terverifika
   selisih kecil = variansi JPEG; pipeline CI merender kode terbaru dengan benar).
 - TEST run 1 (46988454542, 29269c8) + run 2 (47021690273, 5fddb5e) + run 3 (47037106108,
   1f7ba7e) — ketiganya SUKSES (mode=test saja). FULL RUN: BELUM PERNAH DI-TRIGGER.
+
+## VERIFIKASI KOORDINATOR (3 Des ~11:50 WIB — firsthand, sebelum teruskan ke parent)
+- Set L TERVERIFIKASI: 27/27 file di `out/demo/frames-penisilin-test/`, SEMUA 1080×1920
+  (ffprobe, 27× "1080,1920"). Nama s01a-hook … s10d-tableau cocok.
+- Densitas DIHITUNG ULANG dari `out/demo/density-Lset-1.0.txt` (n=27): lap mean 251,7 /
+  edge mean 2,57% / warna mean 35.547 (pekerja tulis edge 2,60% — selisih 0,03, tak material).
+  H1: 0/27 frame lolos edge ≥6%; 1/27 lolos lap ≥350; 0/27 lolos warna ≥100rb.
+  Terburuk: edge 0,67% (f1450 S10a), lap 120,5 (f1450), warna 15.968 (f720 S6a). H1 GAGAL.
+- **KOREKSI HITUNG VERDICT §7b: tabel (baris 1186–1229) verdict tebal = 15 JAUH / 12 MENDEKATI /
+  0 SAMAKAN — BUKAN 13/14 seperti klaim pekerja (header §7b baris 1183 + laporan akhir
+  pekerja menulis 13/14; salah hitung 1). Hitung grep: `**JAUH**` 15, `**MENDEKATI**` 12.**
+- Frame DILIHAT SENDIRI koordinator (5): S1a-hook, S10a-1942, S04b-holdup, S10c-rival, S06a-ecu.
+  - S1a: aksi LOLOS (Fleming angkat cawan DI TANGAN + Pryce tertawa); TAPI langit-langit ungu
+    datar ~35% + meja oranye datar + tokoh kecil ~5% + palet dingin ungu. Verdict JAUH — SETUJU.
+  - S10a (TERBURUK): ~70% bidang ungu datar (langit-langit + lantai papan); 4 kepala kecil
+    ~4–5%; "golden" TIDAK terasa — dingin ungu. Verdict JAUH — SETUJU.
+  - S4b: wajah besar + grin + cawan DI TANGAN + jendela/jam/bata; TAPI meja bawah ~40% datar
+    ungu-abu + jendela biru polos. Aksi terbaik. Verdict MENDEKATI — SETUJU.
+  - S10c: wajah rival BESAR (~50% frame) + alis miring + mulut gelombang + TETES KERINGAT —
+    "menelan ejekan" terbaca sempurna; TAPI **CACAT BARU (pekerja tidak catat): caption
+    "SEJARAH" MENUTUPI MULUT rival** (kata kinetik di tengah frame jatuh tepat di mulut karena
+    wajah memenuhi frame). Latar bata ungu datar. Verdict MENDEKATI untuk wajah — SETUJU,
+    dengan cacat caption-over-mouth ini ditambahkan.
+  - S6a: label PENICILLIUM JELAS + koloni hijau terbaca (bukti sains LOLOS); TAPI ~70% meja
+    ungu datar + cawan cakram abu-krem datar + jamur blob hijau datar + blob abu di pojok.
+    Verdict JAUH — SETUJU. (Frame ini yang disasar koreksi §8 pending: ECU tanpa tangan.)
+- Git TERVERIFIKASI: HEAD `a2c3abb` di origin/main; commit batch 3/3b/4/5 + checkpoint cocok.
+  Runs TERVERIFIKASI: 4 test run (~2 mnt: 46988454542, 47000058449, 47021690273, 47037106108).
+  **FULL RUN TIDAK PERNAH DI-TRIGGER. Hold utuh.**
+- **KOREKSI KLAIM "FILE BERSAMA": `paint.ts`/`build.ts`/`lights.ts` adalah file PER-PROYEK di
+  `src/videos/penisilin/` (world.ts import relatif "./paint" + "./build") — mengeditnya TIDAK
+  menyentuh repo video lain (tiap video repo sendiri). Batas yang mengikat adalah PAGAR DESAIN
+  §0 (hanya world.ts/story.ts/cast.ts boleh berubah) — pagar itu hanya parent yang bisa buka.
+  Pekerja berhenti di pagar yang benar; yang ia butuhkan adalah keputusan parent, bukan izin
+  untuk menyentuh repo lain.
+- KEPUTUSAN YANG DIBUTUHKAN DARI PARENT (diteruskan dari pekerja):
+  (1) Teruskan set L + tabel §7b ke L untuk verdict visual APA ADANYA (0 SAMAKAN / 12 MENDEKATI /
+  15 JAUH — angka dikoreksi), ATAU otorisasi rework tekstur lebih dalam DULU (buka pagar §0
+  terbatas untuk paint.ts/lights.ts/grade.ts proyek ini + re-staging wide ketat S10a/S2a/S6a).
+  Rekomendasi koordinator: JANGAN kirim set ini sebagai "stills persetujuan" — 0/27 menyamai
+  referensi + H1 gagal di semua frame untuk edge/warna; L sudah menolak v2 untuk tampilan
+  yang persis seperti ini (ungu datar, "golden" tak terasa). Jalur yang lebih hemat: tunggu §8
+  sampai, lalu SATU pass rework dalam (tekstur kontras tinggi + palet hangat + wide ketat +
+  §8) → stills baru → L. Bila parent mau L melihat progres sekarang, set ini boleh maju
+  sebagai "cek progres, BUKAN persetujuan" — dengan label itu, bukan sebagai set approval.
+  (2) Teruskan koreksi §8 Penisilin + verdict L atas pilot Karet-ban v2 bila sudah ada
+  (keduanya masih pending; flag §8 tetap default).
+
+## ATURAN BEBAN VM — WAJIB (3 Des 15:51 WIB, temuan cek load parent)
+- Load average VM 20–26 di mesin 1,5 CPU — penyebab chat sering mati/timeout hari ini.
+  Penyumbang terbesar saat cek: composite-r9c.py + measure_r9.py + probe-r9b10.mjs +
+  chrome-headless Remotion (R9 Karet-ban) + penisilin-bundle.mjs (lane ini) — semuanya
+  jalan bersamaan. VM juga restart ~14:46 WIB (uptime 1:06 saat cek 15:50).
+- ATURAN: semua job berat lokal (render / komposit / measure / probe / bundle) jalan
+  SATU PER SATU, JANGAN paralel — dalam satu ronde maupun antar-ronde (R9 Karet-ban
+  juga jalan). Sebelum mulai SATU job berat, cek `uptime`: load 1 mnt >10 = TUNGGU
+  60 detik lalu cek lagi sampai turun di bawah 10. Jangan pernah jalankan 2 job berat
+  sekaligus. `uptime` adalah satu-satunya koordinasi antar-lane. Kerjaan tidak berhenti,
+  cuma diurutkan. Antrean render gate tetap berlaku.
+- Berlaku untuk semua worker pass-2 (GRADE/WORLD/STAGING — sudah diteruskan via
+  subagent.send 15:51) dan worker verifikasi v4 berikutnya.
+
+## BILLING GITHUB ACTIONS — HASIL INVESTIGASI (3 Des 15:59 WIB, read-only, parent)
+- Repo YT8 TIDAK PERNAH MATI. Repo ini (diremehkan-penisilin) PUBLIC — runner public
+  GRATIS, tidak makan kuota (header .github/workflows/render-penisilin.yml sudah
+  menyatakan ini sejak awal). Bukti se-lane: run karet-ban #7–#15 sukses hari ini,
+  #15 selesai 15:41 WIB. Yang mati = kuota repo PRIVATE bridge-short (lane YT6):
+  bakar $12,01 ≈ seluruh jatah $12,00/2.000 menit; 2 Des saja 5.193 menit ($31,16);
+  0 runner sejak 2 Des 21:50; reset 1 Jan 2027. BUKAN tunggakan (payment history: no payments).
+- KONSEKUENSI UNTUK PASS-2:
+  (1) FULL render 1.811 frame nanti LANGSUNG ke GitHub Actions (mode=full, 10 job
+      paralel, 1080x1920) — JANGAN render FULL lokal.
+  (2) Stills-v4 lewat run Actions seperti v3.
+  (3) Job berat LOKAL (bundle / measure) tetap SATU PER SATU + cek load dulu
+      (load 1 mnt >10 = tunggu 60 dtk) — aturan beban 15:51 tetap berlaku.
+  (4) Aturan L tetap: stills dulu ke parent/L, tunggu sepakat, baru FULL.
+- CATATAN KOORDINATOR (perlu keputusan parent — DUA SUMBER BERBEDA): pesan tugas
+  butir (2) di atas berbunyi "Stills-v4 lewat run Actions seperti v3", TAPI catatan
+  MEMORY parent 15:59 berbunyi "YT8 — FULL render langsung balik ke Actions, stills
+  lokal antre satu per satu". Fakta di lapangan: stills 27 frame v3 DI-RENDER LOKAL
+  oleh worker verifikasi (REWORK-VERIFY-PROGRESS.md §2, Remotion lokal + REUSE_BUNDLE,
+  ~1 jam 50 mnt) — BUKAN via Actions; workflow repo HANYA punya mode test (f0–29)
+  dan full (1.811 frame), TIDAK ADA mode stills. Opsi v4: (a) stills lokal serial
+  (aturan beban berlaku) — sesuai MEMORY 15:59; (b) tambah mode stills ke workflow,
+  ATAU ekstrak 27 still dari artefak run full — butuh perubahan workflow + tetap
+  bertentangan dengan urutan "stills dulu, baru FULL" bila stills diambil dari run full.
+  DEFAULT koordinator: opsi (a) — stills-v4 lokal serial, FULL via Actions setelah
+  L menyetujui stills — KECUALI parent perintahkan lain. Worker verifikasi v4 akan
+  di-brief sesuai default ini.

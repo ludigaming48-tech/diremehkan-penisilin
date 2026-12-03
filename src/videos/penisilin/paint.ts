@@ -93,7 +93,7 @@ export const planks = () => ctex("planks", 512, 512, (g, r) => {
  *  1024 px, 8 plank bands (128 px = 0.25 m at boxGeo tile 2, 0.125 m at tile 1): honey/amber/walnut
  *  per-plank variation, dark seams, hard grain, knots, nails — the same language as planksHD. */
 export const beam = () => ctex("beam", 1024, 1024, (g, r) => {
-  const S = 1024, B = 128, GAP = 6;
+  const S = 1024, B = 128, GAP = 12;
   // LOOK rework 3 Des + perintah L 11:55 ("cerah + jreng"): madu TERANG, bukan cokelat gelap;
   // v3: sebar hue lebih lebar (jit ±8° di bawah) + papan merah-amber sesekali (colorful butuh variasi hue)
   const fills = ["#c08a4e", "#b57e42", "#cb955a", "#a9713a", "#c69a5e", "#b08248", "#b45a30"];
@@ -120,9 +120,9 @@ export const beam = () => ctex("beam", 1024, 1024, (g, r) => {
       g.strokeStyle = "rgba(105,55,22,0.55)"; g.lineWidth = 2.5; g.stroke();
     }
     for (let k = 0; k < 2; k++) blotch(g, U(r, 80, S - 80), y + U(r, 24, B - 24), U(r, 30, 80), 1.6, "110,62,26", 0.07); // wear
-    g.fillStyle = "rgba(255,236,196,0.38)"; g.fillRect(0, y + GAP / 2 + 1, S, 3); // sunlit lip
+    g.fillStyle = "rgba(255,236,196,0.5)"; g.fillRect(0, y + GAP / 2 + 1, S, 3); // sunlit lip
     const sh = g.createLinearGradient(0, y + B - GAP / 2 - 14, 0, y + B - GAP / 2);
-    sh.addColorStop(0, "rgba(80,35,10,0)"); sh.addColorStop(1, "rgba(80,35,10,0.26)");
+    sh.addColorStop(0, "rgba(80,35,10,0)"); sh.addColorStop(1, "rgba(80,35,10,0.34)");
     g.fillStyle = sh; g.fillRect(0, y + B - GAP / 2 - 14, S, 14);
     const jx = U(r, 70, S - 70); // one butt joint per plank, nailed both sides
     g.fillStyle = "#24110a"; g.fillRect(jx - 3, y, 6, B);
@@ -131,8 +131,11 @@ export const beam = () => ctex("beam", 1024, 1024, (g, r) => {
     g.restore();
   }
   for (let i = 0; i <= 8; i++) { // seams last: dark core + soft rim (survives mips)
-    g.fillStyle = "rgba(40,18,8,0.55)"; g.fillRect(0, i * B - GAP / 2 - 2, S, GAP + 4);
-    g.fillStyle = "#1c0c05"; g.fillRect(0, i * B - GAP / 2, S, GAP);
+    // PASS-2 WORLD [4]: GAP 6->12 + core lebih gelap — nat beam di meja 20 m
+    // (tile 2 m) sub-pixel di wide; nat harus 2x lebih lebar supaya Sobel T=120
+    // punya peluang menangkap garis papan di permukaan meja/lantai yang dominan.
+    g.fillStyle = "rgba(40,18,8,0.7)"; g.fillRect(0, i * B - GAP / 2 - 2, S, GAP + 4);
+    g.fillStyle = "#140a04"; g.fillRect(0, i * B - GAP / 2, S, GAP);
   }
 });
 
@@ -311,7 +314,7 @@ const nail = (g: G, x: number, y: number, rad: number, col = "#3a2212") => {
  *  Ref: board-to-board L* std 1.2-4.2 (ours 5-6), within-board 1.3-2.6, gaps ~4 % of the pitch (FWHM) dark brown
  *  #571e00-#6b2903 (dL* 40-48), sunlit lip +4..7 L*, shaded lip -3..-6 L*, nails + rare knots. */
 export const planksHD = () => ctex("planksHD", 2048, 2048, (g, r) => {
-  const S = 2048, B = 256, GAP = 14;
+  const S = 2048, B = 256, GAP = 24;
   // LOOK rework v3 3 Des: sebar hue lebih lebar (±8°) + papan merah-amber sesekali — colorful lama 40-53
   // (sat 0,68 tapi satu keluarga hue): butuh variasi hue, bukan tambah saturasi
   const fills = ["#d8ab74", "#c99669", "#e0b47e", "#c08a4e", "#dca968", "#e8c088", "#b57e42", "#b45a30"];
@@ -339,7 +342,7 @@ export const planksHD = () => ctex("planksHD", 2048, 2048, (g, r) => {
     }
     for (let k = 0; k < 3; k++) blotch(g, U(r, 100, S - 100), y + U(r, 40, B - 40), U(r, 40, 110), 1.6, "120,70,30", 0.06); // wear
     // board edges: sunlit lip on one side, soft darkening on the other
-    g.fillStyle = "rgba(255,238,200,0.5)"; g.fillRect(0, y + GAP / 2 + 1, S, 3);
+    g.fillStyle = "rgba(255,238,200,0.62)"; g.fillRect(0, y + GAP / 2 + 1, S, 3);
     const sh = g.createLinearGradient(0, y + B - GAP / 2 - 18, 0, y + B - GAP / 2);
     sh.addColorStop(0, "rgba(80,35,10,0)"); sh.addColorStop(1, "rgba(80,35,10,0.3)");
     g.fillStyle = sh; g.fillRect(0, y + B - GAP / 2 - 18, S, 18);
@@ -352,8 +355,11 @@ export const planksHD = () => ctex("planksHD", 2048, 2048, (g, r) => {
     g.restore();
   }
   for (let i = 0; i <= 8; i++) { // seams last: 12 px near-black core + 3 px soft rim (~5 % of the pitch: survives mips)
-    g.fillStyle = "rgba(40,18,8,0.6)"; g.fillRect(0, i * B - GAP / 2 - 3, S, GAP + 6);
-    g.fillStyle = "#1c0c05"; g.fillRect(0, i * B - GAP / 2, S, GAP);
+    // PASS-2 WORLD [4]: GAP 14->24 + core 0.6->0.72 — nat lantai 2048px/2m adalah
+    // ~0,4px di layar wide, Sobel T=120 buta total; nat lebih lebar + lip lebih
+    // terang adalah satu-satunya yang bisa dilakukan di level tekstur.
+    g.fillStyle = "rgba(40,18,8,0.72)"; g.fillRect(0, i * B - GAP / 2 - 3, S, GAP + 6);
+    g.fillStyle = "#140a04"; g.fillRect(0, i * B - GAP / 2, S, GAP);
   }
 });
 
@@ -363,7 +369,7 @@ export const planksHD = () => ctex("planksHD", 2048, 2048, (g, r) => {
  *  dari kontras nat/lip, bukan papan gelap. 6 wide boards, dark near-black seams, strong grain.
  *  Use WITHOUT the old pale `#e6c9a3` colour tint (it would wash this back to cream). */
 export const planksWarmHD = () => ctex("planksWarmHD", 2048, 2048, (g, r) => {
-  const S = 2048, B = 342, GAP = 16;
+  const S = 2048, B = 342, GAP = 22;
   const fills = ["#d9b47e", "#cfa878", "#e0bc88", "#c39a6b", "#e6c48e", "#cda874"];
   for (let i = 0; i < 6; i++) {
     const y = i * B;
@@ -433,6 +439,63 @@ export const windowGlass = () => ctex("windowGlass", 512, 512, (g, r) => {
     g.fillStyle = pick(r, ["rgba(90,60,30,0.3)", "rgba(255,240,200,0.35)"]);
     g.beginPath(); g.arc(r() * 512, r() * 512, U(r, 1, 2.4), 0, TAU); g.fill();
   }
+});
+
+/** PASS-2 WORLD [6c] — clean lab glass (NEW export).
+ *  PENYEBAB mottled abu-biru: `glassM` lab memakai `windowGlass()` — awan + garis
+ *  atap + bintik di-map SEKALI per kerucut/lab kecil (0,3 m) sehingga terbaca
+ *  seperti peta/glitch biru-abu di S5a/S6a/S7a/S7b/S8a/S8b. Kaca lab harus BERSIH:
+ *  gradien pucat + SATU kilau diagonal lembut, tanpa awan/atap/bintik. 256 px. */
+export const glassClean = () => ctex("glassClean", 256, 256, (g, r) => {
+  const gr = g.createLinearGradient(0, 0, 0, 256);
+  gr.addColorStop(0, "#eef7fa"); gr.addColorStop(0.5, "#d8e9ef"); gr.addColorStop(1, "#c2dae3");
+  g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+  g.save(); g.translate(150, 128); g.rotate(-0.5); // one soft diagonal highlight
+  g.fillStyle = "rgba(255,255,255,0.5)"; g.fillRect(-160, -14, 320, 14);
+  g.fillStyle = "rgba(255,255,255,0.22)"; g.fillRect(-160, 6, 320, 8);
+  g.restore();
+  g.fillStyle = "rgba(255,255,255,0.35)"; g.fillRect(28, 0, 10, 256); // faint vertical edge light
+});
+
+/** PASS-2 WORLD [6a] — window sky as ONE texture (NEW export).
+ *  Menggantikan 1 plane biru datar + 5 `skyPiece` persegi (matahari KOTAK kuning,
+ *  awan PERSEGI PANJANG putih) di jendela lab: MATAHARI BULAT (cakram + glow radial)
+ *  + awan BLOB (gugus elips putih bertumpuk) + bukit hijau bergelombang di bawah.
+ *  1024x512 untuk plane 8 x 3,8 m (x dunia 176-184, y D0+1,2-5,0).
+ *  PERHATIAN cermin: plane dipasang rotation.y=PI, jadi u tekstur terbalik terhadap
+ *  x dunia: dunia x = 180 + (0,5-u)*8. Matahari harus muncul di dunia (182,3, D0+4,3)
+ *  → u = 0,2125 → canvas x 218; v dari bawah 0,816 → canvas y 94. */
+export const windowSky = () => ctex("windowSky", 1024, 512, (g, r) => {
+  const W = 1024, H = 512;
+  const gr = g.createLinearGradient(0, 0, 0, H);
+  gr.addColorStop(0, "#6fb4f0"); gr.addColorStop(0.45, "#8ec8f8"); gr.addColorStop(0.75, "#b5dcfb"); gr.addColorStop(1, "#ffe3b0");
+  g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  // round sun + soft glow (canvas 218, 94 -> world top-right pane, see note above)
+  const glow = g.createRadialGradient(218, 94, 6, 218, 94, 110);
+  glow.addColorStop(0, "rgba(255,222,90,0.85)"); glow.addColorStop(0.45, "rgba(255,222,90,0.28)"); glow.addColorStop(1, "rgba(255,222,90,0)");
+  g.fillStyle = glow; g.fillRect(218 - 110, 94 - 110, 220, 220);
+  g.fillStyle = "#ffd94a"; g.beginPath(); g.arc(218, 94, 34, 0, TAU); g.fill();
+  g.fillStyle = "#fff3b0"; g.beginPath(); g.arc(218, 94, 22, 0, TAU); g.fill();
+  // blob clouds: clusters of overlapping white ellipses (never rectangles)
+  const cloud = (cx: number, cy: number, s: number) => {
+    g.fillStyle = "rgba(255,255,255,0.95)";
+    for (const [dx, dy, k] of [[0, 0, 1], [-0.95, 0.28, 0.72], [0.95, 0.28, 0.72], [-0.45, -0.38, 0.62], [0.5, -0.32, 0.66], [0, 0.42, 0.8]] as const) {
+      g.beginPath(); g.ellipse(cx + dx * s, cy + dy * s, s * 0.62 * k, s * 0.44 * k, 0, 0, TAU); g.fill();
+    }
+    g.fillStyle = "rgba(190,215,240,0.45)"; // soft shade under the puff
+    g.beginPath(); g.ellipse(cx, cy + s * 0.42, s * 1.05, s * 0.2, 0, 0, TAU); g.fill();
+  };
+  cloud(120, 210, 52); cloud(430, 130, 62); cloud(700, 230, 46); cloud(880, 120, 56); cloud(560, 300, 40); cloud(300, 330, 34);
+  // rolling green hill band along the sill (two overlapping humps + hedgerow line)
+  g.fillStyle = "#4a9a4a";
+  g.beginPath(); g.moveTo(0, 430);
+  g.bezierCurveTo(180, 380, 320, 420, 512, 395); g.bezierCurveTo(700, 372, 860, 415, W, 385);
+  g.lineTo(W, H); g.lineTo(0, H); g.closePath(); g.fill();
+  g.fillStyle = "#3f8f3f";
+  g.beginPath(); g.moveTo(0, 462);
+  g.bezierCurveTo(220, 425, 420, 458, 640, 438); g.bezierCurveTo(800, 425, 920, 450, W, 440);
+  g.lineTo(W, H); g.lineTo(0, H); g.closePath(); g.fill();
+  g.fillStyle = "#2f7a2f"; g.fillRect(0, 470, W, 6); // hedgerow line at the sill
 });
 
 /** Deck side beams / stringers: 1024 x 512 = 3 m along the beam x 1 m (matches the side uv: z / 3, height in m).

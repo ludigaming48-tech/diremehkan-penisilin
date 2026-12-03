@@ -155,16 +155,16 @@ export class GradeEffect extends Effect {
 //   day: mid knot .60 for median Y' ~.57, darks pressed (.1 -> .085), a hint of violet in shadows.
 //   golden: stronger S (darks .1 -> .09, mids .5 -> .54), blue-violet shadow tint, orange highlight tint, heavier vignette.
 export const GRADE_DAY2: GradeParams = {
-  ky: [0, 0.08, 0.25, 0.6, 0.85, 0.95, 1], // REVERT v3→v2 3 Des: S keras v3 REGRESI edge (5.83→5.21% f0, 5.39→4.51% f1450) + P5–P95 tak bergerak (66→63, 55→51) — S lebih keras menghancurkan detail teduh; kurva v2 dipertahankan
+  ky: [0, 0.08, 0.25, 0.6, 0.88, 0.97, 1], // PASS-2 GRADE v2 3 Des: v3 + ky[4] 0.85→0.88 / ky[5] 0.95→0.97 (highlight↑); v1 dibuang (S+vignette kuat = regresi edge/mean)
   sat: [1.18, 1.32, 1.25], // LOOK rework 3 Des: "jreng" — mids +32 % chroma (was flat 0.95; ref colourful 70-90 vs ours ~35)
   tintS: [-0.02, 0.012], tintM: [-0.012, 0.008], tintH: [-0.006, 0.004], // warm split-tone (was blue-violet shadows)
-  vig: [0.12, 0.45],
+  vig: [0.16, 0.42], // PASS-2 GRADE v2: ringan saja (v1 0.24 ikut menggelapkan bulk)
 };
 export const GRADE_GOLDEN2: GradeParams = {
-  ky: [0, 0.07, 0.22, 0.54, 0.82, 0.94, 1], // REVERT v3→v2 3 Des: alasan sama (lihat DAY2)
+  ky: [0, 0.07, 0.22, 0.54, 0.86, 0.96, 1], // PASS-2 GRADE v2 3 Des: v3 + ky[4] 0.82→0.86 / ky[5] 0.94→0.96 (highlight↑); v1 dibuang
   sat: [1.2, 1.35, 1.28], // LOOK rework 3 Des: golden mids +35 % (was 1.05)
   tintS: [-0.028, 0.016], tintM: [-0.018, 0.01], tintH: [-0.01, 0.008], // warm shadows/mids (was blue shadow tint)
-  vig: [0.2, 0.4],
+  vig: [0.24, 0.38], // PASS-2 GRADE v2: ringan saja (v1 0.30 ikut menggelapkan bulk)
 };
 export const GRADES: Record<"day" | "golden" | "night", GradeParams> = { day: GRADE_DAY2, golden: GRADE_GOLDEN2, night: GRADE_DAY2 };
 /** One strength (0..1, the effect's `amount`) per preset, set against the NEW world (bridge_world, 2026-10-31): full-strength

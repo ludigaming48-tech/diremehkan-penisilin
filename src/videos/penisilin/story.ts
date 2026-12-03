@@ -150,10 +150,10 @@ export const snapEnd = (snap: number): V3 => {
 // Bench top is D0+1.04, dishes at z ~70, characters behind the bench at z ~71.5.
 // shot 1 (hook, golden bench): low-angle wide, Fleming lifts the dish; cut to face CU
 const S1a = (f: number) => dolly([173, D0 + 1.5, 60], [180, D0 + 1.9, 71.5], pushK(f, 0, 0.002), { fov: 48 }); // v3 fix batch 2 (solver-verified, cand G): old cam (172, D0+0.7, 59) fov 50 put 48% flat ceiling + 25% flat bench-front in frame, heroes only heads (bench-clear +0.25 m); new cam is higher+closer: FLEM head (63%, 51%) + CHEST (63%, 56%, clear +0.30 m), dish (68%, 45%) on the raised hand, PRYCE (31%, 52%), ceiling ~29%. Menara cawan (189) falls out of frame (proven impossible to keep with a big hero in 9:16) — the gag survives in S2a/S10a wides.
-const S1b = (f: number) => dolly([179.6, D0 + 1.85, 69.6], [180, D0 + 1.8, 71.5], pushK(f, 55, 0.002), { fov: 30 });
+const S1b = (f: number) => dolly([179.6, D0 + 1.85, 69.6], [180, D0 + 1.44, 71.5], pushK(f, 55, 0.002), { fov: 30 }); // PASS-2 (6e, solver): look y D0+1.8 -> D0+1.44 = TRUE head centre (pola S10c) — the old look sat 0.36 m ABOVE the head centre, pushing the eyes to 80.2% y, exactly under the "HAMPIR" caption (band 79-84%, s01b f80). Now: eye 44.2%, mouth 60.5%, chin 72.6% — the whole face clears the caption (it crosses the neck/chest only); window becomes a top band (sill 16%). Face stays a giant CU (crown 26%).
 // shot 2 (1928 lab): establishing from the SW corner -> walk-in MS (Fleming crosses the whole
 // frame right-to-left, background slides east->west) -> lift MS on "mendapati" (f 290)
-const S2a = (f: number) => dolly([173, D0 + 2.6, 55], [181, D0 + 1.2, 75], pushK(f, 114, 0.0015), { fov: 52 }); // rework staging v3 (solver B2): closer + lower — FLEM 17.9%, PRYCE 29.3%, ceiling point 19.8% (was 30.6%), window 86.9% in frame. Idle stays (183, 71.5): at (186, 64.5) the head is -73.9% (off-frame left) in this camera.
+const S2a = (f: number) => dolly([179.75, D0 + 2.3, 64], [179.75, D0 + 1.3, 72.5], pushK(f, 114, 0.0015), { fov: 36 }); // PASS-2 [8] (B8c, perintah L 3 Des 15:25 — kamera terlalu jauh): straight-on dari selatan, 8 m dr tokoh (dulu 19 m, fov 52 — kepala cuma 2.4% di still f150). Solver: FLEM 10.3% (21%), PRYCE 9.7% (77%), jendela UTUH di frame (7-88% x, 27% y) + jam 13% — kamera lurus membuat jendela (tepat di sumbu pandang) kembali masuk, yg hilang di semua kandidat diagonal. Idle ikut pindah ke bawah jendela (cast.ts) — tanpa itu jendela & tokoh berjarak 20 deg & tak muat di fov 36. Plafon keluar frame (bagus). Growth chart (x 162) tetap di luar frame — diterima, bukan elemen S2a.
 const S2b = (f: number) => dolly([176, D0 + 2.2, 57], [182.5, D0 + 1.1, 65], pushK(f, 200, 0.001), { fov: 48 }); // rework staging v3 (§9 solver, CAND-A): front-walk — Fleming marches IN FRONT of the bench (z 64.5, cast.ts), so the legs can never hide behind the slab. Crossing 0.1% (f200) -> 23.1% (f240) -> 85.8% (f280), feet 57.8-67.5% y. PRYCE out of frame (112-116%) by design — this is Fleming's walk-in.
 const S2c = (f: number) => dolly([177, D0 + 2.0, 63], [180, D0 + 1.6, 71], pushK(f, 284, 0.002, 0.006, 30), { fov: 40 });
 // shot 3 (ejecting colleagues): side 3/4 from the SE -> wind-up cut -> TRACKING the thrown dish
@@ -186,7 +186,7 @@ const S4a = (f: number) => dolly([178, D0 + 2.0, 60], [179.0, D0 + 1.5, 71], pus
 // dish (59%, 48%), head (39%, 55%); set-down ends at (179.2, D0+1.15, 70.2) -> (25%, 71%).
 const S4b = (f: number) => dolly([179.0, D0 + 2.0, 65.5], [178.8, D0 + 1.6, 71.5], pushK(f, 493, 0.002), { fov: 32 });
 // shot 5 (curiosity): lean-over side at the microscope (Fleming staged at the east end) -> 3/4 CU
-const S5a = (f: number) => dolly([185.5, D0 + 2.0, 65], [186.5, D0 + 1.4, 71.8], pushK(f, 574, 0.002, 0.006, 35), { fov: 42 }); // v3 fix batch 3 (§9 solver): reframe onto the microscope (Fleming now stands at 186.6, cast.ts) — head 57%, microscope 47%, spark 45%. v3 fix batch 3b (verifikasi f600): Fleming's head HID the microscope (0.5 m south offset) — he moves to (186.0, 71.8), look shifts to (186.5, 71.8): head (66.8%, 49.4%), microscope (33.5-35.0%, 40.5-56.8%), hand (50.7%, 51.9%).
+const S5a = (f: number) => dolly([185.5, D0 + 2.0, 65], [186.9, D0 + 1.45, 71.9], pushK(f, 574, 0.002, 0.006, 35), { fov: 42 }); // PASS-2 FIX (F1): kamera TAK BERUBAH — yg berubah hanya posisi Fleming di cast.ts (186.8 -> 186.6, 0.2 m ke barat). Solver F1: mata (55.9%, 49.1%) vs eyepiece (49.3%, 43.0%), stage jelas 5.9% di kiri mulut, tabung+base mikroskop utuh di kiri kepala. (Komentar solver B lama dihapus — prediksinya "0.3% apart" benar di angka tapi SALAH dibaca: kepala menutupi mikroskop & stage melintasi mulut. Solver bukan bukti.)
 const S5b = (f: number) => dolly([180.5, D0 + 2.0, 69.4], [180.2, D0 + 1.6, 71.0], pushK(f, 625, 0.002), { fov: 28 }); // v3 fix batch 3 (§9 solver): look up to head height (D0+1.3->1.6) + camera back 0.5 m — head fully in frame (31-81%), PENICILLIUM label out of frame.
 // shot 6 (naming): top-down dish ECU (~65 deg, NOT 90) -> MS grin->fail -> CUT to low angle from
 // the bench surface (NEW setup: Fleming from below + 1928 calendar + dust in the window light)
@@ -205,7 +205,7 @@ const S7a = (f: number) => dolly([161, D0 + 2.2, 59.5], [163, D0 + 1.4, 71], pus
 const S7b = (f: number) => dolly([163, D0 + 1.9, 64], [163, D0 + 1.7, 71.5], pushK(f, 1025, 0.002), { fov: 48 }); // v3 fix batch 3 (§9 solver): fov 38->48 — heads were at the edges (15%/85%); now FLOR 77%, CHN 23%, flask + burst centred (50%).
 // shot 8 (purifying): hold-up head-on -> cut to D-Day wide (bench B + growth chart + both)
 const S8a = (f: number) => dolly([163, D0 + 1.7, 60.5], [163, D0 + 1.9, 71.5], pushK(f, 1059, 0.002), { fov: 52 }); // v3 fix batch 3 (§9 solver): fov 44->52 — heads were at the edges (8%/92%); now FLOR 67%, CHN 33%, flask at Florey's hand (67%, 51%).
-const S8b = (f: number) => dolly([156, D0 + 3.0, 56], [163, D0 + 1.2, 72], pushK(f, 1178, 0.001), { fov: 52 });
+const S8b = (f: number) => dolly([162.8, D0 + 2.4, 63.5], [162.8, D0 + 1.35, 71.5], pushK(f, 1178, 0.001), { fov: 36 }); // PASS-2 [8] (C13, perintah L 3 Des 15:25): straight-on dari selatan, 8 m dr tokoh (dulu 17 m, fov 52 — kepala cuma 2.5% di still f1190). Solver: FLOR 9.2% (77.5%), CHN 8.7% (11.2%), labu di tangan FLOR 89% (di frame), growth chart 58% / 18.5% (di frame). Look di tengah rentang CHN--labu (162.8) — kandidat diagonal/lurus-tengah membuat labu ATAU CHN keluar frame. Jendela KELUAR frame (diterima: elemen D-Day = bench B + chart + kedua tokoh + labu; jendela adalah beat S9a). Deret labu terpotong tepi (wajar — deret memanjang melampaui frame).
 // shot 9 (reveal): dish lifted to the window light (backlit, NEW setup — not a second ECU) ->
 // glide down to hold-dish CU on "Penicillium" -> cut wider on "bening"
 // v3 fix (cacat 2, solver-verified): the old S9a camera (67.5, fov 32) put Fleming's raised
@@ -219,7 +219,7 @@ const S9b = (f: number) => dolly([179.0, D0 + 2.0, 66.0], [180, D0 + 1.8, 71.2],
 const S9c = (f: number) => dolly([178, D0 + 2.4, 60], [179.5, D0 + 1.3, 70.5], pushK(f, 1383, 0.002), { fov: 48 });
 // shot 10 (twist): golden wide from the EAST -> cut to bottle-high MS on "200" (f 1542, SNAP kick)
 // -> cut to rival CU (swallow the taunt) -> cut to final group MS
-const S10a = (f: number) => dolly([195, D0 + 3.0, 60], [180, D0 + 1.3, 72], pushK(f, 1400, 0.0016), { fov: 48 }); // rework staging v3 (§9 solver, CAND-A2): tight wide — 6 heads 15.3-70.4% x (all in frame, ~1.75x bigger than the 4-5% heads of the L-set), ceiling point 21.8% (was 30.1%), lamp (181,70) in frame top. Group clustered in cast.ts (COL1/COL2 added) + chalkboard on the west wall + bright window (world.ts) for the CERAH+JRENG colour order (L 3 Des 11:55).
+const S10a = (f: number) => dolly([180, D0 + 2.5, 64], [180, D0 + 1.35, 72], pushK(f, 1400, 0.0016), { fov: 36 }); // PASS-2 [8] (A16-CLUS3, perintah L 3 Des 15:25 — "terlalu jauh dari kameranya"): straight-on dari selatan, 7.4 m dr grup (dulu 19 m — kepala cuma 3.3-3.8% di still f1450; klaim doc "~8%" utk A2 SALAH, ukur firsthand dr crop 4x). Solver: 6 kepala 9.8-10.7% (x 12-90%), jendela KEMBALI di frame (tengah 50%, atas 15.7% + jam 9.7%), cawan di meja 20% / 66%, plafon KELUAR frame. Grup DIKLASTER ke jarak 0.42 m (cast.ts) — tanpa itu rentang 7.6 m tak muat di fov 36 (kepala terluar keluar frame di semua kandidat tanpa klaster). Batas geometri jujur: kepala 0.51 m lebar = ~19% lebar frame di 10% tinggi — 6 kepala berdampingan tanpa overlap butuh 113% lebar frame; klaster 0.42 m = overlap ~18% antar kepala, terbaca kerumunan (masih ada di still v3: kepala gelap di belakang Fleming). Lampu gantung KELUAR frame (di atas) — diterima.
 // v3 fix (cacat 2, solver-verified): the old S10b camera (177, 64) put Fleming at 85% (frame
 // edge), his raised hand at 96% (off-frame) and the flask floating at 47% — disconnected —
 // while FLOR (162%) and PRYCE (-17%) were out of frame. Pulled west to 174.5: head (65%, 50%),
@@ -237,7 +237,7 @@ const CAMS: Record<number, Key[]> = {
   ],
   2: [
     { f: 114, s: S2a },
-    { f: 200, cut: true, s: S2b }, // walk-in CUT (rework staging v3): hides the jump idle (183,71.5) -> march start (186,64.5)
+    { f: 200, cut: true, s: S2b }, // walk-in CUT (rework staging v3): hides the jump idle (180.5,71.5) -> march start (186,64.5)
     { f: 284, cut: true, s: S2c }, // CUT (rework staging v3): hides the step back (179.7,64.5) -> (179.7,71.5)
   ],
   3: [
@@ -325,7 +325,7 @@ export const DOF: Dof[] = [
     const k = smooth((f - 540) / 34);
     return [179.44 + (179.8 - 179.44) * k, D0 + 1.94 + (1.15 - 1.94) * k, 68.48 + (70 - 68.48) * k];
   } },
-  { f: 574, cInf: 12, focus: eyesAt(184.5, 71.5) }, // lean-over at the microscope
+  { f: 574, cInf: 12, focus: eyesAt(186.6, 72.0) }, // lean-over at the microscope (PASS-2 FIX F1: Fleming moved to (186.6, 72.0))
   { f: 625, dur: 20, cInf: 14, focus: eyesAt(180, 71.5) }, // curiosity CU
   { f: 692, cInf: 14, focus: dishAt(180.6, 70) }, // top-down dish ECU
   { f: 747, cInf: 12, focus: (f: number): V3 => [179.8, D0 + 1.35, 70.8] }, // naming MS (E1 camera from the east): head 6.7 m vs dish/label 4.5 m — focus the midpoint so the face AND the label stay readable
