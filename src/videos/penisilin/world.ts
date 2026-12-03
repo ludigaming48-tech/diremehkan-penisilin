@@ -489,6 +489,7 @@ export class World {
       // by shade. (windowGlass stays available in paint.ts for real window glass.)
       const glassM = lam("labGlass", () => ({ map: glassClean(), transparent: true, opacity: 0.85 }));
       const binM = lam("labBin", () => ({ color: "#4a4d55" }));
+      const binRimM = lam("labBinRim", () => ({ color: "#f4fbfd" })); // pass-3.1 (M5): bright bin-mouth rim
       const basinM = lam("labBasin", () => ({ color: "#3a3d47" }));
       // LOOK handoff (91384b9): botCols PEKAT (see note above; purple -> pink, brown -> amber).
       const botCols = ["#4da32a", "#2a6ad0", "#d08a10", "#d9367e", "#0a9a7a", "#a86a10"];
@@ -848,11 +849,11 @@ export class World {
           m4(189 + jx, D0 + 1.06 + k * 0.04, 72.5, 0, 0, k === 5 ? 0.14 : 0));
       }
       // 12. BIN (throw target, S3) — dark metal cylinder on the floor south of the main bench.
-      // Pass-3.1 (M5): enlarged r 0.35 -> 0.40, h 0.7 -> 0.85 + a bright rim ring (rimM
+      // Pass-3.1 (M5): enlarged r 0.35 -> 0.40, h 0.7 -> 0.85 + a bright rim ring (binRimM
       // #f4fbfd) at the mouth so the target reads as an OPEN BIN, not a grey bucket
       // (pass-3 §6: "bin ambigu"). S2b march ends x 179.7 — clear of the bin (174.5, 64.5).
       lab.add(new THREE.CylinderGeometry(0.40, 0.37, 0.85, 16), binM, m4(174.5, D0 + 0.425, 64.5));
-      lab.add(new THREE.TorusGeometry(0.40, 0.03, 8, 24), rimM, m4(174.5, D0 + 0.85, 64.5, -Math.PI / 2, 0, 0));
+      lab.add(new THREE.TorusGeometry(0.40, 0.03, 8, 24), binRimM, m4(174.5, D0 + 0.85, 64.5, -Math.PI / 2, 0, 0));
       // 13. STOOL: seat + 3 legs
       lab.add(new THREE.CylinderGeometry(0.3, 0.3, 0.06, 16), M.wood, m4(164, D0 + 0.75, 76.5));
       for (let k = 0; k < 3; k++) {
