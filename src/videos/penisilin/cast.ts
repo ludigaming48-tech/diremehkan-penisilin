@@ -709,7 +709,7 @@ export const stage = (id: number, t: number, b: BridgeState, cam: CamInfo): Stag
         place(FLEM, 180.7, 68.8, { mode: "stand", expr: "neutral", wave: u });
         if (u > 0) { const [hx, hy, hz] = handAt(180.7, 68.8); penAt(hx, hy, hz, u); }
       }
-    } else if (t < 838 / 30) { // S6b f747-838: MENULIS (pass-3 §2 #17) — writing CU, tangan+pena+kartu SATU frame
+    } else if (t < 808 / 30) { // S6b f747-808: MENULIS (pass-3 §2 #17) — writing CU, tangan+pena+kartu SATU frame (batas 808 = CAMS S6c, dulu 838 — bug: pen-down S6c tak pernah main)
       const wu = win(747, 800); // writing progress: letters appear per huruf, n = floor(t*9)
       const fx = 179 + 0.4 * wu; // Fleming geser timur ~0,4 m selama menulis
       const fail = t >= 792 / 30;

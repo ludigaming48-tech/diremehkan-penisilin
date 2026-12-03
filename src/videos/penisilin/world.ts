@@ -713,7 +713,7 @@ export class World {
       // buried); brass frame + 2 cross-bars break the flat green into panels (edge).
       // In the S6a ECU it is the big green field under the hero dish; in the wides
       // it is the second BIG hue block after the red cabinet. Clearances: runner
-      // ends z 68.9 (0.5 m wood gap); bright bottles (175.2/186.2, z 69.2) stay on
+      // ends z 68.9 (0.5 m wood gap); bright bottles (175.2/189.5, z 69.2) stay on
       // wood; cross-bars dodge the dishes (178.4/182.8) and flask 24a (180.0, 69.7).
       lab.add(boxGeo(V(173.5, D0 + 1.04, 69.4), V(186.5, D0 + 1.05, 71.3), 2), lam("labBlotter", () => ({ color: "#1e4a2e" })));
       for (const [x0, x1, z0, z1] of [[173.5, 186.5, 69.4, 69.5], [173.5, 186.5, 71.2, 71.3], [173.5, 173.6, 69.4, 71.3], [186.4, 186.5, 69.4, 71.3]] as const)
