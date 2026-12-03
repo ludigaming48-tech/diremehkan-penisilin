@@ -386,13 +386,25 @@ export class World {
       lb.add(boxGeo(V(176, D0 + 3.05, 91.75), V(184, D0 + 3.2, 92.25), 1), M.wood);
       lb.build(R);
       // bright window panes (unlit: the window light itself)
-      // v3 fix batch 3 (8): the old #eaf4ff read as blown-white in every wide (S1a/S2a/
-      // S3d/S4a/S5a/S10a). Pale sky blue #bcd8e8 instead — still bright as the light source,
-      // but blue, not white. (S9a re-verified after the change: the backlit dish must stay
-      // readable against it.)
-      const win = new THREE.Mesh(new THREE.PlaneGeometry(8, 3.8), new THREE.MeshBasicMaterial({ color: "#bcd8e8" }));
+      // rework staging v3 (colour order, L 3 Des 11:55: "Kurang cerah dan gak jreng"):
+      // the pale #bcd8e8 plane (batch 3) was a flat blue field — the window must
+      // CONTAIN a bright sky: saturated sky blue #79c7f2 + a yellow sun + white clouds
+      // + a green hill band at the bottom. All content sits at z 91.88, inside the
+      // opening (x 176-184, y D0+1.2-5.0), behind the mullions (z 91.75-92.25) — so it
+      // reads as the world outside, not as props in the room. The S9a backlit dish
+      // (pale cream) now has a bright blue sky + dark green hill behind it = contrast.
+      const win = new THREE.Mesh(new THREE.PlaneGeometry(8, 3.8), new THREE.MeshBasicMaterial({ color: "#79c7f2" }));
       win.position.set(180, D0 + 3.1, 91.9); win.rotation.y = Math.PI; win.layers.set(NOINK);
       R.add(win);
+      const skyPiece = (w: number, h: number, color: string, x: number, y: number) => {
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color }));
+        m.position.set(x, y, 91.88); m.rotation.y = Math.PI; m.layers.set(NOINK); R.add(m);
+      };
+      skyPiece(0.7, 0.7, "#ffd94a", 182.3, D0 + 4.3); // sun, top-right pane
+      skyPiece(1.2, 0.3, "#ffffff", 177.3, D0 + 3.9); // clouds
+      skyPiece(0.9, 0.25, "#ffffff", 180.8, D0 + 2.6);
+      skyPiece(1.4, 0.35, "#ffffff", 177.8, D0 + 4.5);
+      skyPiece(7.6, 0.5, "#3f8f3f", 180, D0 + 1.45); // green hill band at the sill
       // petri dishes on the bench: glass rim + agar + bacteria lawn; the mouldy dish has a clear zone ring
       const glassM = new THREE.MeshLambertMaterial({ color: "#dceef2", transparent: true, opacity: 0.55 });
       const agarM = new THREE.MeshLambertMaterial({ color: "#e8d9a0" });
@@ -506,6 +518,12 @@ export class World {
         lab.add(boxGeo(V(183 + sx - 0.03, D0, 60 + sz - 0.03), V(183 + sx + 0.03, D0 + 0.45, 60 + sz + 0.03), 2), M.wood); // stool legs
       for (const [i, y] of [[0, 0.05], [1, 0.15], [2, 0.25]] as const) // coiled hose, 3 stacked tori
         lab.add(new THREE.TorusGeometry(0.28, 0.05, 8, 24), M.wood, m4(171, D0 + y, 59, -Math.PI / 2, 0, 0));
+      // rework staging v3 (colour order): a dark red floor mat (x 176-184, z 58-62) —
+      // a DARK + saturated foreground band that breaks the bare planks in S2a/S2b and
+      // grounds the stool (183, 60), which sits on it. 0.025 thick, clear of the bin
+      // (174.5, 64.5), the books (174.8, 61.85), crate B (175.7, 65.3) and the S2b
+      // walk line (z 64.5).
+      lab.add(boxGeo(V(176, D0 + 0.005, 58), V(184, D0 + 0.03, 62), 2), lam("labMat", () => ({ color: "#6e2a22" })));
       // 2. side walls + extended back wall (the lab is a room now, not a field)
       lab.add(boxGeo(V(153.8, D0, 46), V(154.2, D0 + 6, 94), 2), M.wall);
       lab.add(boxGeo(V(205.8, D0, 46), V(206.2, D0 + 6, 94), 2), M.wall);
@@ -536,15 +554,40 @@ export class World {
           }
         }
       }
+      // (4b) CHALKBOARD on the west wall (rework staging v3 — S10a dark zone + colour
+      // order): a dark board (x 154.2-154.45, z 82-88, y D0+2.2-3.6) with white chalk
+      // lines + one red line — a DARK, high-contrast mass on the far wall so the S10a
+      // wide has a bright zone (window/sky) AND a dark zone. Clear of the west shelves
+      // (z 60-80) and the westNotice (154.35, D0+4.2, 70).
+      const chalkM = lam("labChalk", () => ({ color: "#232833" }));
+      const chalkLineM = lam("labChalkLine", () => ({ color: "#f2f2f2" }));
+      const chalkRedM = lam("labChalkRed", () => ({ color: "#a02318" }));
+      lab.add(boxGeo(V(154.2, D0 + 2.2, 82), V(154.45, D0 + 3.6, 88), 2), chalkM);
+      for (const [y, z0, z1] of [[2.6, 83, 86.5], [2.9, 83.5, 87], [3.2, 83, 85.5]] as const)
+        lab.add(boxGeo(V(154.45, D0 + y, z0), V(154.48, D0 + y + 0.05, z1), 2), chalkLineM);
+      lab.add(boxGeo(V(154.45, D0 + 2.45, 83), V(154.48, D0 + 2.5, 85), 2), chalkRedM);
       // 5. MEJA B (Oxford bench) + flasks + beakers
       lab.add(boxGeo(V(158, D0 + 0.92, 66), V(168, D0 + 1.04, 74), 2), M.wood);
       for (const [x, z] of [[158.6, 66.6], [167.4, 66.6], [158.6, 73.4], [167.4, 73.4]] as const)
         lab.add(boxGeo(V(x - 0.09, D0, z - 0.09), V(x + 0.09, D0 + 0.92, z + 0.09), 1), M.wood);
       lab.add(boxGeo(V(159, D0 + 0.3, 67), V(167, D0 + 0.42, 73), 2), M.wood);
-      for (const [x, h] of [[160, 0.42], [162, 0.55], [164, 0.42]] as const)
+      // SATURATED liquids (rework staging v3 — colour order CERAH+JRENG, L 3 Des 11:55):
+      // shared by the bench-B row, the bright bench bottles (12b) and the S6a props (24b).
+      const brightLiq = ["#d92b1f", "#f5b81e", "#1f9d4d", "#2266ee", "#e05aa0"].map(
+        (c) => new THREE.MeshLambertMaterial({ color: c }));
+      // rework staging v3 (S8b "enough for D-Day"): a NEAT production row — 5 flasks
+      // across the back edge (x 159/161/163/165/167, h 0.4/0.5 alternating), each with
+      // a saturated liquid fill, so the quantity reads AND the colour pops. The 2
+      // beakers get coloured fills too (green / blue).
+      for (const [x, li] of [[159, 0], [161, 1], [163, 2], [165, 3], [167, 4]] as const) {
+        const h = li % 2 ? 0.5 : 0.4;
         lab.add(new THREE.ConeGeometry(0.16, h, 14), glassM, m4(x, D0 + 1.04 + h / 2, 73.2));
-      for (const x of [161, 166])
+        lab.add(new THREE.CylinderGeometry(0.11, 0.13, 0.1, 12), brightLiq[li], m4(x, D0 + 1.1, 73.2));
+      }
+      for (const [x, li] of [[161, 2], [166, 3]] as const) {
         lab.add(new THREE.CylinderGeometry(0.12, 0.12, 0.35, 12), glassM, m4(x, D0 + 1.04 + 0.175, 70.5));
+        lab.add(new THREE.CylinderGeometry(0.09, 0.09, 0.12, 12), brightLiq[li], m4(x, D0 + 1.1, 70.5));
+      }
       // 24. DRESSING PASS (v3 fix batch 4 — density): the fix3 verification stills prove the
       // composition fixes work, but the density is still JAUH (edge 1-5% vs 6% target, lap
       // 185-694 vs 350, colors 10-31k vs 100k full-res) — the big flat surfaces (bench top,
@@ -585,6 +628,16 @@ export class World {
         lab.add(new THREE.CylinderGeometry(0.08, 0.09, 0.4, 10), botMats[bi], m4(x, D0 + 1.04 + 0.2, z));
       for (const [x, z] of [[185.5, 69], [171.5, 69.5]] as const)
         lab.add(new THREE.ConeGeometry(0.14, 0.35, 12), glassM, m4(x, D0 + 1.04 + 0.175, z));
+      // (12b) BRIGHT bottles (rework staging v3 — colour order CERAH+JRENG, L 3 Des
+      // 11:55): saturated red / yellow / green / blue on the main bench south half,
+      // away from Fleming (179-182) and the hero props. The muted botMats row (12)
+      // stays; these four are the saturated accents (visible in S1a/S2c/S4a/S4b/S5b/
+      // S9b/S10b/S10d). Positions dodge the (12) dishes (172.5/174/186/188) and bottles
+      // (173/175/187) — all clearances >= 0.36 m.
+      for (const [x, z, bi] of [[172.2, 68.9, 0], [175.2, 69.2, 1], [186.2, 69.2, 2], [188.2, 69.2, 3]] as const) {
+        lab.add(new THREE.CylinderGeometry(0.09, 0.11, 0.45, 12), brightLiq[bi], m4(x, D0 + 1.04 + 0.225, z));
+        lab.add(new THREE.CylinderGeometry(0.035, 0.05, 0.14, 10), brightLiq[bi], m4(x, D0 + 1.04 + 0.45 + 0.07, z));
+      }
       // (7) bench-edge items (south edge, z 67.5, height <=0.2 m): a dish, a bottle, a tool.
       lab.add(new THREE.CylinderGeometry(0.12, 0.12, 0.03, 16), glassM, m4(176, D0 + 1.06, 67.5));
       lab.add(new THREE.CylinderGeometry(0.07, 0.08, 0.18, 10), botMats[3], m4(185, D0 + 1.04 + 0.09, 67.5));
@@ -595,11 +648,29 @@ export class World {
       lab.add(new THREE.BoxGeometry(0.4, 0.02, 0.3), creamM, m4(181.2, D0 + 1.05, 69.8, 0, 0.2, 0));
       lab.add(new THREE.BoxGeometry(0.35, 0.02, 0.28), creamM, m4(181.2, D0 + 1.07, 69.8, 0, -0.1, 0));
       lab.add(new THREE.CylinderGeometry(0.15, 0.15, 0.03, 16), glassM, m4(180.3, D0 + 1.06, 70.5));
-      // (30a) Meja B production rows (S8b "enough for D-Day"): the bench already has 2 beakers
-      // (161/166, z 70.5) + 3 flasks (z 73.2) — add 2 flanking flasks + 2 dish stacks (3 each)
+      // (24b) S6a ECU colour (rework staging v3 — the L-set S6a was the flattest still,
+      // colorful 20.6): yellow agar in the small dish + red liquid in the 24a flask
+      // (both inside the ECU frame: small dish (67.8%, 43.3%), flask24a (92.1%, 62.3%))
+      // + a dropper with a RED bulb + a blue vial on the bench beside the dish (tool
+      // context for the S6A_HAND ECU; clear of the papers (181.2, 69.8) and of the
+      // S6b E1 sightline by ~0.08 m).
+      lab.add(new THREE.CylinderGeometry(0.12, 0.12, 0.015, 16),
+        lam("labAgarY", () => ({ color: "#f2c230" })), m4(180.3, D0 + 1.055, 70.5));
+      lab.add(new THREE.CylinderGeometry(0.07, 0.09, 0.08, 12), brightLiq[0], m4(180.0, D0 + 1.1, 69.7));
+      lab.add(new THREE.CylinderGeometry(0.03, 0.03, 0.5, 8), glassM, m4(181.55, D0 + 1.07, 69.55, 0, 0, Math.PI / 2));
+      lab.add(new THREE.SphereGeometry(0.06, 12, 8), brightLiq[0], m4(181.85, D0 + 1.07, 69.55));
+      lab.add(new THREE.CylinderGeometry(0.06, 0.06, 0.22, 10), glassM, m4(181.8, D0 + 1.04 + 0.11, 69.9));
+      lab.add(new THREE.CylinderGeometry(0.045, 0.045, 0.12, 10), brightLiq[3], m4(181.8, D0 + 1.1, 69.9));
+      // (30a) Meja B production rows (S8b "enough for D-Day"): the bench now has 2 beakers
+      // (161/166, z 70.5) + a neat 5-flask row (z 73.2, coloured liquids) — add 2
+      // flanking flasks (also with coloured fills: amber / red) + 2 dish stacks (3 each)
       // on the south half, away from Florey/Chain (162/164) and the hero flask (163, 70.5).
-      for (const [x, h] of [[159.5, 0.45], [167.5, 0.5]] as const)
+      // The stacks stay at (160/166, 69.5): moving them to 162/164 would cover the
+      // characters' torsos from the SW S8b camera.
+      for (const [x, h, li] of [[159.5, 0.45, 1], [167.5, 0.5, 0]] as const) {
         lab.add(new THREE.ConeGeometry(0.15, h, 12), glassM, m4(x, D0 + 1.04 + h / 2, 70.5));
+        lab.add(new THREE.CylinderGeometry(0.1, 0.12, 0.1, 12), brightLiq[li], m4(x, D0 + 1.1, 70.5));
+      }
       for (const [sx, sz] of [[160, 69.5], [166, 69.5]] as const)
         for (let k = 0; k < 3; k++)
           lab.add(new THREE.CylinderGeometry(0.14, 0.14, 0.03, 16), glassM, m4(sx, D0 + 1.06 + k * 0.035, sz));

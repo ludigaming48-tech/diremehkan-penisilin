@@ -1,0 +1,145 @@
+# REWORK STAGING — Penisilin v3 (worker staging, 3 Des 2026)
+
+Satu pass dalam: staging + aksi + WARNA (brief L 11:55: "Warnanya juga kurang bagus" /
+"Kurang cerah dan gak jreng gitu" — S10a + S4b DITOLAK L). Pagar §0: boleh ubah
+`world.ts`, `story.ts` (CAMS+DOF), `cast.ts` (stage()). TETAP TERTUTUP: paint.ts /
+lights.ts / grade.ts (worker paralel), toon.ts, Bridge.tsx, Root.tsx, workflow,
+timing, TOTAL=1811, naskah/VO/audio. STILLS DULU — jangan trigger FULL.
+Jangan edit `REBUILD-V3-CHECKPOINT.md` (milik koordinator).
+
+## 0. Temuan kunci: geometri kepala SEBENARNYA (koreksi solver)
+
+`toon.ts bodyFront`: sole=975, legs 1.4*HH, torso 1.1*HH, HH=222, H.b=111.
+Canvas -> dunia: y = D0+2.106 - canvas_y*0.00216.
+- crown (198) -> **D0+1.68**; headCtr hc (309) -> **D0+1.44**; mulut (~359) -> **D0+1.33**;
+  chin (420) -> **D0+1.20**; dada (~542) -> **D0+1.03**.
+- Solver lama pakai D0+1.75 (kepala) / D0+2.16 (mahkota) — SALAH. Dengan geometri benar,
+  solver MEREPRODUKSI foto nyata S10c: mulut CURR 85.9% (foto ~85%) ✓.
+- Akibat: semua `look` y D0+1.75/1.8 di CU menempatkan kepala DI BAWAH tengah frame.
+  Perbaikan S10c: look y -> D0+1.44 (pusat kepala sebenarnya).
+- Rumus #11 TETAP BENAR: tangan terangkat D0+1.43 (canvas 313) — sudah di cast.ts.
+
+## 1. Target warna rework (brief L 11:55, diukur tiap still baru — metode Hasler-Suesstrunk)
+
+colorful ≥70 · sat ≥0,30 · lum_std ≥55 · P5–P95 ≥180 · lum_mean ≥120.
+Set L (diukur ulang sesi ini, cocok dgn angka parent):
+S10a colorful 18,9 sat 0,31 lum_mean 89,9 lum_std 12,3 P5–P95 23 ·
+S4b 31,4 / 0,18 / 126,3 / 49,6 / 123 · S1a 50,8 / 0,35 / 90,8 / 21,4 / 32 ·
+S6a 20,6 / 0,15 / 124,9 / 45,5 / 142. Referensi Timeless: colorful 67,7–90,9,
+lum_std ~58, P5–P95 ~195. Caption di 81,2–83,5% y (diukur dari still).
+
+## 2. Keputusan solver (file: work-staging-v3.py di folder penisilin — SALINAN solver;
+## /tmp/staging-v3.py asli, /tmp bisa hilang saat restart)
+
+- S10c NEW-A (dipilih): pos (181, D0+1.7, 69.3), look (181.8, D0+1.44, 72), fov 32,
+  pushK 0.0015. Mulut 57.8% (f1700) / 58.8% (f1780) — JAUH dari band caption 79%;
+  mahkota 32.7%, dagu 67% (kepala utuh ~34% tinggi frame). HeadTilt +10 (bowed)
+  geser mulut +~2-3 pt — tetap aman.
+- S10a CAND-A2 (dipilih) + kerumunan 6 orang: pos (195, D0+3.0, 60),
+  look (180, D0+1.3, 72), fov 48. Kepala 15,3–70,4% x (semua di frame),
+  titik langit-langit 21,8% (dari 30,1%), kepala ~1,75x lebih besar (4–5% -> ~8%).
+  Grup dirapatkan: FLOR 176.8->177.8, CHN 182->181, PRYCE 183.8->182.6,
+  COL1 176.2, COL2 183.8 (BARU staged di S10a — sebelumnya S10a cuma 4 orang).
+- S2a CAND-B2 (dipilih): pos (173, D0+2.6, 55), look (181, D0+1.2, 75), fov 52.
+  FLEM 17,9%, PRYCE 29,3%, langit-langit 19,8%, jendela 86,9% (di frame).
+  Idle TETAP (183, 71.5) — di (186, 64.5) kepala -73,9% (di luar frame).
+- S2b CAND-A (dipilih) + CUT f200 + CUT f284: pos (176, D0+2.2, 57),
+  look (182.5, D0+1.1, 65), fov 48; march DIKEMBALIKAN 186->179.7 di z=64.5
+  (batch 3 ubah ke 183 untuk kamera lama; kamera baru butuh 186 untuk masuk
+  dari tepi 0%). Lintasan: kepala 0,1% (f200) -> 23,1% (f240) -> 85,8% (f280);
+  lutut + kaki terlihat semua frame (57,8–67,5% y). PRYCE di luar frame
+  (112–116%) — diterima, ini momen jalan Fleming. Bebas tabrakan: bin (174.5,64.5)
+  5,2 m di barat ujung jalan; crate B (175.1,62.9), stool (183,60), hose (171,59)
+  semua jauh dari garis z=64.5. Idle S2a (183,71.5) + cut menyembunyikan lompatan.
+- S6aAlt z=68.8 (dipilih; S6A_HAND=true): komentar §8 lama SALAH — di z=68.0 tangan
+  di (91%, 140%) DI LUAR frame (bukan "(78%, 97%)"). Di z=68.8: tangan (83,2%, 92,4%)
+  DI FRAME, mahkota (50%, 86,6%), kepala (50%, 92,2%) — kepala mengintip di tepi
+  bawah, cawan (50%, 56,4%), label (50%, 43,7%) tetap terbaca. Fleming di dalam
+  footprint meja (z 66–74) — badannya di bawah slab tertutup meja, tangan/kepala
+  di atas slab terlihat (lean-over).
+- S6b E1 (dipilih — kamera dari TIMUR, baru): pos (184.5, D0+1.9, 67.5),
+  look (179.8, D0+1.44, 71), fov 36. Kepala (53,1%, 48,3%, ~11% tinggi frame),
+  label (52,5%, 60,3%), cawan (69,4%, 66,0%), burst (69,7%, 34,2%) — SEMUA di
+  frame, vertikal (kepala di atas label di atas cawan). B4/B5 (geser Fleming
+  ke timur) GAGAL: cawan/label keluar frame (-8,7% / -30,9%). Fokus DOF f747
+  dipindah ke titik tengah (179.8, D0+1.35, 70.8) — kepala 6,7 m vs cawan 4,5 m.
+- S10d CAND-D3 (dipilih) + grup dirapatkan: pos (175.5, D0+2.3, 62),
+  look (180, D0+1.44, 71.5), fov 42. FLOR 92,3% (rentang kepala 86–98%, pas di
+  frame), PRYCE 11,0%, CHN 21,8%, FLEM 71,0%; kepala ~1,35x lebih besar.
+  FLOR 177.5->178.2, CHN 182->181.8, PRYCE 183.2->182.8. D1 ditolak (FLOR 100,1%).
+- S9b NEW w0.26 (dipilih): cawan (179.91, D0+1.42, 69.07) w 0.26 — tepi kanan
+  28,8% (< 30% target, caption mulai ~34-35%), pusat 13,9%, tepi atas 71,3%.
+  Arah KOREKSI: kamera S9b right=(-0.98,0,0.19) — +x dunia = ke KIRI layar;
+  kandidat L1/L2 lama (geser ke barat) SALAH arah (cawan ke 71%/88%).
+  Cawan DI TANGAN: MUSTAHIL di kit front-view (tidak ada lengan forward-hold;
+  lengan wave hanya ke atas-samping) — dicatat sebagai batas kit, beat
+  "presents to camera" dipertahankan.
+- S3d: burst "clang" y D0+1.2 -> D0+0.95 (dasar D0+0.5, tumpang tindih bibir
+  tong D0+0.7 — berjangkar, tidak melayang).
+- S3c: jejak gerak — 2 kartu petri lunak (soft) di dishArc(f-3.6) w 0.35 dan
+  dishArc(f-7.2) w 0.25, kunci petriTrail1/2. Perluasan helper petri() (param soft).
+- S8b: deretan 5 labu di z 73.2 (x 159/161/163/165/167, h 0.4/0.5 selang-seling)
+  + cairan BERWARNA (merah/kuning/hijau/biru/pink) + cairan di 2 beaker + 2 labu
+  flanking. Stack cawan TETAP (160/166, 69.5) — pindah ke 162/164 akan menutup
+  torso Florey/Chain dari kamera SW.
+- S10b glint: TWIST_BURST="glint"; cabang glint DIUBAH — burst KECIL w 0.35 DI labu
+  yang dipegang (fx, D0+1.82, fz), bukan ring di cawan meja (implementasi lama).
+- DOF: f200 fokus mengikuti pejalan (x=186-6.3*smooth((f-200)/84), D0+1.6, 64.5);
+  f1249 fokus -> (179.91, D0+1.42, 69.07); f747 fokus -> (179.8, D0+1.35, 70.8);
+  f1207 fokus y D0+2.45 -> D0+1.73 (STALE: cawan S9a sebenarnya di D0+1.73, rumus #11).
+  f692, f1400 (cInf 0), f1600, f1780 tidak berubah.
+
+## 3. Unsur warna jenuh per shot (world.ts — brief L 11:55)
+
+- JENDELA BERISI (semua shot dgn jendela: S1a/S2a/S4a/S4b/S5a/S5b/S9a/S9b/S9c):
+  bidang #bcd8e8 -> biru langit CERAH #79c7f2 + matahari kuning #ffd94a
+  (182.3, D0+4.3) + 3 awan putih (MeshBasicMaterial, terang) + bukit hijau #3f8f3f
+  (y D0+1.2–1.7) — semua di z 91.88, dalam bukaan jendela, di belakang mullion.
+- Botol CERAH di meja utama (S1a/S2c/S4a/S4b/S5b/S9b/S10b/S10d): 4 botol baru
+  merah #d92b1f (172.2, 68.9), kuning #f5b81e (175.2, 69.2), hijau #1f9d4d
+  (186.2, 69.2), biru #2266ee (188.2, 69.2) — di luar posisi tokoh + prop hero.
+- S6a ECU: cawan agar kuning #f2c230 di cawan kecil (180.3, 70.5) + cairan MERAH
+  di labu 24a (180.0, 69.7) + dropper (bulb merah #d92b1f) di (181.3–181.8, 69.55)
+  + vial biru (181.8, 69.9) — hijau jamur + cincin krem + kuning + merah.
+- S8b: cairan labu warna-warni (lihat §2).
+- S10a: kerumunan 6 orang (jaket warna-warni townsfolk 2/4 + biru/merah/hijau/
+  cokelat tokoh) + papan tulis GELAP di dinding barat (x 154.2–154.45, z 82–88,
+  y D0+2.2–3.6, #232833 + garis kapur putih + garis merah) — zona GELAP tegas
+  vs langit-langit/jendela TERANG.
+- S2a/S2b: keset lantai merah-gelap #6e2a22 (x 176–184, z 58–62) — zona gelap +
+  jenuh di foreground; stool (183,60) duduk di atasnya.
+- S4b: latar = jendela berisi + botol cerah + kabinet merah timur + rak tabung
+  (cairan amber/hijau/biru sudah ada).
+
+## 4. Status per item (1–12)
+
+1. Rumus #11 — SUDAH di kode (batch 3); verifikasi ulang di still baru. S9a DOF
+   fokus diperbaiki (D0+2.45 -> D0+1.73). S9b cawan-di-tangan: BATAS KIT (catat §2).
+2. Wide ketat — S10a (A2 + 6 orang + papan tulis), S2a (B2 + keset + dressing),
+   S6a (S6A_HAND, §3).
+3. S6A_HAND + glint — flag true, Fleming z 68.8; TWIST_BURST glint, burst kecil
+   di labu. (S6aAlt di-render f720 untuk verifikasi.)
+4. S10c caption-over-mouth — NEW-A (mulut ~58%). Kepala kedua SUDAH diperbaiki
+   batch 3 (CHN tidak di-stage di S10c).
+5. S5a staging terbalik — SUDAH (batch 3b, f600). Konfirmasi saja.
+6. S3b reach — SUDAH (pose 1.0, f410). Konfirmasi saja.
+7. S2b kaki — CAND-A + cut f200/f284 + march 186->179.7 z 64.5. Verifikasi
+   strip f200/f240/f280.
+8. S8b skala produksi — deretan 5 labu + cairan warna + beaker/flask. Verifikasi f1190.
+9. S9b — cawan w 0.26 di (179.91, ...), tepi kanan 28,8%. Verifikasi f1300.
+10. S3c terbang — jejak 2 kartu lunak. Verifikasi f425.
+11. Framing cuts — S4a/S5b/S9c SUDAH (batch 3); S3d burst D0+0.95; S6c debu SUDAH
+    (batch 3b, 8 puff w0.18) + verifikasi sumber cahaya (lampu gantung 181,70 di
+    atas cluster debu) di f850; S6b E1; S10d D3.
+12. a1 ≥16 — dipertahankan (tidak ada shot digabung; cut ≠ setup baru).
+
+## 5. Log eksekusi
+
+- 3 Des ~12:05 WIB: EDQUOT — tulis ke /home DITOLAK ("Disk quota exceeded"),
+  /tmp 100% penuh. Scan du/find ikut antrean agen lain (lambat, dimatikan).
+  ~12:13 WIB: tulis PULIH (probe 10 MB OK; df 117G/150G). /tmp 43M bebas,
+  /var/tmp 1,9G bebas — render pakai TMPDIR=/var/tmp/staging-render.
+  Render lookwork paralel (f0+f1450, sejak 05:04 UTC) masih jalan saat edit
+  dimulai — bundle-nya sudah dibangun sebelum edit; tidak menyentuh
+  /tmp/penisilin-bundle-reuse.
+- [lanjutkan di bawah per milestone]

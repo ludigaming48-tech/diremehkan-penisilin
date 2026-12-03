@@ -486,8 +486,8 @@ export const stage = (id: number, t: number, b: BridgeState, cam: CamInfo): Stag
     out.places.push(person(cam, who, x, D0, z, view, { ...fo, blink: fo.blink ?? blink }, { ...so, blink: so.blink ?? blink }, scale));
     blob(out, x, D0, z, scale);
   };
-  const petri = (x: number, y: number, z: number, w: number) =>
-    out.fx.push({ key: "petri", cw: 300, ch: 300, draw: fxPetri, x, y, z, w, h: w });
+  const petri = (x: number, y: number, z: number, w: number, soft = false, key = "petri") =>
+    out.fx.push({ key, cw: 300, ch: 300, draw: fxPetri, x, y, z, w, h: w, soft });
   const burst = (key: string, x: number, y: number, z: number, w: number, u: number) =>
     out.fx.push({ key: `${key}${q(u, 30)}`, cw: 500, ch: 500, draw: (p) => fxBurst(p, q(u, 30)), x, y, z, w, h: w });
   if (id === 1) { // HOOK: Fleming lifts the dish (wave = raised arm), Pryce laughs; cut to face CU, nervous
@@ -507,17 +507,22 @@ export const stage = (id: number, t: number, b: BridgeState, cam: CamInfo): Stag
   } else if (id === 2) { // 1928: Fleming walks in (f200-284, east -> west across the frame), lifts the dish on "mendapati"
     const lift = t >= 289 / 30 - L;
     if (t < 200 / 30) {
-      // v3 fix batch 3 (§9 solver): idle at 183, not 186 — at 186 the head is off-frame
-      // left (-4.9% in S2a); at 183 it reads at 12.3% with PRYCE at 20.0%.
+      // Idle stays at 183, 71.5 (behind the bench): in the rework S2a camera (B2) it
+      // reads at 17.9% with PRYCE at 29.3%; at (186, 64.5) the head would be -73.9%.
       place(FLEM, 183, 71.5, { mode: "stand", expr: "neutral" });
     } else if (t < 284 / 30) {
       const u = smooth((t - 200 / 30) / (84 / 30));
-      // v3 fix batch 3: march 183 -> 179.7 (was 186 -> 179.7). The S2b camera is now a
-      // closer high angle (story.ts): the crossing reads 33% -> 88% with legs visible.
-      const x = 183 - 3.3 * u;
+      // rework staging v3 (§9 solver, CAND-A): march 186 -> 179.7 IN FRONT of the bench
+      // (z 64.5, not 71.5) — a character standing at z 71.5 is INSIDE the bench footprint,
+      // so the sightline to his feet passes through the top slab / lower shelf and the
+      // legs can never be seen from any camera (the old solver's 2D-only check missed
+      // this). At z 64.5 the crossing reads 0.1% (f200) -> 23.1% (f240) -> 85.8% (f280)
+      // with knees + feet visible throughout. The S2a->S2b CUT (f200) and S2b->S2c CUT
+      // (f284) hide the z jumps. Clear of the bin (174.5, 64.5), crate B, stool, hose.
+      const x = 186 - 6.3 * u;
       const ph = q((((t - 200 / 30) * 2) % 1 + 1) % 1, 120);
-      const view = viewOf(cam, x, 71.5, -1, 0);
-      place(FLEM, x, 71.5, { mode: "march", phase: ph, expr: "neutral" },
+      const view = viewOf(cam, x, 64.5, -1, 0);
+      place(FLEM, x, 64.5, { mode: "march", phase: ph, expr: "neutral" },
         { mode: "march", phase: ph, stride: 0.78 * view.fs }, view);
     } else {
       place(FLEM, 179.7, 71.5, { mode: "stand", expr: lift ? (t < 320 / 30 ? "shock" : "grin") : "neutral", wave: lift ? 1 : undefined });
@@ -558,11 +563,22 @@ export const stage = (id: number, t: number, b: BridgeState, cam: CamInfo): Stag
       place(COL2, 181.2, 72, { mode: "stand", expr: "laugh" });
       const d = dishArc(t * FPS);
       petri(d[0], d[1], d[2], 0.5);
+      // rework staging v3: motion trail — a single big dish mid-frame reads as a
+      // product photo (no thrower / target / motion cue in the still). Two soft ghost
+      // cards trail behind it on the same parabola (3.6 f and 7.2 f back) so the flight
+      // reads in a still. (The thrower COL1 + the bin target are in frame via the S3c
+      // tracking camera; the trail is the motion cue.)
+      const d1 = dishArc(t * FPS - 3.6), d2 = dishArc(t * FPS - 7.2);
+      petri(d1[0], d1[1], d1[2], 0.35, true, "petriTrail1");
+      petri(d2[0], d2[1], d2[2], 0.25, true, "petriTrail2");
     } else { // S3d: clang in the bin, colleagues roar
       place(FLEM, 179, 71.5, { mode: "stand", expr: "stern" });
       place(COL1, 176.8, 72, { mode: "stand", expr: "laugh" });
       place(COL2, 180, 72, { mode: "stand", expr: "laugh" });
-      if (t < 450 / 30) burst("clang", 174.5, D0 + 1.2, 64.5, 0.9, (t - 435 / 30) / (15 / 30));
+      // rework staging v3: the burst centre was D0+1.2 (bottom D0+0.75), floating just
+      // above the bin mouth (bin top D0+0.7). Lowered to D0+0.95 — bottom D0+0.5,
+      // overlapping the mouth rim, so the clang reads as anchored in the bin.
+      if (t < 450 / 30) burst("clang", 174.5, D0 + 0.95, 64.5, 0.9, (t - 435 / 30) / (15 / 30));
     }
   } else if (id === 4) { // DISELAMATKAN: Fleming reaches for the dish, holds it out, saves it
     place(FLEM, 179, 71.5, { mode: "stand", expr: t >= 523 / 30 - L ? "grin" : "stern", tilt: 6, wave: t >= 493 / 30 ? 1 : undefined });
@@ -607,10 +623,14 @@ export const stage = (id: number, t: number, b: BridgeState, cam: CamInfo): Stag
       }
     }
   } else if (id === 6) { // PENAMAAN: top-down dish, then Fleming names it, then the failure (low angle, dust)
-    if (t < 747 / 30) { // S6a: dish ECU, no character — §8 PREP: with S6A_HAND, Fleming's hand
-      // enters from the bottom edge (stands at (180.6, 68.0), wave=1; hand ~(78%, 97%),
-      // head just out of frame below). Default (flag off): nobody staged, as designed.
-      if (S6A_HAND) place(FLEM, 180.6, 68.0, { mode: "stand", expr: "neutral", wave: 1 });
+    if (t < 747 / 30) { // S6a: dish ECU — §8 S6A_HAND is ON (rework staging v3):
+      // Fleming leans over the bench from the south so his hand enters from the bottom
+      // edge. CORRECTION: at z=68.0 the hand projects to (91%, 140%) — OUT of frame
+      // (the old "(78%, 97%)" was never solver-checked). At z=68.8: hand (83.2%, 92.4%)
+      // in frame, head top (50%, 86.6%) peeking in at the bottom edge, dish (50%, 56.4%)
+      // + label (50%, 43.7%) readable. His card stands inside the bench footprint —
+      // the slab hides everything below D0+1.04, which is exactly the lean-over read.
+      if (S6A_HAND) place(FLEM, 180.6, 68.8, { mode: "stand", expr: "neutral", wave: 1 });
     } else if (t < 838 / 30) { // S6b: grin on "penisilin", burst, then neutral + head down from f792
       const fail = t >= 792 / 30;
       place(FLEM, 179, 71.5, { mode: "stand", expr: fail ? "neutral" : "grin", headTilt: fail ? 12 : 0 });
@@ -674,8 +694,14 @@ export const stage = (id: number, t: number, b: BridgeState, cam: CamInfo): Stag
       place(FLEM, 180, 71.5, { mode: "stand", expr: "grin" });
       // v3 fix (cacat 2): dish BELOW the face at (22%, 75%) 29%W — the old (180, 2.0, 69.8)
       // was 0.6 m from the lens (298%W) and covered the face.
-      petri(179.88, D0 + 1.42, 69.07, 0.3);
-      if (t >= 1249 / 30 && t < 1266 / 30) burst("reveal", 179.88, D0 + 1.42, 69.07, 0.7, (t - 1249 / 30) / 0.57);
+      // rework staging v3: the dish's right edge (34.5%) touched the "PEMBUNUH" caption
+      // (starts ~34%). Shrunk w 0.30 -> 0.26 + nudged east 0.03 m: right edge 28.8%,
+      // centre 13.9% — clear of the caption with the dish still ~30% wide and fully in
+      // frame. (Direction: this camera's right vector is (-0.98, 0, 0.19), so +x world =
+      // screen-LEFT; moving the dish west was the wrong direction.) Dish-in-hand is
+      // NOT possible in this kit's front view (no forward-hold arm — recorded kit limit).
+      petri(179.91, D0 + 1.42, 69.07, 0.26);
+      if (t >= 1249 / 30 && t < 1266 / 30) burst("reveal", 179.91, D0 + 1.42, 69.07, 0.7, (t - 1249 / 30) / 0.57);
     } else { // S9c: wider, Oxford team joins, ring blooms on "bening."
       place(FLEM, 180, 71.5, { mode: "stand", expr: "grin" });
       place(FLOR, 177.5, 72, { mode: "stand", expr: "grin" });
@@ -690,10 +716,16 @@ export const stage = (id: number, t: number, b: BridgeState, cam: CamInfo): Stag
     }
   } else if (id === 10) { // TWIST: golden wide, then the 200-juta number, then the rival swallows the taunt
     if (t < 1542 / 30) { // S10a: Fleming laughs, Oxford smiles, Pryce nervous
+      // rework staging v3 (L rejected the L-set S10a: 4 heads ~4-5% in a flat purple
+      // room): the group is clustered + COL1/COL2 join as a crowd (6 heads, solver
+      // CAND-A2: 15.3-70.4% x, ~1.75x bigger) + the tight A2 camera + chalkboard on
+      // the west wall + bright window (world.ts) for the CERAH+JRENG colour order.
       place(FLEM, 179, 71.5, { mode: "stand", expr: "laugh" });
-      place(FLOR, 176.8, 72, { mode: "stand", expr: "smile" });
-      place(CHN, 182, 72, { mode: "stand", expr: "smile" });
-      place(PRYCE, 183.8, 72.5, { mode: "stand", expr: "nervous" });
+      place(FLOR, 177.8, 72, { mode: "stand", expr: "smile" });
+      place(CHN, 181, 72, { mode: "stand", expr: "smile" });
+      place(PRYCE, 182.6, 72.5, { mode: "stand", expr: "nervous" });
+      place(COL1, 176.2, 72.3, { mode: "stand", expr: "laugh" });
+      place(COL2, 183.8, 72.3, { mode: "stand", expr: "laugh" });
     } else if (t < 1600 / 30) { // S10b: Fleming holds the flask high, burst on "200"
       place(FLEM, 179, 71.5, { mode: "stand", expr: "laugh", wave: 1 });
       place(FLOR, 176.8, 72, { mode: "stand", expr: "smile" });
@@ -702,15 +734,15 @@ export const stage = (id: number, t: number, b: BridgeState, cam: CamInfo): Stag
       // v3 fix batch 3 (11): flask AT the raised hand (hand = char + cam.right*0.37,
       // y D0+1.43; flask centre = hand + h/2 - 0.15 = D0+1.82 for h1.07) — the old
       // D0+2.45 floated it ~1 m above the hand (S10b f1560). The twist burst moves
-      // with the flask. TWIST_BURST stays "starburst" (default) — §8 final pending;
-      // the Cannonballs #16 reference supports a small glint instead, but do NOT flip.
+      // with the flask.
       const fx = 179 + cam.right.x * 0.37, fz = 71.5 + cam.right.z * 0.37;
       out.fx.push({ key: "flask", cw: 300, ch: 400, draw: fxFlask, x: fx, y: D0 + 1.82, z: fz, w: 0.8, h: 1.07 });
       if (t >= 1542 / 30 && t < 1567 / 30) {
         if (TWIST_BURST === "glint") {
-          // §8 PREP: action-bound glint on the bench dish when "200" lands (no random starburst)
-          const u = q((t - 1542 / 30) / 0.83, 30);
-          out.fx.push({ key: `glint${u}`, cw: 600, ch: 600, draw: (p) => fxRing(p, u), x: 180.6, y: D0 + 1.1, z: 70, w: 0.9, h: 0.9, flat: true });
+          // rework staging v3 (§8 flipped): SMALL glint AT the held flask (w 0.35),
+          // not the old ring on the bench dish and not the big starburst — the
+          // Cannonballs #16 reference supports a small glint on the object.
+          burst("glint", fx, D0 + 1.82, fz, 0.35, (t - 1542 / 30) / 0.83);
         } else {
           burst("twist", fx, D0 + 1.82, fz, 1.1, (t - 1542 / 30) / 0.83);
         }
@@ -724,10 +756,13 @@ export const stage = (id: number, t: number, b: BridgeState, cam: CamInfo): Stag
       const bowed = t >= 1700 / 30;
       place(PRYCE, 181.8, 72, { mode: "stand", expr: bowed ? "nervous" : "shock", headTilt: bowed ? 10 : 0 });
     } else { // S10d: final group MS, Pryce still nervous, head bowed
+      // rework staging v3 (§9 solver, CAND-D3): the group is clustered so the closer
+      // camera fits all 4 heads — FLOR 92.3% (spans 86-98%), PRYCE 11.0%, CHN 21.8%,
+      // FLEM 71.0%; heads ~1.35x bigger than the L-set's ~6%.
       place(FLEM, 179, 71.5, { mode: "stand", expr: "laugh" });
-      place(FLOR, 177.5, 72, { mode: "stand", expr: "smile" });
-      place(CHN, 182, 72, { mode: "stand", expr: "smile" });
-      place(PRYCE, 183.2, 72.5, { mode: "stand", expr: "nervous", headTilt: 6 });
+      place(FLOR, 178.2, 72, { mode: "stand", expr: "smile" });
+      place(CHN, 181.8, 72, { mode: "stand", expr: "smile" });
+      place(PRYCE, 182.8, 72.5, { mode: "stand", expr: "nervous", headTilt: 6 });
     }
   }
   return out;

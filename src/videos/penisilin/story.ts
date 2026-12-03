@@ -23,14 +23,16 @@ export const DISH_X = [174, 176.2, 178.4, 180.6, 182.8, 185]; // petri dishes on
 export const MOLD_DISH = 180.6; // the contaminated dish (green mould + clear zone)
 export type V3 = [number, number, number];
 
-/** §8 PREP (restudy §8, MENUNGGU — defaults = current design; do NOT flip until the
- *  parent forwards the final §8 + L's verdict on the Karet-ban v2 pilot):
+/** §8 (FLIPPED in rework staging v3, parent decision 3 Des — S10a/S4b rejected by L,
+ *  colour order CERAH+JRENG; the §8 PREP defaults are superseded):
  *  S6A_HAND — S6a ECU gets Fleming's hand entering from the bottom (dish close-up
- *  with hand + tool context instead of an empty plate; alt camera S6aAlt below).
- *  TWIST_BURST — "starburst" (burst at the held flask, f1542-1567) or "glint"
- *  (action-bound glint on the bench dish when "200" lands). */
-export const S6A_HAND = false;
-export const TWIST_BURST: "starburst" | "glint" = "starburst";
+ *  with hand + tool context instead of an empty plate; alt camera S6aAlt below;
+ *  Fleming stands at (180.6, 68.8) — see the S6aAlt comment for the z correction).
+ *  TWIST_BURST — "glint": a SMALL glint (w 0.35) AT the held flask (f1542-1567),
+ *  not the starburst; the Cannonballs #16 reference supports a small glint on the
+ *  object, not a big starburst. */
+export const S6A_HAND = true;
+export const TWIST_BURST: "starburst" | "glint" = "glint";
 
 export const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
 export const smooth = (x: number) => { const u = clamp01(x); return u * u * (3 - 2 * u); };
@@ -151,8 +153,8 @@ const S1a = (f: number) => dolly([173, D0 + 1.5, 60], [180, D0 + 1.9, 71.5], pus
 const S1b = (f: number) => dolly([179.6, D0 + 1.85, 69.6], [180, D0 + 1.8, 71.5], pushK(f, 55, 0.002), { fov: 30 });
 // shot 2 (1928 lab): establishing from the SW corner -> walk-in MS (Fleming crosses the whole
 // frame right-to-left, background slides east->west) -> lift MS on "mendapati" (f 290)
-const S2a = (f: number) => dolly([170, D0 + 3.2, 50], [180, D0 + 1.2, 80], pushK(f, 114, 0.0015), { fov: 56 });
-const S2b = (f: number) => dolly([178, D0 + 2.8, 62], [182, D0 + 1.2, 71.5], pushK(f, 200, 0.001), { fov: 48 }); // v3 fix batch 3 (§9 solver): high-angle so the marching legs clear the bench (feet visible, body 44-63% = 19% tall); march starts at 183 (cast.ts), crossing 33%->88%.
+const S2a = (f: number) => dolly([173, D0 + 2.6, 55], [181, D0 + 1.2, 75], pushK(f, 114, 0.0015), { fov: 52 }); // rework staging v3 (solver B2): closer + lower — FLEM 17.9%, PRYCE 29.3%, ceiling point 19.8% (was 30.6%), window 86.9% in frame. Idle stays (183, 71.5): at (186, 64.5) the head is -73.9% (off-frame left) in this camera.
+const S2b = (f: number) => dolly([176, D0 + 2.2, 57], [182.5, D0 + 1.1, 65], pushK(f, 200, 0.001), { fov: 48 }); // rework staging v3 (§9 solver, CAND-A): front-walk — Fleming marches IN FRONT of the bench (z 64.5, cast.ts), so the legs can never hide behind the slab. Crossing 0.1% (f200) -> 23.1% (f240) -> 85.8% (f280), feet 57.8-67.5% y. PRYCE out of frame (112-116%) by design — this is Fleming's walk-in.
 const S2c = (f: number) => dolly([177, D0 + 2.0, 63], [180, D0 + 1.6, 71], pushK(f, 284, 0.002, 0.006, 30), { fov: 40 });
 // shot 3 (ejecting colleagues): side 3/4 from the SE -> wind-up cut -> TRACKING the thrown dish
 // (look = dish position on its parabola) -> wide from the south on the bin + laughing colleagues
@@ -189,11 +191,14 @@ const S5b = (f: number) => dolly([180.5, D0 + 2.0, 69.4], [180.2, D0 + 1.6, 71.0
 // shot 6 (naming): top-down dish ECU (~65 deg, NOT 90) -> MS grin->fail -> CUT to low angle from
 // the bench surface (NEW setup: Fleming from below + 1928 calendar + dust in the window light)
 const S6a = (f: number) => dolly([180.6, D0 + 3.1, 69.0], [180.6, D0 + 1.05, 70], pushK(f, 692, 0.002), { fov: 30 });
-// §8 PREP (S6A_HAND, default off): a lower, landai-er top-down so Fleming's hand can enter
-// from the bottom edge (hand at ~(78%, 97%), head just out of frame below) while the dish
-// stays centred (50%, 53%). Fleming stands at (180.6, 68.0) with wave=1 (cast.ts S6a).
+// §8 (S6A_HAND, flipped true in rework staging v3): a lower, landai-er top-down so
+// Fleming's hand can enter from the bottom edge while the dish stays centred (50%, 56%)
+// and the label stays readable (50%, 44%). CORRECTION to the old comment: at z=68.0 the
+// hand is at (91%, 140%) — OUT of frame, not "(78%, 97%)". Fleming must stand at
+// (180.6, 68.8) (cast.ts S6a): hand (83.2%, 92.4%) in frame, head top (50%, 86.6%)
+// peeking in at the bottom edge, chest at the edge (50%, 100.1%).
 const S6aAlt = (f: number) => dolly([180.6, D0 + 4.2, 67.5], [180.6, D0 + 1.1, 70.2], pushK(f, 692, 0.002), { fov: 40 });
-const S6b = (f: number) => dolly([176.5, D0 + 2.0, 64], [180, D0 + 1.5, 71], pushK(f, 747, 0.002), { fov: 40 });
+const S6b = (f: number) => dolly([184.5, D0 + 1.9, 67.5], [179.8, D0 + 1.44, 71], pushK(f, 747, 0.002), { fov: 36 }); // rework staging v3 (§9 solver, E1 — camera from the EAST, new): the old SW camera could not enlarge the head without losing the dish+label (1.6 m apart, too wide for 9:16 — solver §9). From the east, head + label + dish stack VERTICALLY: head (53%, 48%, ~11% tall), label (52%, 60%), dish (69%, 66%), burst (70%, 34%). Look y D0+1.44 = true head centre (toon.ts bodyFront).
 const S6c = (f: number) => dolly([182, D0 + 1.15, 68.5], [177, D0 + 2.5, 75], pushK(f, 838, 0.001), { fov: 52 });
 // shot 7 (war + Oxford): bench B medium -> cut to takeover CU (Florey + Chain close in)
 const S7a = (f: number) => dolly([161, D0 + 2.2, 59.5], [163, D0 + 1.4, 71], pushK(f, 867, 0.002), { fov: 42 });
@@ -214,15 +219,15 @@ const S9b = (f: number) => dolly([179.0, D0 + 2.0, 66.0], [180, D0 + 1.8, 71.2],
 const S9c = (f: number) => dolly([178, D0 + 2.4, 60], [179.5, D0 + 1.3, 70.5], pushK(f, 1383, 0.002), { fov: 48 });
 // shot 10 (twist): golden wide from the EAST -> cut to bottle-high MS on "200" (f 1542, SNAP kick)
 // -> cut to rival CU (swallow the taunt) -> cut to final group MS
-const S10a = (f: number) => dolly([203, D0 + 5.5, 58], [176, D0 + 1.2, 74], pushK(f, 1400, 0.0016), { fov: 46 });
+const S10a = (f: number) => dolly([195, D0 + 3.0, 60], [180, D0 + 1.3, 72], pushK(f, 1400, 0.0016), { fov: 48 }); // rework staging v3 (§9 solver, CAND-A2): tight wide — 6 heads 15.3-70.4% x (all in frame, ~1.75x bigger than the 4-5% heads of the L-set), ceiling point 21.8% (was 30.1%), lamp (181,70) in frame top. Group clustered in cast.ts (COL1/COL2 added) + chalkboard on the west wall + bright window (world.ts) for the CERAH+JRENG colour order (L 3 Des 11:55).
 // v3 fix (cacat 2, solver-verified): the old S10b camera (177, 64) put Fleming at 85% (frame
 // edge), his raised hand at 96% (off-frame) and the flask floating at 47% — disconnected —
 // while FLOR (162%) and PRYCE (-17%) were out of frame. Pulled west to 174.5: head (65%, 50%),
 // flask AT the raised hand (73%, 41%), CHN witnessing at 14%; FLOR/PRYCE out of frame by
 // design here (tight MS on the "200" moment; they return in S10c/d).
 const S10b = (f: number) => dolly([174.5, D0 + 2.0, 63], [179.5, D0 + 1.8, 71.2], pushK(f, 1542, 0.002), { fov: 40 });
-const S10c = (f: number) => dolly([181, D0 + 1.9, 69.5], [181.8, D0 + 1.75, 72], pushK(f, 1600, 0.002), { fov: 30 });
-const S10d = (f: number) => dolly([174, D0 + 2.6, 59], [180.3, D0 + 1.4, 71.8], pushK(f, 1780, 0.001), { fov: 46 });
+const S10c = (f: number) => dolly([181, D0 + 1.7, 69.3], [181.8, D0 + 1.44, 72], pushK(f, 1600, 0.0015), { fov: 32 }); // rework staging v3 (caption-over-mouth fix): the old look y D0+1.75 is 0.31 m ABOVE the true head centre (D0+1.44, toon.ts bodyFront) — that is why the mouth landed at 85.9% in the L-set, under "SEJARAH" (caption band 81-84%). New look at the true head centre + pulled back: mouth 57.8% (f1700) / 58.8% (f1780), crown 32.7%, chin 67% — head whole, ~34% tall, mouth far clear of the caption. Bowed headTilt +10 shifts the mouth +~2-3 pt — still clear.
+const S10d = (f: number) => dolly([175.5, D0 + 2.3, 62], [180, D0 + 1.44, 71.5], pushK(f, 1780, 0.001), { fov: 42 }); // rework staging v3 (§9 solver, CAND-D3): closer group MS — FLOR 92.3% (head spans 86-98%, just inside), PRYCE 11.0%, CHN 21.8%, FLEM 71.0%, heads ~1.35x bigger; dish (20.6%, 56.5%) + label in frame. Group clustered in cast.ts. D1 rejected (FLOR 100.1% — half the head out).
 
 
 const CAMS: Record<number, Key[]> = {
@@ -232,8 +237,8 @@ const CAMS: Record<number, Key[]> = {
   ],
   2: [
     { f: 114, s: S2a },
-    { f: 200, dur: 18, s: S2b }, // walk-in: Fleming crosses the frame
-    { f: 284, dur: 20, s: S2c },
+    { f: 200, cut: true, s: S2b }, // walk-in CUT (rework staging v3): hides the jump idle (183,71.5) -> march start (186,64.5)
+    { f: 284, cut: true, s: S2c }, // CUT (rework staging v3): hides the step back (179.7,64.5) -> (179.7,71.5)
   ],
   3: [
     { f: 358, s: S3a },
@@ -309,7 +314,7 @@ export const DOF: Dof[] = [
   { f: 0, cInf: 12, focus: eyesAt(179, 71.5) }, // hook low-angle: Fleming sharp
   { f: 55, cInf: 14, focus: eyesAt(180, 71.5) }, // face CU
   { f: 114, cInf: 0 }, // lab establishing
-  { f: 200, dur: 18, cInf: 10, focus: eyesAt(182, 71.5) }, // walk-in MS
+  { f: 200, dur: 18, cInf: 10, focus: (f: number): V3 => [186 - 6.3 * smooth((f - 200) / 84), D0 + 1.6, 64.5] }, // walk-in MS: focus tracks the walker IN FRONT of the bench (z 64.5, rework staging v3); the old eyesAt(182, 71.5) focused behind the bench
   { f: 284, dur: 20, cInf: 12, focus: eyesAt(179, 71.5) }, // Fleming lifts the dish
   { f: 358, cInf: 10, focus: eyesAt(179, 71.5) }, // ejekan MS
   { f: 394, cInf: 12, focus: eyesAt(176.8, 72) }, // wind-up on COL1
@@ -323,14 +328,14 @@ export const DOF: Dof[] = [
   { f: 574, cInf: 12, focus: eyesAt(184.5, 71.5) }, // lean-over at the microscope
   { f: 625, dur: 20, cInf: 14, focus: eyesAt(180, 71.5) }, // curiosity CU
   { f: 692, cInf: 14, focus: dishAt(180.6, 70) }, // top-down dish ECU
-  { f: 747, cInf: 12, focus: eyesAt(179, 71.5) }, // naming MS
+  { f: 747, cInf: 12, focus: (f: number): V3 => [179.8, D0 + 1.35, 70.8] }, // naming MS (E1 camera from the east): head 6.7 m vs dish/label 4.5 m — focus the midpoint so the face AND the label stay readable
   { f: 838, cInf: 10, focus: eyesAt(179, 71.5) }, // low angle from the bench
   { f: 867, cInf: 10, focus: eyesAt(163, 71.5) }, // Oxford bench B
   { f: 1025, cInf: 12, focus: eyesAt(163, 71.5) }, // "mengambil alih" CU
   { f: 1059, cInf: 10, focus: eyesAt(161, 71.5) }, // purifying MS
   { f: 1178, cInf: 0 }, // D-Day beat wide
-  { f: 1207, cInf: 12, focus: (f: number): V3 => [178.67, D0 + 2.45, 71.53] }, // dish at the raised hand (v3 S9a)
-  { f: 1249, dur: 20, cInf: 14, focus: (f: number): V3 => [179.88, D0 + 1.42, 69.07] }, // "Penicillium" (v3 S9b dish)
+  { f: 1207, cInf: 12, focus: (f: number): V3 => [178.67, D0 + 1.73, 71.53] }, // dish at the raised hand (v3 S9a, rumus #11) — the old D0+2.45 was the pre-fix floating-dish height; the real dish centre is D0+1.73
+  { f: 1249, dur: 20, cInf: 14, focus: (f: number): V3 => [179.91, D0 + 1.42, 69.07] }, // "Penicillium" (v3 S9b dish, w 0.26 — right edge 28.8%, clear of the caption)
   { f: 1383, cInf: 12, focus: dishAt(180.6, 70) }, // "bening" wider
   { f: 1400, cInf: 0 }, // twist wide
   { f: 1542, cInf: 10, focus: eyesAt(179, 71.5) }, // "200" MS
