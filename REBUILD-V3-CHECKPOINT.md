@@ -1384,3 +1384,73 @@ kesimpulan batch 5); komposisi/aksi semua framing SUDAH diperbaiki + terverifika
   DEFAULT koordinator: opsi (a) — stills-v4 lokal serial, FULL via Actions setelah
   L menyetujui stills — KECUALI parent perintahkan lain. Worker verifikasi v4 akan
   di-brief sesuai default ini.
+
+## VERDIKT PASS-1 (v3) — selesai 3 Des 15:11 WIB
+(Ditulis koordinator pass-2, 3 Des ~19:10 — koordinator pass-1 TIDAK menuliskannya ke checkpoint.)
+- Base: rework look 91384b9 + staging a19518b + staging lanjutan 63ac9d4/775c331/36c9107/791cdea;
+  verify commit 5bd4829 (27 still @1.0, REWORK-VERIFY-PROGRESS.md).
+- ANGKA v3 (metode beku @1.0, koordinator verifikasi firsthand): lap mean 381,5 ✓ / edge 5,18% ✗ /
+  warna 61.506 ✗; colorful 52,7 ✗ (target 70) / sat 0,53 ✓ / lum_mean 119,9 ✗ (selisih 0,1) /
+  lum_std 32,8 ✗ / P5–P95 104 ✗. Per-frame: edge ≥6% 4/27; warna ≥100k 0/27; lolos ketiga 0/27.
+  Verdict banding: MENDEKATI 14 / JAUH 13 / SAMAKAN 0 (set L: 12/15/0 — naik +2).
+- MENANG: ungu HILANG total; dish-in-hand bisa; caption S10c bersih (wajah raksasa + mulut
+  gelombang + tetes keringat, SEJARAH di bawah wajah); S10a membaik nyata (kayu amber + bata
+  hangat + runner merah).
+- CACAT: S5a Fleming TIDAK di eyepiece (still f590); S9c cincin "bening" TAK TERLIHAT; S7a/S7b
+  labu MELAYANG; matahari = KOTAK kuning, awan = PERSEGI PANJANG putih; tekstur mottled
+  abu-biru (glitch); starburst = sinar hitam (laba-laba); cawan petri elips datar; kayu kosong
+  40–55% frame; S10a bawah ~45% lantai kayu kosong + lampu tak menyala.
+- TEMUAN KUNCI: sat kami 0,53 > ref 0,33 tapi colorful kalah (52,7 vs 72,0) — yang kalah RAGAM
+  HUE (ref 5–7 keluarga; kami 3), bukan saturasi; lab hidup di lum 90–160 tanpa zona
+  gelap/terang nyata. Uji batas struktural SETENGAH BENAR (langit-langit nyata di level prop).
+- KEPUTUSAN: PASS-2 didispatch (koordinator 791721e9, base 5bd4829) — 6 tuas + [7] isi ruangan
+  (L 15:25: ruangan terlalu polos) + [8] framing ketat (L 15:25: kamera terlalu jauh).
+  2 still v3 (S10a + S10c) dikirim ke L 15:11 sebagai "cek progres, BUKAN persetujuan".
+  FULL tetap DITAHAN (aturan L 07:28).
+
+## VERDIKT PASS-2 (v4, commit cf8bf19) — selesai 3 Des 19:05 WIB
+(Koordinator verifikasi firsthand: angka dihitung ulang 4 frame — COCOK PERSIS; 5 frame dilihat sendiri.)
+- MERGE: commit cf8bf19 (origin/main), 10 file +1338/−130, tsc 0 (merged tree). Isi: GRADE v2
+  (lights/grade — shade +16–17%, lit↑, ky highlight↑); WORLD (world/paint — windowSky matahari
+  bulat + awan blob, glassClean, kabinet merah, blotter gelap, 5 lampu menyala, rak baris ke-3,
+  karpet, bagan, isi ruangan [7]); STAGING (story/cast — [8] wide ketat S10a/S2a/S8b, [5] S5a
+  eyepiece F1 + labu di tangan + S9c petri flat, [6b] glint terikat objek, [6e] caption S1b bersih).
+  STAGING #1 mati restart drain + OOM 16:44 — pekerjaannya selamat di worktree, dilanjutkan
+  pengganti (fix #2: jangkar labu hardcode 162 → FLOR.x 162,25).
+- ANGKA v4 (27 still @1.0, `out/demo/frames-penisilin-v4/`, REWORK-VERIFY-V4-PROGRESS.md):
+  lap mean 459,8 ✓ (+20,5%) / edge 7,17% ✓ (+1,99pp) / warna 76.827 ✗ (+24,9%);
+  colorful 56,8 / sat 0,52 ✓ / lum_mean 120,4 ✓ / lum_std 37,6 ✗ / P5–P95 121,0 ✗.
+  Per-frame: edge ≥6% 23/27 (v3: 4) · warna ≥100k 3/27 (v3: 0) · H1 ketiga 3/27 (v3: 0) ·
+  colorful ≥70 5/27 · lum_std ≥55 2/27 (hanya CU) · P5–P95 ≥180 2/27 (hanya CU) ·
+  PASS 5/5 2/27 (s01b + s05b baru; v3: 1/27). Terburuk: edge s06a 3,19% · warna s06a 43.790 ·
+  colorful s07b 39,0. Terbaik: edge s01a 8,99% · warna s02c 108.274 · colorful s10a 88,4.
+  Banding: SAMAKAN 0 / MENDEKATI 25 / JAUH 2 (v3: 0/14/13) — 11 frame naik JAUH→MENDEKATI.
+- GATE PASS-2: GAGAL (jujur). Mean H1 2/3 (warna 76.827 < 100.000 — gap terbesar, 50% dari
+  ref 152.102); mayoritas MENDEKATI/SAMAKAN 25/27 (92,6%) ✓; tidak ada regresi aksi nyata.
+- VERIFIKASI KOORDINATOR (5 frame dilihat sendiri — SETUJU dengan verdict worker):
+  s1450 S10a MENDEKATI (kuat) — jendela + matahari bulat + awan blob + 6 kepala 9–13% +
+  label + cawan berkoloni, colorful 88,4; TAPI bawah ~40% pita datar horizontal (bangku
+  olive + pita caption oranye-cokelat + lantai kayu). s590 S5a MENDEKATI (lemah) — kepala
+  DI mikroskop + spark hilang, TAPI stage bar masih melintasi area wajah + ~65% kayu datar
+  (plafon + bangku). s735 S6a MENDEKATI (lemah) — cawan berdetail terbukti (rim + agar +
+  koloni hijau besar + satelit), TAPI ~70% blotter olive + papan datar. s370 S3a JAUH —
+  ruangan penuh (rak warna-warni + bagan + papan tulis + lampu menyala) TAPI aksi lempar
+  tak terbaca (3 kepala kecil 5–6% di balik bangku, tanpa cawan terlempar). s1700 S10c
+  MENDEKATI — wajah raksasa ekspresif + caption SEJARAH bersih; tetes keringat tidak jelas
+  (bulatan biru kecil di tepi rambut); latar bata + kayu datar.
+- CAVEAT PEMETAAN: 5 frame v4 BERBEDA dari v3 (s03b f404 vs f410, s03c f425 vs f414, s04b f520
+  vs f530, s06b f780 vs f755, s08a f1100 vs f1075) — perbandingan angka v3→v4 untuk 5 baris
+  itu hanya indikasi; glint "tidak terlihat" di f780/f1100 = artefak mapping (burst sudah
+  lewat), BUKAN regresi kode. s04b lap turun vs v3 juga karena frame berbeda.
+- CACAT SISA: warna mean 23% di bawah ambang; lum_std/P5–P95 jauh (butuh objek gelap/terang
+  BESAR — sesuai prediksi GRADE v2, bukan grade); S6c tidak diubah (debu + cawan polos);
+  S3a tetap JAUH; S3b tangan tidak terbaca (regresi parsial vs v3); S8b labu menutupi ~1/3
+  wajah FLOR (mata kanan tertutup); bawah S10a/S10d/S08b pita/kayu datar; kepala <8% di
+  s01a/s03a/s04a (hard gate [8] belum lolos penuh); colorful turun di 7 frame (s09a/s09b
+  kehilangan lolos ≥70); "golden" tidak terasa (dominan biru jendela + kayu, tanpa glow emas).
+- LANGKAH BERIKUT (dari V4 §5): (1) warna + std/P5–P95 via objek gelap/terang BESAR di wide;
+  (2) S6c staging; (3) S3a aksi lempar; (4) S3b tangan di cawan + S8b labu jangan tutupi mata
+  FLOR; (5) isi pita bawah S10a/S10d/S08b dengan objek; (6) kepala wide s01a/s03a/s04a.
+- FULL: TIDAK PERNAH di-trigger (hold L 07:28 utuh — tidak ada run Actions baru untuk repo ini).
+  Keputusan FULL / ronde berikutnya ada di L + parent, bukan koordinator. Stills v4
+  (27 frame, `out/demo/frames-penisilin-v4/`) siap dikirim ke L sebagai set persetujuan.
