@@ -1091,3 +1091,33 @@ terkait di-render ulang SETELAH batch utama selesai.
   — butuh dressing + tint kuat). DENSITAS 0.5: edge 0.98–4.98% (target 6%), lap 185–694
   (target 350), warna 9.5–31rb (target 100rb full-res) — SEMUA masih di bawah H1; gap =
   permukaan datar besar. DRESSING PASS (5.2/5.3) WAJIB sebelum set L diserahkan.
+
+### KOREKSI SENDIRI — f414 BUKAN S3b, melainkan S3c (3 Des ~10:50 WIB)
+- f414 fix3b tampak IDENTIK dengan f414 fix3 — BUKAN karena bundle basi, melainkan karena
+  CUT ke S3c terjadi TEPAT di f414 (story.ts:241: `{ f: 414, cut: true, s: S3c }`). S3b =
+  f394–413; f414 = frame PERTAMA S3c (dishArc u=0, cawan di P0 = posisi tangan akhir wind-up).
+  Kamera S3b baru (3b) TIDAK memengaruhi f414 sama sekali.
+- Akibatnya: analisis "f414 S3b" di batch fix3 sebenarnya adalah S3c (cawan di P0 + COL1
+  di (20%,48%) + Fleming (3%,48%) — semuanya S3c f414). Kontak tangan-cawan di potongan
+  S3b->S3c terverifikasi SECARA KONSTRUKSI (P0 = tangan pose=1 + radius 0.25) + terlihat di
+  still (cawan tepat di atas tangan COL1 yang terangkat).
+- Frame verifikasi S3b yang BENAR = f410 (di dalam S3b, pose ~0.94, mendekati akhir wind-up).
+  Frame set L S3c diubah f420 -> f414 (cawan di tangan + COL1 20% — asal lemparan paling
+  jelas; f420 COL1 sudah di 11.8% tepi). f420 tetap di-render (batch 3b) sebagai pembanding.
+- Pelajaran: batas shot HARUS dibaca dari SHOTS/cuts (story.ts:240-242), bukan dari
+  perkiraan rentang — f414 adalah batas, bukan tengah S3b.
+
+- f420 S3c (3b): cawan di tengah (42%,42%) + COL1 di tepi kiri (12%) — sesuai solver (11.8%).
+  Bin di luar frame (99.6%). F414 tetap frame set L S3c yang lebih baik (COL1 20% + cawan
+  di tangan). f420 = pembanding (lemparan tengah jalan).
+- f600 S5a (3b): LOLOS. Mikroskop KINI TERLIHAT JELAS (kiri, 35%, bentuk gelap tinggi +
+  eyepiece) + spark di atasnya + kepala Fleming (kanan, 62%) menghadap ke mikroskop
+  (profil 3/4, mata ke kiri) — TIDAK LAGI tumpang tindih. "Melihat ke mikroskop" terbaca.
+  Lengan push tidak terlihat (badan di balik meja) — cerita terbaca lewat kepala + arah
+  pandang + mikroskop + spark. Densitas di bawah (vs f600 fix3).
+
+- f850 S6c (3b/26b): LOLOS. Debu kini terbaca sebagai BUTIRAN DEBU — ~7 titik putih kecil
+  tersebar di udara (bukan 3 gumpal besar). Dazed + label tetap terbaca. Densitas
+  592.5/3.34%/18.637 (fix3: 586.3/3.31%/18.616) — tidak berubah (butiran kecil tidak
+  menambah densitas, tapi KETERBACAAN jauh membaik).
+- BATCH 3b SELESAI (exit 0, 4 frame). S5a + S6c LOLOS; S3b perlu f410 (bukan f414 — f414 = S3c).

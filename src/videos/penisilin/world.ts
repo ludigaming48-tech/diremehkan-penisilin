@@ -545,6 +545,64 @@ export class World {
         lab.add(new THREE.ConeGeometry(0.16, h, 14), glassM, m4(x, D0 + 1.04 + h / 2, 73.2));
       for (const x of [161, 166])
         lab.add(new THREE.CylinderGeometry(0.12, 0.12, 0.35, 12), glassM, m4(x, D0 + 1.04 + 0.175, 70.5));
+      // 24. DRESSING PASS (v3 fix batch 4 — density): the fix3 verification stills prove the
+      // composition fixes work, but the density is still JAUH (edge 1-5% vs 6% target, lap
+      // 185-694 vs 350, colors 10-31k vs 100k full-res) — the big flat surfaces (bench top,
+      // back wall, ceiling) need texture PER SURFACE (rule L Piramida: "TIDAK ADA PERMUKAAN
+      // DATAR"). Every item below is low (<=0.6 m on the bench, <=2.5 m on the wall) and
+      // placed away from character x-positions (179-182 Fleming, 162/164 Florey/Chain) and
+      // hero props (main dish 180.6/70, hero flask 163/70.5, microscope 187/72).
+      const redM = lam("labRed", () => ({ color: "#8a3a2a" }));
+      const brassM = lam("labBrass", () => ({ color: "#c8a03a" }));
+      const agar24M = lam("labAgar24", () => ({ color: "#e8d9a0" }));
+      // (1) two-tone back wall: a cream band above the bench (y D0+1.2-2.0, two segments
+      // either side of the window x 176-184) + a red-brown chair rail just above the bench
+      // top (y D0+1.04-1.18). Both sit 0.05 proud of the wall face (z 91.8) — no z-fight.
+      for (const [x0, x1] of [[168, 176], [184, 192]] as const) {
+        lab.add(boxGeo(V(x0, D0 + 1.2, 91.7), V(x1, D0 + 2.0, 91.75), 2), creamM);
+        lab.add(boxGeo(V(x0, D0 + 1.04, 91.7), V(x1, D0 + 1.18, 91.75), 2), redM);
+      }
+      // (2) red drawer cabinet on the back wall (x 193-197, y D0+1.04-2.2) — below the east
+      // shelves (y 2.3/3.4), east of the window. 3 drawer fronts + brass handles.
+      lab.add(boxGeo(V(193, D0 + 1.04, 91.5), V(197, D0 + 2.2, 91.75), 2), redM);
+      for (const dy of [0.15, 0.55, 0.95] as const) {
+        lab.add(boxGeo(V(193.2, D0 + 1.04 + dy, 91.45), V(196.8, D0 + 1.04 + dy + 0.3, 91.5), 2), M.wood);
+        lab.add(boxGeo(V(194.8, D0 + 1.04 + dy + 0.12, 91.4), V(195.2, D0 + 1.04 + dy + 0.18, 91.45), 2), brassM);
+      }
+      // (8) S1b background: a small bottle shelf left of the window (x 172.5, y D0+2.8) —
+      // visible behind Fleming's head in the S1b CU (fov 30) + in the wides.
+      lab.add(boxGeo(V(171.5, D0 + 2.77, 91.15), V(173.5, D0 + 2.83, 91.65), 1), M.wood);
+      for (const [bx, bi] of [[171.8, 0], [172.5, 2], [173.2, 4]] as const)
+        lab.add(new THREE.CylinderGeometry(0.07, 0.08, 0.4, 10), botMats[bi], m4(bx, D0 + 2.83 + 0.2, 91.4));
+      // (12) main-bench top dressing (south half, z 68-69.5 — the north half already has the
+      // microscope/lamp/tray/rack/dishes): dishes + bottles + flasks, away from Fleming
+      // (179-182) and the main dish (180.6, z 70).
+      for (const [x, z] of [[172.5, 68.5], [174, 69.5], [186, 68.5], [188, 69.5]] as const) {
+        lab.add(new THREE.CylinderGeometry(0.15, 0.15, 0.03, 16), glassM, m4(x, D0 + 1.06, z));
+        lab.add(new THREE.CylinderGeometry(0.12, 0.12, 0.015, 16), agar24M, m4(x, D0 + 1.055, z));
+      }
+      for (const [x, z, bi] of [[173, 69, 2], [187, 69, 4], [175, 68.5, 1]] as const)
+        lab.add(new THREE.CylinderGeometry(0.08, 0.09, 0.4, 10), botMats[bi], m4(x, D0 + 1.04 + 0.2, z));
+      for (const [x, z] of [[185.5, 69], [171.5, 69.5]] as const)
+        lab.add(new THREE.ConeGeometry(0.14, 0.35, 12), glassM, m4(x, D0 + 1.04 + 0.175, z));
+      // (7) bench-edge items (south edge, z 67.5, height <=0.2 m): a dish, a bottle, a tool.
+      lab.add(new THREE.CylinderGeometry(0.12, 0.12, 0.03, 16), glassM, m4(176, D0 + 1.06, 67.5));
+      lab.add(new THREE.CylinderGeometry(0.07, 0.08, 0.18, 10), botMats[3], m4(185, D0 + 1.04 + 0.09, 67.5));
+      lab.add(boxGeo(V(171.9, D0 + 1.04, 67.4), V(172.3, D0 + 1.14, 67.6), 2), M.iron);
+      // (24a) props close to the S6a main dish (180.6, 70) — within 0.6 m, filling the gaps
+      // to its neighbours (178.4 / 182.8): a small flask + papers + a small dish.
+      lab.add(new THREE.ConeGeometry(0.13, 0.35, 12), glassM, m4(180.0, D0 + 1.04 + 0.175, 69.7));
+      lab.add(new THREE.BoxGeometry(0.4, 0.02, 0.3), creamM, m4(181.2, D0 + 1.05, 69.8, 0, 0.2, 0));
+      lab.add(new THREE.BoxGeometry(0.35, 0.02, 0.28), creamM, m4(181.2, D0 + 1.07, 69.8, 0, -0.1, 0));
+      lab.add(new THREE.CylinderGeometry(0.15, 0.15, 0.03, 16), glassM, m4(180.3, D0 + 1.06, 70.5));
+      // (30a) Meja B production rows (S8b "enough for D-Day"): the bench already has 2 beakers
+      // (161/166, z 70.5) + 3 flasks (z 73.2) — add 2 flanking flasks + 2 dish stacks (3 each)
+      // on the south half, away from Florey/Chain (162/164) and the hero flask (163, 70.5).
+      for (const [x, h] of [[159.5, 0.45], [167.5, 0.5]] as const)
+        lab.add(new THREE.ConeGeometry(0.15, h, 12), glassM, m4(x, D0 + 1.04 + h / 2, 70.5));
+      for (const [sx, sz] of [[160, 69.5], [166, 69.5]] as const)
+        for (let k = 0; k < 3; k++)
+          lab.add(new THREE.CylinderGeometry(0.14, 0.14, 0.03, 16), glassM, m4(sx, D0 + 1.06 + k * 0.035, sz));
       // 6. MICROSCOPE (east end of the main bench): base, column, 45-deg tube, stage, eyepiece
       lab.add(boxGeo(V(186.75, D0 + 1.04, 72.025), V(187.25, D0 + 1.12, 72.375), 1), M.iron);
       lab.add(new THREE.CylinderGeometry(0.05, 0.05, 0.5, 10), M.iron, m4(187, D0 + 1.35, 72.35));
