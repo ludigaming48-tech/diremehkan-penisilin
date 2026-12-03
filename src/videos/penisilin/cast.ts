@@ -864,13 +864,13 @@ export const stage = (id: number, t: number, b: BridgeState, cam: CamInfo): Stag
       petri(fhx, D0 + 1.19 + (1.36 - 1.19) * u, 71.5, 0.30);
     }
   } else if (id === 9) { // PRODUKSI (pass-3 §2 #23-25): MENGISI botol berderet, lalu MENGANGKAT botol penuh
-    // Deret isi = 5 labu Meja B x159-167, z73.2 (Pekerja B). CAMERA DEPENDENCY (worker D):
-    // the v3 S9a/S9b cameras aim at Fleming (179, 71.5) + the window — Meja B (x159-167)
-    // is ~16-20 m west and OFF-FRAME there. This staging is written for a re-aimed S9
-    // (south of Meja B); until D re-aims, the filling plays off-frame. Positions below use
-    // cam.right-relative hands like every other shot, so they follow the new camera.
-    // (The old S9a dish-to-window reveal + S9b hold-dish CU are REPLACED by the filling
-    // per checkpoint §2 #23-24; the clear-zone payoff survives in S9c below.)
+    // Deret isi = 5 labu Meja B x159-167, z73.2 (Pekerja B). The S9a/S9b cameras were
+    // re-aimed south of Meja B in pass-3 (the v3 cameras aimed at Fleming (179, 71.5) +
+    // the window, 16-20 m away); S9b became a TRACKING CU in pass-3.1 (M6, story.ts
+    // fillX). Positions below use cam.right-relative hands like every other shot, so
+    // they follow the camera. (The old S9a dish-to-window reveal + S9b hold-dish CU are
+    // REPLACED by the filling per checkpoint §2 #23-24; the clear-zone payoff survives
+    // in S9c below.)
     if (t < 1249 / 30) { // S9a f1207-1249: MENGISI botol #1 (160, 73.2) — level 0->1 f1215-1249
       const u = win(1215, 1249);
       const [hx, , hz] = handAt(160.8, 72.4);

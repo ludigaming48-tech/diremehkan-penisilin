@@ -241,7 +241,21 @@ const S8b = (f: number) => dolly([161.8, D0 + 2.0, 68.0], [162.3, D0 + 1.44, 71.
 // ~16-20 m west and OFF-FRAME there; both S9a/S9b are re-aimed south of Meja B. The old
 // S9a dish-to-window reveal + S9b hold-dish CU are REPLACED by the filling (checkpoint §2).
 const S9a = (f: number) => dolly([159.8, D0 + 2.0, 68.2], [160.5, D0 + 1.45, 72.8], pushK(f, 1207, 0), { fov: 32 }); // pass-3 (§2 #23 + E-round, solver): fill #1 CU — FLEM 19.1% (24%, 42-62%), pour flask (50.9%, 46%) span 33-69%, flow (68.9%, 45%), bottle #1 (84.2%, 56%) whole. Bottles #2/#3 out by design (S9a fills #1 only). Head 0.9 pt under the 20% floor — the cost of keeping the face + bottle in frame. Rate 0.
-const S9b = (f: number) => dolly([163, D0 + 2.2, 61.5], [163, D0 + 1.35, 72.8], pushK(f, 1249, 0), { fov: 55 }); // pass-3 (§2 #24 + E-round, solver): WIDE production shot — Fleming slides 5 m east (160.8 -> 165.8) filling #2-3 + lifting #3; a CU cannot hold a 5 m walk in one static frame, so this is the whole row: heads 4.2% (84% / 45% / 6% as he walks), flasks (90% / 12%), bottles #1-3 (94% / 57% / 21%), flows (54% / 17%), bottle-#3 lift (12%, 49%) — ALL in frame. Camera at z 61.5 is inside the room (S2b tracks to z 60). Rate 0; the v2 20 f glide is REMOVED (only the S5b glide survives).
+/** Fleming's x in S9b (f1249-1383) — mirrors cast.ts (he slides 5 m east filling #2-3
+ *  + lifting #3); the S9b camera + DOF track it 1:1. */
+const fillX = (f: number) => 160.8 + 2.5 * smooth((f - 1249) / 36) + 2.5 * smooth((f - 1285) / 35);
+const S9b = (f: number): Shot => {
+  // pass-3.1 (§2 #24, tracking CU — replaces the pass-3 static wide fov 55, Fleming ~5%):
+  // the camera slides with Fleming (offset -1.0 x, z 67.0) and looks at the midpoint
+  // between Fleming and the active bottle (bx = 162.5 for #2, 165 for #3), fov 36.
+  // Solver (f1249/1267/1320/1355): active bottle in frame (22.2% -> 69.3% x), FLEM head
+  // ~13.4% (below the 20% floor — the bottle is the subject, CU per bottle, à la S9a);
+  // the pour flask sits at 103% (just off-frame right) at the exact fill-start frames
+  // f1249/f1285 and slides in from ~f1255 as the pour begins — check in stills.
+  // The full-bottle lift f1340-1370 (bottle #3 to the hand) plays at (46-70%, 48-54%).
+  const fx = fillX(f), bx = f < 1285 ? 162.5 : 165;
+  return { pos: [fx - 1.0, D0 + 2.0, 67.0], look: [(fx + bx) / 2, D0 + 1.45, 72.8], fov: 36 };
+};
 const S9c = (f: number) => dolly([178, D0 + 2.4, 60], [179.5, D0 + 1.3, 70.5], pushK(f, 1383, 0), { fov: 48 }); // pass-3 (§2 #25): wider "bening" — rate 0 (was 0.002). Heads ~4.5% (wide by design), clear dish (27.6%, 52.2%) in frame.
 // shot 10 (twist): golden wide + group lift -> cut to handover TWO-SHOT on "200" (f 1542, SNAP kick)
 // -> cut to rival CU (slow bow, swallow the taunt) -> cut to final group toast MS
@@ -368,7 +382,10 @@ export const DOF: Dof[] = [
   { f: 1059, cInf: 10, focus: (f: number): V3 => [162.25, D0 + 1.35, 71.2] }, // S8a dropper CU (pass-3 + E-round: focus between FLOR's face (162.25, D0+1.44) and the pipet/dish (161.89, D0+1.13-1.43) — the old (161, 71.5) was 1.25 m west of her)
   { f: 1178, cInf: 10, focus: eyesAt(162.25, 71.5) }, // S8b FLOR-solo lift (pass-3: focus her face as the dish rises to her hand — was cInf 0, unfocused)
   { f: 1207, cInf: 12, focus: (f: number): V3 => [160.2, D0 + 1.42, 72.8] }, // S9a fill #1 (pass-3 + E-round: focus the flask-flow-bottle zone — pour flask (160.44, D0+1.60, 72.46) -> bottle #1 (160, D0+1.24, 73.2); the v3 Meja A dish focus is gone with the old S9a)
-  { f: 1249, dur: 20, cInf: 14, focus: (f: number): V3 => [162.5, D0 + 1.4, 72.8] }, // S9b wide production (pass-3 + E-round: focus the bottle row's midpoint (160-165, 73.2) — the dur:20 blends cInf, NOT the camera (S9b is a CUT now))
+  { f: 1249, dur: 20, cInf: 14, focus: (f: number): V3 => { // S9b tracking CU (pass-3.1 M6: focus follows fillX — the Fleming↔active-bottle midpoint, same as the camera look)
+    const fx = fillX(f), bx = f < 1285 ? 162.5 : 165;
+    return [(fx + bx) / 2, D0 + 1.4, 72.8];
+  } },
   { f: 1383, cInf: 12, focus: dishAt(180.6, 70) }, // "bening" wider
   { f: 1400, cInf: 0 }, // twist wide
   { f: 1542, cInf: 10, focus: (f: number): V3 => [180.0, D0 + 1.65, 71.8] }, // S10b handover (pass-3 + E-round: focus the flask's midpoint path between FLEM's hand (178.63, D0+1.82, 71.5) and the rival's (181.43, D0+1.82, 72.24))
