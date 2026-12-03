@@ -588,7 +588,13 @@ export const stage = (id: number, t: number, b: BridgeState, cam: CamInfo): Stag
       // i.e. with his back to it; the push hand (0.48 m) could never reach it (S5a f600).
       // Now he stands at (186.6, 71.5), 0.4 m from the microscope, facing EAST (mirror:true
       // = screen-left, toward the microscope) — a true lean-over. Camera re-aimed (story.ts).
-      place(FLEM, 186.6, 71.5, { mode: "stand", expr: t >= 578 / 30 - L ? "grin" : "neutral" },
+      // v3 fix batch 3b (verifikasi f600): at (186.6, 71.5) Fleming stood 0.5 m SOUTH of the
+      // microscope, so from the south camera his head HID the microscope body (only the
+      // eyepiece + spark poked above his head) — "leaning over" did not read. He moves to
+      // (186.0, 71.8): 1.0 m west + 0.2 m south of the microscope — solver: head (66.8%,
+      // 49.4%), microscope eyepiece (33.5%, 40.5%) + base (35.0%, 56.8%), push hand (50.7%,
+      // 51.9%) between them. Side by side, no overlap; he faces the microscope (screen-left).
+      place(FLEM, 186.0, 71.8, { mode: "stand", expr: t >= 578 / 30 - L ? "grin" : "neutral" },
         { mode: "push", pose: 0.55, hand: [520, 620] }, { side: true, mirror: true });
       // v3 fix batch 3 (21c): the spark moves to the microscope eyepiece (187, D0+1.9, 71.8) —
       // the old (185.5, D0+2.5, 71) floated mid-air with no source (S5a f600).
@@ -614,9 +620,12 @@ export const stage = (id: number, t: number, b: BridgeState, cam: CamInfo): Stag
       // v3 fix batch 3 (26): the old single big puff (w 1.2) read as bokeh/clouds, not dust
       // (S6c f850: 3 big white blobs, no light source). Dust reads when SMALL, SEVERAL, and
       // IN the light: 3 small puffs (w 0.45) clustered in the window light shaft.
+      // v3 fix batch 3b (26b, verifikasi f850): 3 puffs w0.45 STILL read as bokeh (2 big white
+      // blobs). Dust needs MANY + TINY: 8 puffs w0.18 scattered in a column of air above the
+      // bench (y D0+1.2-2.5, x 179-182, z 70-71) — like the ref's many small droplets.
       const u = q(((t * 0.5) % 1), 30);
-      for (const [dx, dy, dz] of [[0, 0, 0], [0.7, 0.3, 0.3], [-0.6, -0.2, -0.3]] as const)
-        out.fx.push({ key: `dust${u}|${dx}`, cw: 500, ch: 500, draw: (p) => fxPuff(p, u), x: 180.5 + dx, y: D0 + 1.6 + dy, z: 70.5 + dz, w: 0.45, h: 0.45, soft: true });
+      for (const [i, dx, dy, dz] of [[0, -0.9, 0.1, -0.4], [1, -0.4, 0.6, 0.2], [2, 0.1, 0.3, -0.2], [3, 0.5, 0.9, 0.4], [4, 0.9, 0.2, -0.3], [5, -0.2, 1.2, 0.1], [6, 0.7, 0.6, -0.5], [7, 1.2, 1.0, 0.3]] as const)
+        out.fx.push({ key: `dust${u}|${i}`, cw: 500, ch: 500, draw: (p) => fxPuff(p, u), x: 180.5 + dx, y: D0 + 1.6 + dy, z: 70.5 + dz, w: 0.18, h: 0.18, soft: true });
     }
   } else if (id === 7) { // PERANG + OXFORD: Florey & Chain take over bench B
     // v3 fix batch 3 (27a): Florey/Chain close in (161->162, 165->164) — at 4 m apart their

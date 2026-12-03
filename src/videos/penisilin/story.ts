@@ -157,7 +157,7 @@ const S2c = (f: number) => dolly([177, D0 + 2.0, 63], [180, D0 + 1.6, 71], pushK
 // shot 3 (ejecting colleagues): side 3/4 from the SE -> wind-up cut -> TRACKING the thrown dish
 // (look = dish position on its parabola) -> wide from the south on the bin + laughing colleagues
 const S3a = (f: number) => dolly([188, D0 + 2.2, 62], [178.5, D0 + 1.6, 71.5], pushK(f, 358, 0.002), { fov: 48 });
-const S3b = (f: number) => dolly([182.5, D0 + 1.9, 66.5], [177, D0 + 1.7, 71.5], pushK(f, 394, 0.002), { fov: 36 });
+const S3b = (f: number) => dolly([180.5, D0 + 1.9, 68], [176.8, D0 + 1.6, 71.8], pushK(f, 394, 0.002), { fov: 30 }); // v3 fix batch 3b (verifikasi f414): the old S3b camera (182.5, 66.5, fov 36) was too wide for a "solo cut-in" — 2 heads at the left edge + 70% empty bench/floor. New CU on COL1: solver (pose=1) COL1 head (41.5%, 55.2%) + chest (41.6%, 66.7%), dish (73.5%, 41.9%) up-right of the head, FLEM out of frame (solo cut-in as intended).
 /** the thrown dish on its parabola: P0 (f414) -> bin mouth P1 (f435), apex +0.9 m mid-flight.
  *  v3 fix batch 3 (§9): P0 = the dish in COL1's hand at the end of the S3b wind-up
  *  (hand canvas (58, 246) at pose 1 -> world (176.44, D0+1.58, 71.62) + dish radius 0.25),
@@ -184,7 +184,7 @@ const S4a = (f: number) => dolly([178, D0 + 2.0, 60], [179.0, D0 + 1.5, 71], pus
 // dish (59%, 48%), head (39%, 55%); set-down ends at (179.2, D0+1.15, 70.2) -> (25%, 71%).
 const S4b = (f: number) => dolly([179.0, D0 + 2.0, 65.5], [178.8, D0 + 1.6, 71.5], pushK(f, 493, 0.002), { fov: 32 });
 // shot 5 (curiosity): lean-over side at the microscope (Fleming staged at the east end) -> 3/4 CU
-const S5a = (f: number) => dolly([185.5, D0 + 2.0, 65], [186.8, D0 + 1.4, 71.5], pushK(f, 574, 0.002, 0.006, 35), { fov: 42 }); // v3 fix batch 3 (§9 solver): reframe onto the microscope (Fleming now stands at 186.6, cast.ts) — head 57%, microscope 47%, spark 45%.
+const S5a = (f: number) => dolly([185.5, D0 + 2.0, 65], [186.5, D0 + 1.4, 71.8], pushK(f, 574, 0.002, 0.006, 35), { fov: 42 }); // v3 fix batch 3 (§9 solver): reframe onto the microscope (Fleming now stands at 186.6, cast.ts) — head 57%, microscope 47%, spark 45%. v3 fix batch 3b (verifikasi f600): Fleming's head HID the microscope (0.5 m south offset) — he moves to (186.0, 71.8), look shifts to (186.5, 71.8): head (66.8%, 49.4%), microscope (33.5-35.0%, 40.5-56.8%), hand (50.7%, 51.9%).
 const S5b = (f: number) => dolly([180.5, D0 + 2.0, 69.4], [180.2, D0 + 1.6, 71.0], pushK(f, 625, 0.002), { fov: 28 }); // v3 fix batch 3 (§9 solver): look up to head height (D0+1.3->1.6) + camera back 0.5 m — head fully in frame (31-81%), PENICILLIUM label out of frame.
 // shot 6 (naming): top-down dish ECU (~65 deg, NOT 90) -> MS grin->fail -> CUT to low angle from
 // the bench surface (NEW setup: Fleming from below + 1928 calendar + dust in the window light)
