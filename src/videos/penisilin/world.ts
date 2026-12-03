@@ -603,6 +603,32 @@ export class World {
       for (const [sx, sz] of [[160, 69.5], [166, 69.5]] as const)
         for (let k = 0; k < 3; k++)
           lab.add(new THREE.CylinderGeometry(0.14, 0.14, 0.03, 16), glassM, m4(sx, D0 + 1.06 + k * 0.035, sz));
+      // 25. DRESSING PASS 2 (v3 fix batch 5 — density, high-leverage): the batch-4 dressing is
+      // visible but moved the wides' edge only +2-7% — the props are small/far, while the
+      // bench FRONT (25-45% of every wide) and the CEILING (25-35%) are still flat. Two big
+      // moves: (a) a drawer bank on the benches' south faces (the biggest flat area in the
+      // wides) — a wood grid + brass handles = many high-contrast edges; (b) 3 pendant lamps
+      // hanging in the ceiling zone (warm brass shades + cords) — objects + warm color where
+      // the ceiling is empty. Both are high (lamps) / low (drawers, top D0+0.90) so no head
+      // or hero prop is ever covered.
+      // (a) drawer banks: main bench x 172-188 (8 drawers x 2 rows) + Meja B x 159-167
+      // (4 x 2 rows), south faces z 65.95-66.05, y D0+0.45-0.88. Fronts M.wood, handles brass.
+      for (const [bx0, n] of [[172, 8], [159, 4]] as const) {
+        for (let i = 0; i < n; i++) {
+          for (const ry of [0.45, 0.68] as const) {
+            const x0 = bx0 + i * 2.0, x1 = x0 + 1.9;
+            lab.add(boxGeo(V(x0, D0 + ry, 65.95), V(x1, D0 + ry + 0.2, 66.05), 2), M.wood);
+            lab.add(boxGeo(V((x0 + x1) / 2 - 0.15, D0 + ry + 0.08, 65.9), V((x0 + x1) / 2 + 0.15, D0 + ry + 0.12, 65.95), 2), brassM);
+          }
+        }
+      }
+      // (b) pendant lamps: cords from the ceiling (D0+5.99) + brass shades + cream bulbs.
+      // Positions dodge the ceiling beams (z-beams x 160/170/180/190/200, x-beams z 55/68/80).
+      for (const [lx, lz] of [[175, 65], [181, 70], [185, 60]] as const) {
+        lab.add(new THREE.CylinderGeometry(0.02, 0.02, 1.39, 6), M.iron, m4(lx, D0 + 5.3, lz));
+        lab.add(new THREE.ConeGeometry(0.35, 0.35, 16), brassM, m4(lx, D0 + 4.45, lz));
+        lab.add(new THREE.SphereGeometry(0.09, 12, 8), creamM, m4(lx, D0 + 4.28, lz));
+      }
       // 6. MICROSCOPE (east end of the main bench): base, column, 45-deg tube, stage, eyepiece
       lab.add(boxGeo(V(186.75, D0 + 1.04, 72.025), V(187.25, D0 + 1.12, 72.375), 1), M.iron);
       lab.add(new THREE.CylinderGeometry(0.05, 0.05, 0.5, 10), M.iron, m4(187, D0 + 1.35, 72.35));

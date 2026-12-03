@@ -1121,3 +1121,17 @@ terkait di-render ulang SETELAH batch utama selesai.
   592.5/3.34%/18.637 (fix3: 586.3/3.31%/18.616) — tidak berubah (butiran kecil tidak
   menambah densitas, tapi KETERBACAAN jauh membaik).
 - BATCH 3b SELESAI (exit 0, 4 frame). S5a + S6c LOLOS; S3b perlu f410 (bukan f414 — f414 = S3c).
+
+- f410 S3b (3b, CU baru): LOLOS. COL1 BESAR (kepala ~25% + topi) + CAWAN BESAR (25%) di
+  atas-kanan + LENGAN PUSH TERLIHAT (garis gelap dari bahu ke tepi bawah cawan — terbaca
+  karena latar dinding bata TERANG, bukan gelap-di-atas-gelap). Kontak tangan-cawan
+  TERVERIFIKASI di 0.5 (lengan menyentuh cawan). Wind-up terbaca penuh. (15) + kamera CU BEKERJA.
+- f720 S6a (fix4, 24a): props dekat cawan SEBAGIAN — cawan kecil (180.3, 70.5) terbaca
+  sebagai blob abu-abu besar di pojok kanan-atas (konteks "cawan lain di dekatnya", agak
+  mengganggu tapi menambah konteks); labu/kertas (24a) tidak jelas terlihat. Koloni +
+  label tetap terbaca; bintik satelit tetap tak terlihat di 0.5. Frame masih kosong.
+- f1190 S8b (fix4, 30a): LEBIH BAIK — meja B kini ada ~6-8 wadah (labu + tumpukan cawan +
+  beaker) tersebar, bukan 2-3; pita krem di dinding belakang terlihat. TAPI "barisan"
+  belum terbaca sebagai BARISAN (tersebar, bukan berderet rapi) — skala produksi MASIH
+  LEMAH. (30a) SEBAGIAN. Butuh barisan yang lebih teratur/rapat bila mau "cukup untuk D-Day"
+  terbaca penuh (batch 5, bila waktu mengizinkan).
