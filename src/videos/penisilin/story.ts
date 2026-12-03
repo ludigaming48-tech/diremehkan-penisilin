@@ -147,33 +147,45 @@ export const snapEnd = (snap: number): V3 => {
 // documented in REBUILD-V3-CHECKPOINT.md (9:16 portrait cannot fit the design's spans).
 // Bench top is D0+1.04, dishes at z ~70, characters behind the bench at z ~71.5.
 // shot 1 (hook, golden bench): low-angle wide, Fleming lifts the dish; cut to face CU
-const S1a = (f: number) => dolly([172, D0 + 0.7, 59], [182, D0 + 2.4, 71.5], pushK(f, 0, 0.002), { fov: 50 });
+const S1a = (f: number) => dolly([173, D0 + 1.5, 60], [180, D0 + 1.9, 71.5], pushK(f, 0, 0.002), { fov: 48 }); // v3 fix batch 2 (solver-verified, cand G): old cam (172, D0+0.7, 59) fov 50 put 48% flat ceiling + 25% flat bench-front in frame, heroes only heads (bench-clear +0.25 m); new cam is higher+closer: FLEM head (63%, 51%) + CHEST (63%, 56%, clear +0.30 m), dish (68%, 45%) on the raised hand, PRYCE (31%, 52%), ceiling ~29%. Menara cawan (189) falls out of frame (proven impossible to keep with a big hero in 9:16) — the gag survives in S2a/S10a wides.
 const S1b = (f: number) => dolly([179.6, D0 + 1.85, 69.6], [180, D0 + 1.8, 71.5], pushK(f, 55, 0.002), { fov: 30 });
 // shot 2 (1928 lab): establishing from the SW corner -> walk-in MS (Fleming crosses the whole
 // frame right-to-left, background slides east->west) -> lift MS on "mendapati" (f 290)
 const S2a = (f: number) => dolly([170, D0 + 3.2, 50], [180, D0 + 1.2, 80], pushK(f, 114, 0.0015), { fov: 56 });
-const S2b = (f: number) => dolly([177, D0 + 2.2, 58], [182.5, D0 + 1.5, 71.5], pushK(f, 200, 0.001), { fov: 54 });
+const S2b = (f: number) => dolly([178, D0 + 2.8, 62], [182, D0 + 1.2, 71.5], pushK(f, 200, 0.001), { fov: 48 }); // v3 fix batch 3 (§9 solver): high-angle so the marching legs clear the bench (feet visible, body 44-63% = 19% tall); march starts at 183 (cast.ts), crossing 33%->88%.
 const S2c = (f: number) => dolly([177, D0 + 2.0, 63], [180, D0 + 1.6, 71], pushK(f, 284, 0.002, 0.006, 30), { fov: 40 });
 // shot 3 (ejecting colleagues): side 3/4 from the SE -> wind-up cut -> TRACKING the thrown dish
 // (look = dish position on its parabola) -> wide from the south on the bin + laughing colleagues
 const S3a = (f: number) => dolly([188, D0 + 2.2, 62], [178.5, D0 + 1.6, 71.5], pushK(f, 358, 0.002), { fov: 48 });
 const S3b = (f: number) => dolly([182.5, D0 + 1.9, 66.5], [177, D0 + 1.7, 71.5], pushK(f, 394, 0.002), { fov: 36 });
-/** the thrown dish on its parabola: P0 (f414) -> bin mouth P1 (f435), apex +0.9 m mid-flight */
+/** the thrown dish on its parabola: P0 (f414) -> bin mouth P1 (f435), apex +0.9 m mid-flight.
+ *  v3 fix batch 3 (§9): P0 = the dish in COL1's hand at the end of the S3b wind-up
+ *  (hand canvas (58, 246) at pose 1 -> world (176.44, D0+1.58, 71.62) + dish radius 0.25),
+ *  NOT the old floating (176.8, D0+2.2, 71.5) — so no jump across the S3b->S3c cut. */
 export const dishArc = (f: number): V3 => {
   const u = clamp01((f - 414) / 21);
-  return [176.8 + (174.5 - 176.8) * u, D0 + 2.2 + (1.0 - 2.2) * u + 0.9 * 4 * u * (1 - u), 71.5 + (64.5 - 71.5) * u];
+  return [176.44 + (174.5 - 176.44) * u, D0 + 1.83 + (1.0 - 1.83) * u + 0.9 * 4 * u * (1 - u), 71.62 + (64.5 - 71.62) * u];
 };
-const S3c = (f: number): Shot => ({ pos: [178, D0 + 2.5, 66], look: dishArc(f), fov: 40 });
+const S3c = (f: number): Shot => {
+  // v3 fix batch 3 (§9 solver): tracking-wide — the old camera sat ON the dish (50%, 50%)
+  // with the bin (479%) + all characters off-frame. Pull back + pan toward the bin so the
+  // dish (~45%), the bin mouth (~94%) and COL1's head (~6%) are all in frame at f425.
+  const d = dishArc(f);
+  return { pos: [182, D0 + 2.5, 59], look: [d[0] + (174.5 - d[0]) * 0.3, d[1] + (D0 + 1.2 - d[1]) * 0.3, d[2] + (64.5 - d[2]) * 0.3], fov: 60 };
+};
 const S3d = (f: number) => dolly([174.5, D0 + 2.2, 58], [176, D0 + 1.2, 68], pushK(f, 435, 0.001), { fov: 50 });
 // shot 4 (saved from Lysol): reach MS -> cut to the held-out dish CU (dish lowers to the bench f540-574)
-const S4a = (f: number) => dolly([178, D0 + 2.0, 60], [179.5, D0 + 1.5, 71], pushK(f, 456, 0.002), { fov: 50 });
+const S4a = (f: number) => dolly([178, D0 + 2.0, 60], [179.0, D0 + 1.5, 71], pushK(f, 456, 0.002), { fov: 50 }); // v3 fix batch 3 (§9 solver): look west (179.5->179.0) — COL1 (176.8) was half cut off at the right edge (95%); now COL1 87%, FLEM 51%, COL2 8%.
 // v3 fix (cacat 2, solver-verified): the old S4b camera put the dish 0.6 m from the lens
 // (298%W, covering Fleming's face). New camera pulls back to 65.5 so the held dish
 // (179.44, D0+1.94, 68.48) lands at (30%, 42%) 46%W and Fleming's head at (76%, 50%) — 10% gap.
-const S4b = (f: number) => dolly([179.0, D0 + 2.0, 65.5], [179.5, D0 + 1.6, 71.5], pushK(f, 493, 0.002), { fov: 32 });
+// v3 fix batch 3 (§9 solver): the dish now sits AT the raised hand (cast.ts, rumus #11) —
+// that lands at (97.5%, 48%) with this look, half cut off. Look moves west 179.5->178.8:
+// dish (59%, 48%), head (39%, 55%); set-down ends at (179.2, D0+1.15, 70.2) -> (25%, 71%).
+const S4b = (f: number) => dolly([179.0, D0 + 2.0, 65.5], [178.8, D0 + 1.6, 71.5], pushK(f, 493, 0.002), { fov: 32 });
 // shot 5 (curiosity): lean-over side at the microscope (Fleming staged at the east end) -> 3/4 CU
-const S5a = (f: number) => dolly([184, D0 + 2.0, 64], [185.5, D0 + 1.4, 71.5], pushK(f, 574, 0.002, 0.006, 35), { fov: 42 });
-const S5b = (f: number) => dolly([180.5, D0 + 2.0, 68.9], [180.2, D0 + 1.3, 71.0], pushK(f, 625, 0.002), { fov: 28 });
+const S5a = (f: number) => dolly([185.5, D0 + 2.0, 65], [186.8, D0 + 1.4, 71.5], pushK(f, 574, 0.002, 0.006, 35), { fov: 42 }); // v3 fix batch 3 (§9 solver): reframe onto the microscope (Fleming now stands at 186.6, cast.ts) — head 57%, microscope 47%, spark 45%.
+const S5b = (f: number) => dolly([180.5, D0 + 2.0, 69.4], [180.2, D0 + 1.6, 71.0], pushK(f, 625, 0.002), { fov: 28 }); // v3 fix batch 3 (§9 solver): look up to head height (D0+1.3->1.6) + camera back 0.5 m — head fully in frame (31-81%), PENICILLIUM label out of frame.
 // shot 6 (naming): top-down dish ECU (~65 deg, NOT 90) -> MS grin->fail -> CUT to low angle from
 // the bench surface (NEW setup: Fleming from below + 1928 calendar + dust in the window light)
 const S6a = (f: number) => dolly([180.6, D0 + 3.1, 69.0], [180.6, D0 + 1.05, 70], pushK(f, 692, 0.002), { fov: 30 });
@@ -185,9 +197,9 @@ const S6b = (f: number) => dolly([176.5, D0 + 2.0, 64], [180, D0 + 1.5, 71], pus
 const S6c = (f: number) => dolly([182, D0 + 1.15, 68.5], [177, D0 + 2.5, 75], pushK(f, 838, 0.001), { fov: 52 });
 // shot 7 (war + Oxford): bench B medium -> cut to takeover CU (Florey + Chain close in)
 const S7a = (f: number) => dolly([161, D0 + 2.2, 59.5], [163, D0 + 1.4, 71], pushK(f, 867, 0.002), { fov: 42 });
-const S7b = (f: number) => dolly([163, D0 + 1.9, 64], [163, D0 + 1.7, 71.5], pushK(f, 1025, 0.002), { fov: 38 });
+const S7b = (f: number) => dolly([163, D0 + 1.9, 64], [163, D0 + 1.7, 71.5], pushK(f, 1025, 0.002), { fov: 48 }); // v3 fix batch 3 (§9 solver): fov 38->48 — heads were at the edges (15%/85%); now FLOR 77%, CHN 23%, flask + burst centred (50%).
 // shot 8 (purifying): hold-up head-on -> cut to D-Day wide (bench B + growth chart + both)
-const S8a = (f: number) => dolly([163, D0 + 1.7, 60.5], [163, D0 + 1.9, 71.5], pushK(f, 1059, 0.002), { fov: 44 });
+const S8a = (f: number) => dolly([163, D0 + 1.7, 60.5], [163, D0 + 1.9, 71.5], pushK(f, 1059, 0.002), { fov: 52 }); // v3 fix batch 3 (§9 solver): fov 44->52 — heads were at the edges (8%/92%); now FLOR 67%, CHN 33%, flask at Florey's hand (67%, 51%).
 const S8b = (f: number) => dolly([156, D0 + 3.0, 56], [163, D0 + 1.2, 72], pushK(f, 1178, 0.001), { fov: 52 });
 // shot 9 (reveal): dish lifted to the window light (backlit, NEW setup — not a second ECU) ->
 // glide down to hold-dish CU on "Penicillium" -> cut wider on "bening"

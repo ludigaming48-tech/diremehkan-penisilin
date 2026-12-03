@@ -26,7 +26,16 @@ const browserExecutable = (() => {
 // Remotion 4: chromiumOptions has no `args` field (silently ignored) — extra flags go via `flags`.
 // CPU render (SwiftShader): gl "swangle" + --enable-unsafe-swiftshader (pola render-cpu.mjs).
 const chromiumOptions = { gl: "swangle", flags: { "enable-unsafe-swiftshader": true } };
-const serveUrl = await bundle({ entryPoint: path.resolve(process.env.BRIDGE_ENTRY || "src/index.ts"), publicDir: path.resolve("public") });
+// Bundle reuse (EDQUOT mitigation, 3 Des): if REUSE_BUNDLE points at a bundle dir built
+// by scripts/penisilin-bundle.mjs (contains index.html), skip bundling and render from it.
+// Otherwise bundle fresh — with devtool:false (no .js.map sourcemaps: ~49 MB -> ~5-10 MB)
+// and symlinkPublicDir (public/ symlinked, not copied). Rendering does not need sourcemaps.
+const reuseBundle = process.env.REUSE_BUNDLE;
+const serveUrl = reuseBundle && fs.existsSync(path.join(reuseBundle, "index.html"))
+  ? reuseBundle
+  : await bundle({ entryPoint: path.resolve(process.env.BRIDGE_ENTRY || "src/index.ts"), publicDir: path.resolve("public"),
+      symlinkPublicDir: true });
+if (reuseBundle) console.log(`bundle: REUSED ${serveUrl}`);
 const composition = await selectComposition({ serveUrl, id: "PenisilinShort", browserExecutable, chromiumOptions });
 const onBrowserLog = (l) => { if (l.type === "error" || l.type === "warning") console.log(`[${l.type}]`, l.text.slice(0, 300)); };
 for (const f of frames.split(",").map(Number)) {

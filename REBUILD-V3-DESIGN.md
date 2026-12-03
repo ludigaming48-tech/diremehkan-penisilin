@@ -40,6 +40,39 @@ menjadi aksi mengangkat cawan ke cahaya (bukan ECU kedua).
 Bila satu framing di stills test ternyata hero-nya meja/dinding/lantai, UBAH framing itu
 (dekatkan kamera ke karakter / ganti sudut) — jangan loloskan.
 
+## 0.6. SAMAKAN DENGAN 8 VIDEO REFERENSI (perintah L 3 Des 07:32 — standar visual semua rebuild)
+Standar visual = 8 video referensi yang L kirim (studi 2 Des + restudy
+`timeless-race/STUDY-8-RESTUDY.md`): #1 Tangki (w3DcBUrEe4g), #2 Angkot (P-mWUUb-3SE),
+#3 Spiral (30hFUxOA1CQ), #4 Gas Cap (0UYkfzDgbI8), #5 Firetruck (cDXyZ8b8W00),
+#6 Fuel Truck (qeX4jz3GdM0), #7 Race (z3gj0NyTbqE), #8 Cannonballs (lnYLIWP2l-I).
+File lokal: `~/workspace/youtube-learn/shorts-study-20261202/<id>/video.mp4` (8 file
+terbaca saat texture run 05:45 — jangan unduh ulang).
+**Angka H1/H2/H3 adalah LANTAI, bukan target.** Lolos edge ≥6% / lap ≥350 / warna ≥100rb,
+a1 ≥16, aksi ≥45% = syarat minimum — BUKAN bukti sudah sama dengan referensi. Still yang
+lolos angka tapi terlihat lebih tipis/pucat/datar dari frame referensi pasangannya = GAGAL,
+harus diperbaiki.
+**Stills fase §8 WAJIB dibandingkan side-by-side dengan frame referensi yang setara** —
+4 dimensi: (a) kepadatan tekstur (UKUR keduanya dengan `scripts/density.py` yang sama,
+laporkan angka berdampingan); (b) palet hangat-jenuh satu keluarga, konsisten; (c) kedalaman
+berlapis — 3 lapis tiap shot (foreground prop / midground karakter+subjek / background
+dinding-rak-tribun), seperti Race S1; (d) aksi per beat — aksi spesifik cerita yang terbaca
+dalam 1 frame. **Perbandingan itu DILAPORKAN DI CHECKPOINT (tabel per still) SEBELUM stills
+dikirim ke parent.** Still yang verdict-nya JAUH dari referensinya tidak boleh dikirim.
+Pasangan acuan (verifikasi dengan melihat frame-nya; bila satu pasangan tidak cocok, ganti
+dengan frame referensi lain yang setara dan catat): S1a↔Race S1 (low wide garasi, hero
+berlutut mengencangkan baut); S1b↔Fuel Truck CU dipstick / Gas Cap CU kakek (wajah besar
+ekspresif); S2a↔Gas Cap S13 / Tangki alun-alun / Firetruck A4 (establishing padat 3 lapis);
+S2b↔Cannonballs #6 / Angkot #22 (tokoh melintasi frame); S3↔Race S6 (gag CU pisau+sandwich)
+atau Gas Cap #16 (tabrak kereta); S4↔Race S6 (menyerahkan pisau) / Spiral #13 (tangan di
+tuas); S5↔Spiral #13–14 (CU kabin, tangan + wajah tegang) / Tangki macro; S6a↔Race S9
+(ECU roda + tali) / Tangki #13 (macro retak); S6c↔Gas Cap #27 (ECU bensin menyembur) /
+Cannonballs #11 (POV laras); S7↔Fuel Truck S5 (isi tanker + sendok teh) / Tangki #15 (bor);
+S8a↔Cannonballs #23 (tarik katrol 1000 lbs) / Race S1; S9a↔Race S9 / Spiral #16 (ECU roda,
+sains lewat aksi); S10a↔Gas Cap #28 (wide lot, clerk + kerumunan) / Firetruck C10;
+S10b↔Cannonballs #16 (kapten angkat bola carcass) / Fuel Truck 7g (serah-terima sendok teh);
+S10c↔Race S11 (driver menengok kaget) / Angkot #4 (tertawa lebar CU); S10d↔Gas Cap #11–12
+(kakek + kerumunan, taruhan).
+
 ## 1. DIAGNOSIS v2 (yang harus hilang di v3)
 
 - ~3 setup berulang: semua shot di meja yang sama (x 170–190, z 66–74), kamera dari selatan
@@ -406,8 +439,32 @@ adalah posisi BERDIRI; kamera yang membuatnya terbaca sebagai aksi.
 6. LIHAT frame test (f0 hook low-angle, f~150 establishing, f~290 lift): verifikasi —
    lab tertutup (tanpa ladang/pohon), cawan di tangan, wajah terbaca. Bila framing meleset,
    perbaiki koordinat, commit+push, ULANGI test. JANGAN full run sebelum test terlihat benar.
+   **(BARU — aturan L 3 Des 07:28) STILLS KE L DULU: bila stills test lolos QA internal,
+   susun SET STILLS untuk L (satu frame per framing §4 — 27 frame + frame klaster lempar +
+   frame twist; PNG/JPG 1080×1920, beri nama jelas per shot, mis. `s01a-hook.jpg`) di
+   `out/demo/frames-penisilin-test/` dan serahkan ke koordinator untuk dikirim ke L.
+   TUNGGU persetujuan L. JANGAN lanjut ke §6.3 sebelum L setuju. Bila L minta perbaikan:
+   perbaiki → test ulang → stills baru → kirim lagi → tunggu lagi. QA internal lolos
+   BUKAN izin render.**
+   **(BARU — perintah L 3 Des 07:32) PERBANDINGAN SIDE-BY-SIDE DENGAN REFERENSI (sebelum
+   stills dikirim ke koordinator): ekstrak frame referensi pasangan (§0.6) dengan ffmpeg
+   dari `shorts-study-20261202/<id>/video.mp4` pada detik yang tercantum, lalu bandingkan
+   tiap still v3 dengan pasangannya di 4 dimensi: (a) densitas TERUKUR — ukur keduanya
+   dengan `scripts/density.py` (edge%/lap/warna berdampingan); (b) palet hangat-jenuh satu
+   keluarga (verdict visual); (c) kedalaman 3 lapis (foreground/midground/background —
+   ya/tidak per still); (d) aksi per beat terbaca dalam 1 frame (ya/tidak + aksi apa).
+   Tulis TABEL PERBANDINGAN di checkpoint (satu baris per still: pasangan referensi +
+   angka densitas kami vs referensi + palet + kedalaman + aksi + verdict SAMAKAN /
+   MENDEKATI / JAUH + apa yang diperbaiki bila JAUH). Still verdict JAUH TIDAK BOLEH
+   dikirim ke parent — perbaiki dulu, test ulang, bandingkan lagi. Ingat: angka H1/H2/H3
+   adalah LANTAI — still yang lolos angka tapi terlihat lebih tipis dari referensinya
+   tetap GAGAL.**
 
 ### 6.3 Full run → unduh per chunk (protokol EDQUOT)
+**GATE WAJIB SEBELUM LANGKAH 7 (aturan L 3 Des 07:28): FULL hanya boleh di-trigger SETELAH
+(a) koreksi §8 Penisilin diteruskan OLEH PARENT + (b) L MENYETUJUI stills v3 (lihat §6.2).
+QA internal lolos saja TIDAK cukup. JANGAN trigger FULL atas inisiatif sendiri — tunggu
+kata koordinator bahwa L sudah setuju.**
 7. `gh workflow run render-penisilin.yml -f mode=full`, watch sampai 10/10 sukses.
 8. Unduh SATU chunk demi satu chunk (`gh run download <run-id> -n penisilin-pXX -D out-full/frames-pXX`
    — PERHATIAN: `gh run download` mengekstrak LANGSUNG ke DIR, bukan DIR/NAME/ (pelajaran
@@ -457,6 +514,11 @@ adalah posisi BERDIRI; kamera yang membuatnya terbaca sebagai aksi.
   tulisan SEBELUM full run. JANGAN menaikkan ketajaman via setting render (bukan itu
   penyebabnya). CATATAN: angka warna parent lama (frame tunggal ~25 rb) TIDAK bisa
   direproduksi dan JANGAN dipakai — metode restudy yang konsisten di atas yang berlaku.
+- PERBANDINGAN SIDE-BY-SIDE DENGAN REFERENSI (perintah L 3 Des 07:32, §0.6 — WAJIB sebelum
+  stills dikirim ke parent): tabel perbandingan di checkpoint (satu baris per still:
+  pasangan referensi + angka densitas kami vs referensi + palet + kedalaman 3 lapis +
+  aksi + verdict SAMAKAN/MENDEKATI/JAUH). Angka H1/H2/H3 adalah LANTAI — still yang lolos
+  angka tapi terlihat lebih tipis/pucat/datar dari referensinya = GAGAL.
 - Caption = naskah persis di frame cek (kata kunci: 1928, Penicillium, 200, Lysol).
 - Tulis `REBUILD-V3-CHECKPOINT.md` + perbarui `QA-V2-REPORT.md`? TIDAK — tulis
   `QA-V3-REPORT.md` baru (format sama seperti QA-V2-REPORT.md).
@@ -465,6 +527,9 @@ adalah posisi BERDIRI; kamera yang membuatnya terbaca sebagai aksi.
 
 - Stok: `~/workspace/tutorial-aUFG_61BpZ0/output/stock-3d/diremehkan-01-penisilin-3d.mp4` (v3),
   backup v2 `.../diremehkan-01-penisilin-3d-v1.mp4`.
+- Stills untuk L: set stills v3 (27 framing §4 + klaster lempar + twist, 1080×1920, nama jelas
+  per shot) di `project/out/demo/frames-penisilin-test/` — dikirim ke L SEBELUM full run;
+  full run hanya setelah L setuju (aturan 3 Des 07:28, lihat §6.2/§6.3/§8).
 - Cek: `~/workspace/youtube-learn/KruScTmPReg/diremehkan/cek/penisilin-cek-v2.mp4`.
 - Laporan akhir ke parent begitu selesai: file + ukuran + md5 + durasi + LUFS/TP + hasil QA
   + GATE VISUAL per-shot (lolos/gagal per framing) + cacat sisa yang JUJUR (termasuk aksi
@@ -472,14 +537,18 @@ adalah posisi BERDIRI; kamera yang membuatnya terbaca sebagai aksi.
 - Bila test run gagal 2× berturut-turut atau full run gagal, laporkan SEGERA dengan status +
   log error — jangan diam.
 
-## 8. RENDER HOLD + KOREKSI §8 (MENUNGGU CEK L ATAS PILOT KARET-BAN v2) — status 3 Des 05:59
+## 8. RENDER HOLD + KOREKSI §8 (MENUNGGU CEK L ATAS PILOT KARET-BAN v2) — status 3 Des 07:28
 
-**RENDER HOLD (perintah parent 05:59): lanjutkan kerja persiapan (world/script/staging/QA prep,
-termasuk test run 30 frame sebagai validasi), TAPI JANGAN trigger render final Actions (full run)
-sampai koreksi §8 Penisilin + verdict L atas pilot Karet-ban v2 diteruskan oleh parent.
-Alasan: bila formula berubah dari hasil cek pilot, render final yang sudah jalan harus diulang.
-Bila full run sudah terlanjur ter-trigger SEBELUM pesan hold sampai, laporkan apa adanya di
-`REBUILD-V3-CHECKPOINT.md` (run ID + status) — jangan sembunyikan.**
+**RENDER HOLD (perintah parent 05:59, DIPERKETAT aturan L 3 Des 07:28): lanjutkan kerja
+persiapan (world/script/staging/QA prep, termasuk test run 30 frame sebagai validasi), TAPI
+JANGAN trigger render final Actions (full run) sampai DUA syarat terpenuhi: (a) koreksi §8
+Penisilin + verdict L atas pilot Karet-ban v2 diteruskan oleh parent; DAN (b) L MENYETUJUI
+stills v3. Alur wajib: perbaikan → stills → kirim stills ke parent untuk L cek → TUNGGU
+persetujuan L → baru trigger FULL. QA internal lolos BUKAN izin render. JANGAN trigger FULL
+atas inisiatif sendiri. Alasan hold (a): bila formula berubah dari hasil cek pilot, render
+final yang sudah jalan harus diulang. Bila full run sudah terlanjur ter-trigger SEBELUM pesan
+hold sampai, laporkan apa adanya di `REBUILD-V3-CHECKPOINT.md` (run ID + status) — jangan
+sembunyikan.**
 
 ### 8.1 Koreksi §8 Penisilin v3 (restudy §8 — MENUNGGU, belum berlaku final)
 - TAMBAH setup baru, target a1 ≥16: LAB (meja lab + tabung + mikroskop + cawan + rak + jendela
@@ -528,3 +597,7 @@ supaya saat §8 final sampai, perubahannya tinggal 1 commit, bukan rework.
    **Bagan pertumbuhan + peta di dinding lab (§2 H5).**
 6. Teks diegetik: papan/label di dunia membawa fakta; teks kinetik 1 kata/scene. →
    **LYSOL, PENICILLIUM, 1928, peta, bagan (§2 H5).**
+7. (Perintah L 3 Des 07:32) Perbandingan side-by-side dengan frame referensi setara (§0.6):
+   tiap still dibandingkan di 4 dimensi (densitas terukur + palet hangat-jenuh + kedalaman
+   3 lapis + aksi per beat); tabel perbandingan di checkpoint SEBELUM stills dikirim ke
+   parent; still verdict JAUH tidak boleh dikirim. Angka H1/H2/H3 adalah LANTAI, bukan target.

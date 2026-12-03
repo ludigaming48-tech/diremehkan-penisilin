@@ -386,7 +386,11 @@ export class World {
       lb.add(boxGeo(V(176, D0 + 3.05, 91.75), V(184, D0 + 3.2, 92.25), 1), M.wood);
       lb.build(R);
       // bright window panes (unlit: the window light itself)
-      const win = new THREE.Mesh(new THREE.PlaneGeometry(8, 3.8), new THREE.MeshBasicMaterial({ color: "#eaf4ff" }));
+      // v3 fix batch 3 (8): the old #eaf4ff read as blown-white in every wide (S1a/S2a/
+      // S3d/S4a/S5a/S10a). Pale sky blue #bcd8e8 instead — still bright as the light source,
+      // but blue, not white. (S9a re-verified after the change: the backlit dish must stay
+      // readable against it.)
+      const win = new THREE.Mesh(new THREE.PlaneGeometry(8, 3.8), new THREE.MeshBasicMaterial({ color: "#bcd8e8" }));
       win.position.set(180, D0 + 3.1, 91.9); win.rotation.y = Math.PI; win.layers.set(NOINK);
       R.add(win);
       // petri dishes on the bench: glass rim + agar + bacteria lawn; the mouldy dish has a clear zone ring
@@ -410,6 +414,14 @@ export class World {
           for (const [dx, dz, r, mm] of [[0, 0, 0.075, moldM], [0.06, 0.04, 0.05, mold2M], [-0.05, 0.05, 0.045, mold2M]] as const) {
             const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.03, 16), mm);
             m.position.set(x + dx, D0 + 1.08, z + dz); R.add(m);
+          }
+          // v3 fix batch 3 (24b): speckle detail on the mould colony — the S6a ECU (f720)
+          // read as flat rings + one smooth green blob (colors 9,569, worst in the video).
+          // Five tiny satellite colonies speckle the agar around the main colony (like the
+          // ref wheel's tread + lug nuts: small dense detail on the hero object itself).
+          for (const [dx, dz, r, mm] of [[0.12, -0.08, 0.02, mold2M], [-0.11, -0.06, 0.016, moldM], [0.09, 0.1, 0.018, moldM], [-0.13, 0.09, 0.014, mold2M], [0.02, -0.13, 0.015, mold2M]] as const) {
+            const s = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.012, 10), mm);
+            s.position.set(x + dx, D0 + 1.072, z + dz); R.add(s);
           }
         }
       }
@@ -441,6 +453,11 @@ export class World {
       const m4 = (x: number, y: number, z: number, rx = 0, ry = 0, rz = 0) =>
         new THREE.Matrix4().compose(V(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), V(1, 1, 1));
       const floorM = lam("planksHD", () => ({ map: planksHD() }));
+      // v3 fix batch 3 (31): the ceiling shares floorM, but it hangs in shadow (facing down,
+      // away from the sun) so the cool ambient light turns it purple-grey — and that purple
+      // dominates every wide + cools the "golden" shots (S1/S10). A warm-tinted copy of the
+      // planks warms ONLY the ceiling (the floor keeps floorM).
+      const ceilM = lam("planksWarm", () => ({ map: planksHD(), color: "#e6c9a3" }));
       const creamM = lam("labPaper", () => ({ color: "#f2ecd8" }));
       const glassM = lam("labGlass", () => ({ color: "#cfe0e8", transparent: true, opacity: 0.7 }));
       const binM = lam("labBin", () => ({ color: "#4a4d55" }));
@@ -453,7 +470,18 @@ export class World {
       // 45% sky + hills over the 6 m walls — the lab is a room now. Planks, y D0+5.99
       // (1 cm below the wall tops so no coplanar z-fight). castShadow=false by default,
       // so the sun still lights the room through it.
-      lab.add(quadDown(153.8, 206.2, 46, 94, 26, 24, 5.99), floorM);
+      lab.add(quadDown(153.8, 206.2, 46, 94, 26, 24, 5.99), ceilM);
+      // 22b. CEILING BEAMS (v3 fix batch 2): the bare plank ceiling read as ~48% flat
+      // purple in the hook (S1a test run: edge 1.1%, lap 184). Five dark-wood beams
+      // (0.35 x 0.30, hanging 0.30 below the ceiling, z 46-91 so they clear the clock
+      // at z 91.7) break the expanse in S1a/S2a/S10a wides. M.wood, no shadow.
+      for (const bx of [160, 170, 180, 190, 200] as const)
+        lab.add(boxGeo(V(bx - 0.175, D0 + 5.69, 46), V(bx + 0.175, D0 + 5.99, 91), 2), M.wood);
+      // 22c. CROSS-BEAMS (v3 fix batch 3, item 4): the z-beams alone leave long flat
+      // strips between them. Three x-beams (z 55/68/80) hang 0.14 lower (y 5.55-5.85) so
+      // they read as a second grid layer under the z-beams. M.wood, no shadow.
+      for (const bz of [55, 68, 80] as const)
+        lab.add(boxGeo(V(154, D0 + 5.55, bz - 0.175), V(206, D0 + 5.85, bz + 0.175), 2), M.wood);
       // 23. FOREGROUND DRESSING for the hook (S1a): crates + books on the floor along the
       // S1a view axis (camera (172,59) -> (182,71.5)) — the bottom 45% of the hook frame
       // was bare planks. Kept low (<=0.8 m) so no head is ever covered; crate B moved
@@ -465,6 +493,19 @@ export class World {
       lab.add(new THREE.BoxGeometry(0.45, 0.06, 0.32), botMats[1], m4(174.8, D0 + 0.09, 61.85, 0, -0.15, 0));
       lab.add(new THREE.BoxGeometry(0.5, 0.06, 0.35), creamM, m4(174.8, D0 + 0.15, 61.85, 0, 0.35, 0));
       lab.add(new THREE.BoxGeometry(0.45, 0.04, 0.32), creamM, m4(175.35, D0 + 0.15, 61.9, 0, 0, 0.5)); // leaning book
+      // 23b. FLOOR DRESSING, south zone (v3 fix batch 3, items 3+7): the S2a establishing
+      // showed ~45% bare floor planks (z 50-66) with only a crate + bin + books. Two more
+      // low crates + a stool + a coiled hose (3 stacked tori — the ref's rope spool, many
+      // fine lines) fill the zone. All <=0.7 m so no head is ever covered; clear of the
+      // S1a/S2a/S2b/S2c/S3d sightlines (checkpoint §9: floor props sit below the bench
+      // sightline from every south camera).
+      lab.add(boxGeo(V(167.65, D0, 55.65), V(168.35, D0 + 0.7, 56.35), 2), M.wood); // crate C, west
+      lab.add(boxGeo(V(187.7, D0, 57.7), V(188.3, D0 + 0.6, 58.3), 2), M.wood); // crate D, east
+      lab.add(boxGeo(V(182.78, D0, 59.78), V(183.22, D0 + 0.45, 60.22), 2), M.wood); // stool seat
+      for (const [sx, sz] of [[-0.18, -0.18], [0.18, -0.18], [-0.18, 0.18], [0.18, 0.18]] as const)
+        lab.add(boxGeo(V(183 + sx - 0.03, D0, 60 + sz - 0.03), V(183 + sx + 0.03, D0 + 0.45, 60 + sz + 0.03), 2), M.wood); // stool legs
+      for (const [i, y] of [[0, 0.05], [1, 0.15], [2, 0.25]] as const) // coiled hose, 3 stacked tori
+        lab.add(new THREE.TorusGeometry(0.28, 0.05, 8, 24), M.wood, m4(171, D0 + y, 59, -Math.PI / 2, 0, 0));
       // 2. side walls + extended back wall (the lab is a room now, not a field)
       lab.add(boxGeo(V(153.8, D0, 46), V(154.2, D0 + 6, 94), 2), M.wall);
       lab.add(boxGeo(V(205.8, D0, 46), V(206.2, D0 + 6, 94), 2), M.wall);

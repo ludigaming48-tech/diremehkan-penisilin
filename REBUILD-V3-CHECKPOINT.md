@@ -13,7 +13,8 @@ QA v2: `QA-V2-REPORT.md` (final v2 md5 ff63e7e9d509f0755afd87427b4b015a, 45.047.
 - [ ] world.ts: set lab baru (§3.1–21)
 - [ ] story.ts: CAMS + DOF baru (§4)
 - [ ] cast.ts: stage() baru (§5)
-- [ ] tsc NOL error + commit + push
+- [x] tsc NOL error + commit + push — SELESAI 3 Des ~07:00 WIB (tsc 0 error heap 4 GB;
+  commit 4d4fc09; lihat seksi LANJUTAN). Test run dari commit 4d4fc09 sedang jalan.
 - [ ] Test run → lihat stills (hook/establishing/lift + ukur densitas) → perbaiki bila perlu
 - [ ] Full run 10/10 → unduh per chunk → rakit v3 → QA → stok + cek + link
 
@@ -166,6 +167,467 @@ memotong karakter (dihitung + diperbaiki SEBELUM tulis kode; checker 3D ALL OK):
   `~/workspace/youtube-learn/KruScTmPReg/potato-actions/project/node_modules/.bin/tsc`.
   Commit+push hanya setelah tsc 0 error.
 
+## LANJUTAN (pekerja lanjutan, 3 Des ~06:57 WIB — sesi f5d027d5; pendahulu 24d2f1d7 mati restart 06:32)
+### 1. tsc — LOLOS, 0 ERROR (shim berhasil)
+- Run 1: `npx -y -p typescript@5.9.2 tsc --noEmit` → OOM setelah ~11,5 mnt (heap default ~2 GB;
+  FATAL "Ineffective mark-compacts near heap limit"). BUKAN error tipe — batas memori.
+- Run 2: `NODE_OPTIONS=--max-old-space-size=4096 <npx-cache>/typescript@5.9.2/bin/tsc --noEmit`
+  → **TSC_EXIT:0, output kosong = 0 error** (~8,5 mnt). Shim `src/types/r3f-jsx.d.ts`
+  (sudah di-commit 25b44d8) TERVERIFIKASI menyelesaikan `primitive` di kedua namespace.
+  Catatan: tsc TIDAK ada di node_modules proyek (bukan devDep — desain §0 larang ubah
+  package.json); typescript 5.9.2 dipakai dari cache npx `~/.npm/_npx/beefcea1c9c52dce/`.
+  Bila cache npx terhapus, ulangi `npx -y -p typescript@5.9.2 tsc --noEmit` + heap 4 GB.
+- Bridge.tsx diverifikasi ulang BERSIH (hanya komentar + `dispose={null}`; tanpa
+  fx.ink.dispose() manual). React runtime 18.3.1 / @types/react 19.3.0 / fiber 8.18.0.
+### 2. Commit + push
+- `4d4fc09` "Penisilin v3: stills script finds chrome-headless-shell via glob + swangle
+  CPU render" — `scripts/penisilin-stills.mjs` saja (glob chrome + gl swangle, pola
+  render-cpu.mjs yang terbukti). HEAD kini 4d4fc09. File untracked (log v2, assemble-v2.sh,
+  parts.txt, qa-v2/) DIBIARKAN, bukan bagian v3.
+### 3. Temuan still lokal f0 (S1a, pasca-fix-batch-1, 23:30 UTC) — CACAT KOMPOSISI
+- f0.jpg (`out/demo/stills-v3-fix1/f0.jpg`, render lokal pasca-25b44d8): plafon menempati
+  ~55% atas frame (planksHD ungu datar, nyaris tanpa tekstur terbaca); meja utama tampil
+  sebagai kotak gelap raksasa di tengah (~30% bidang datar); Fleming + PRYCE hanya kepala
+  kecil mengintip di atas meja; cawan (88%, 42%) tampak MELAYANG — lengan terangkat tidak
+  terbaca (tipis/gelap, tertutup bidang meja). Geometri solver (kepala 81%, cawan 86%)
+  BENAR secara posisi, tapi komposisi GAGAL maksud desain ("Fleming BESAR di frame").
+  Akar: kamera (172, D0+0.7, 59) terlalu rendah + jauh, menatap ke atas → plafon +
+  muka depan meja mendominasi; tokoh di balik meja hanya kepala yang terlihat.
+### 4. TEST RUN 47000058449 — SUKSES 2m19s (3 Des ~07:0x WIB, dari commit 4d4fc09)
+- `gh workflow run render-penisilin.yml -f mode=test` → job test ✓ 2m19s, job render
+  di-skip (sesuai mode test). Artefak `penisilin-test` = 30 frame (f0–29) di
+  `out/demo/frames-penisilin-test-47000058449/`. Pipeline (npm ci + Chrome + komposisi)
+  TERVERIFIKASI dari commit terbaru. FULL RUN BELUM DI-TRIGGER (hold tetap berlaku).
+- f0/f15/f29 dilihat sendiri: IDENTIK dengan still lokal (render Actions = render lokal).
+  S1a GAGAL komposisi seperti §3: plafon ~48%, kotak meja ~25%, kepala kecil,
+  cawan melayang tanpa lengan terbaca. Caption "BAYANGKAN" benar.
+- DENSITAS S1a (density.py metode restudy, JPEG 1080x1920 test): f0 lap 206,9 / edge
+  1,13% / warna 27.006 / q5 913; f15 206,1 / 1,13% / 28.044 / 981; f29 139,7 / 0,90% /
+  26.911 / 956. Mean lap 184,2 / edge 1,1% / warna 27.320 / q5 950 — EARLY WARNING,
+  jauh dari H1 (350 / 6% / 100rb). (Warna lebih rendah dari still lokal 0.5-scale
+  54.937 — artefak JPEG Actions vs lokal; edge/lap yang mengikat, keduanya sepakat ~1%.)
+### 5. FIX BATCH 2 (3 Des ~07:15 WIB — BELUM commit; tsc + stills 27 framing sedang jalan)
+- Solver proyeksi ditulis ulang (`../work-solver.py`, solver2.py lama hilang saat restart)
+  dan DIVERIFIKASI mereproduksi angka nyata f0 (kepala FLEM 81,5% vs 81% solver lama;
+  PRYCE 53,6% vs 54%). Konvensi three.js lookAt right=cross(fwd,up) terkonfirmasi.
+- S1a → kandidat G (story.ts): cam (173, D0+1.5, 60) look (180, D0+1.9, 71.5) fov 48.
+  Solver: kepala FLEM (63%, 51%) + DADA (63%, 56%, bench-clear +0,30 m — torso kini
+  terlihat, dulu hanya kepala), cawan (68%, 45%) di atas tangan (63%, 48%),
+  PRYCE (31%, 52%) + dada, plafon ~29% (dari ~48%), crate A (34%, 88%) + crate B
+  (59%, 74%) sebagai foreground bawah, bin (96%, 82%) mengintip kanan. Kandidat A/B/C
+  DITOLAK (kamera x 175–177 menggeser PRYCE ke 6–23% + menara keluar); kandidat D
+  DITOLAK (kamera (174,62) duduk DI ATAS crate A); kandidat H DITOLAK (crate A +
+  bin keluar frame). DOF f0 TIDAK berubah (fokus mata Fleming, titik dunia).
+- MENARA CAWAN (189) KELUAR dari S1a (−25%): terbukti mustahil mempertahankan
+  FLEM besar + PRYCE + menara se-frame di 9:16 (bentang 10 m butuh jarak ~22 m).
+  Klaim desain "menara terlihat di S1a" DIBATALKAN; gag tetap hidup di S2a/S10a wide.
+- Plafon: 5 balok kayu (world.ts §22b, x 160/170/180/190/200, 0,35×0,30, y D0+5.69–5.99,
+  z 46–91 — berhenti sebelum jam dinding z 91,7) memecah bidang plafon datar di
+  S1a/S2a/S10a. Muka depan meja TIDAK diubah (kamera baru melihat permukaan meja,
+  bukan muka depannya).
+- Stills lokal 27 framing sedang dirender (`out/demo/stills-v3-fix2/f*.jpg`, scale 0.5,
+  REMOTION_TMP=project/remotion-tmp): f0,80,150,240,300,370,404,425,445,470,520,600,660,
+  720,780,850,950,1040,1100,1190,1220,1300,1390,1450,1560,1700,1795.
+  tsc ulang (heap 4 GB) jalan paralel — commit HANYA setelah tsc 0 error + stills dilihat.
+### 6. HASIL SEMENTARA FIX BATCH 2 (3 Des ~07:25 WIB)
+- tsc ulang (heap 4 GB) MATI di tengah (OOM kill sistem, bukan heap Node — memori VM habis
+  karena tsc + Chrome stills + lane lain jalan bersamaan; oomKills:1). HARUS diulang
+  SENDIRIAN setelah stills selesai (atau heap 3 GB bila memori sempit). JANGAN commit
+  sebelum tsc 0 error.
+- Stills SANGAT LAMBAT lokal: f0 butuh 769 dtk (bundle + Chrome + SwiftShader, load
+  rata-rata mesin 5–18 karena banyak lane render bersamaan). Frame hangat berikutnya
+  diharapkan lebih cepat; bila per-frame tetap >5 mnt, batch 27 frame tidak layak
+  ditunggu penuh — prioritaskan f80/f150/f720/f1220/f1560, sisanya menyusul.
+- RESTART RUNTIME 3 Des ~00:50 UTC (07:50 WIB) MEMBUNUH batch stills di tengah f300:
+  terselamatkan f0/f80/f150/f240 (4/27, semua di disk, diverifikasi); f300 hilang
+  (tidak ada file). Batch DILANJUTKAN 00:57 UTC dengan 23 frame tersisa
+  (300,370,404,425,445,470,520,600,660,720,780,850,950,1040,1100,1190,1220,1300,1390,
+  1450,1560,1700,1795) — log baru /tmp/stills-fix2b.log. Pelajaran: tiap still
+  tersimpan langsung ke disk begitu selesai, jadi progres tidak hilang total.
+- EDQUOT CRASH 3 Des ~01:13 UTC: batch lanjutan MATI di f370 — `Error: Unknown system
+  error -122, open '.../f370.jpg'` (EDQUOT saat write). Disk /home 32G bebas (79%),
+  write-test ke direktori yang sama 01:13 BERHASIL — EDQUOT TRANSIEN (beban mesin
+  load 19–25 saat itu), bukan disk penuh. Batch DILANJUTKAN lagi 01:13 UTC dengan
+  22 frame tersisa (370,404,425,445,470,520,600,660,720,780,850,950,1040,1100,1190,
+  1220,1300,1390,1450,1560,1700,1795) — log /tmp/stills-fix2c.log. Terselamatkan
+  5/27 (f0/f80/f150/f240/f300). Bila EDQUOT berulang: jeda sampai load turun, lalu
+  resume — jangan hapus file lain untuk "membebaskan ruang" (ruang bukan masalahnya).
+- RESTART RUNTIME #2 3 Des ~01:39 UTC (08:39 WIB) MEMBUNUH batch #4 (SIGTERM) saat
+  render f520: terselamatkan 10/27 (f0/f80/f150/f240/f300/f370/f404/f425/f445/f470 —
+  f470 mendarat tepat sebelum kill). /tmp TERHAPUS restart ini (log fix2d hilang;
+  timing f470 tak tercatat — f425 139,5 dtk + f445 138,6 dtk tercatat sebelum
+  restart). Batch DILANJUTKAN 01:39 UTC dengan 17 frame tersisa
+  (520,600,660,720,780,850,950,1040,1100,1190,1220,1300,1390,1450,1560,1700,1795)
+  — log kini di WORKSPACE (`out/demo/stills-fix2e.log`), bukan /tmp.
+- EDQUOT KEEMPAT 3 Des ~02:05 UTC: batch #5 MATI di f1190 — `EDQUOT open
+  '.../f1190.jpg'`. Terselamatkan 19/27. Sisa 8 frame: 1190 (S8b), 1220 (S9a),
+  1300 (S9b), 1390 (S9c), 1450 (S10a), 1560 (S10b), 1700 (S10c), 1795 (S10d)
+  — SELURUH klimaks S9+S10 belum terlihat. Probe 100 MB sebelum prune hanya
+  menulis 8,7 MB — headroom ~8 MB; SETELAH hapus bundle basi batch #5 (88VW33,
+  49 MB), probe 100 MB BERHASIL. Headroom BERFLUKTUASI (burst lane lain).
+- EDQUOT KEENAM 3 Des ~02:13 UTC: batch #7 (8 frame) MATI di f1300 — `EDQUOT
+  mkdir '.../remotion-v4.0.545-assetsegi42al2d4/remotion-complex-filter'`
+  (mkdir temp Remotion). Terselamatkan 21/27 (f1190 144,9 dtk + f1220 90,4 dtk
+  mendarat). Sisa 6 frame: 1300 (S9b), 1390 (S9c), 1450 (S10a), 1560 (S10b),
+  1700 (S10c), 1795 (S10d). Prune bundle batch #7 (wkNmZs, 49 MB) → probe
+  100 MB OK. Batch DILANJUTKAN 02:20 UTC dengan 6 frame tersisa (log
+  `out/demo/stills-fix2h.log`). CATATAN: script stills mem-bundle ULANG tiap
+  run (penisilin-stills.mjs: `bundle()` tanpa reuse) — tiap crash = 49 MB
+  bundle baru. Bila batch #8 crash lagi, buat varian reuse-bundle (env
+  REUSE_BUNDLE) sebelum resume berikutnya.
+- KOREKSI SKALA EDGE LANE LAIN (MEMORY.md 3 Des ~08:40 WIB, AL firsthand):
+  measure2.py (Karet-ban/Piramida) pakai central-difference — angka edge-nya 5–15×
+  LEBIH RENDAH dari metode BEKU; hook Karet-ban benar 3,86% (bukan 0,64%).
+  **TIDAK BERDAMPAK ke lane ini — TERVERIFIKASI: `scripts/density.py` pakai
+  `scipy.ndimage.sobel` asli (baris 44–45, T=120) + mereproduksi TEPAT angka
+  restudy §4.1 (v2 master lap 210,0 / edge 1,90% / warna 58.521) + angka ref kami
+  (Race S1 7,48%) konsisten dengan restudy ref-mean 8,09%.** Target H1 edge ≥6%
+  tetap pada skala Sobel asli. Cross-check langsung vs restudy measure_texture.py
+  TERTUNDA (restart membunuh perintahnya — ulangi bila sempat; dua bukti di atas
+  sudah cukup).
+  DIAGNOSIS DIPERBAIKI: /home/hatch = btrfs (subvol, compress zstd) — EDQUOT di
+  btrfs = batas qgroup subvolume, BUKAN ruang device (df 32G bebas menyesatkan).
+  Probe 01:14: write 200 MB ke ~/workspace BERHASIL — headroom ≥200 MB saat itu;
+  jadi EDQUOT 01:13 TRANSIEN (burst lane lain memenuhi qgroup sesaat, lalu bebas).
+  Perbaikan: prune 4 bundle webpack basi (49 MB × 4) + 1 bundle parsial + profil
+  puppeteer di remotion-tmp (~198 MB, regenerable) → remotion-tmp 0 byte. Batch
+  ke-4 DILANJUTKAN 01:14 UTC (22 frame tersisa, log /tmp/stills-fix2d.log).
+  Protokol bila EDQUOT berulang: (1) probe write 200 MB; (2) prune bundle basi;
+  (3) resume — jangan hapus hasil lane lain.
+- f0 BARU (S1a kandidat G) DILIHAT SENDIRI — LOLOS BERSYARAT: plafon ~30% (dari ~48%)
+  + 5 balok TERBACA jelas menyilang; permukaan meja oranye terlihat (bukan kotak gelap);
+  Fleming kepala + DADA BIRU terlihat di atas meja + lengan tipis naik ke cawan
+  (68%, 45%); PRYCE tertawa (31%, 52%); jendela putih terang di tepi kanan (aksen
+  kontras bagus); peti foreground oranye di bawah. SISA: hero masih kecil (~5% tinggi
+  kepala); lengan sangat tipis (cawan nyaris melayang di skala 0.5 — cek skala 1.0
+  nanti); peti foreground besar + sangat oranye, bersaing dengan hero.
+- f80 BARU (S1b face CU) DILIHAT SENDIRI — LOLOS (wajah + ekspresi): wajah Fleming RAKSASA
+  (~70% lebar frame, >>target 20%), ekspresi nervous TERBACA (alis miring khawatir + mulut
+  berombak + kacamata), caption "HAMPIR" benar. SISA: framing SANGAT ketat (dagu/bahu
+  terpotong bawah, kepala mulai y~47%); latar atas ~35% = bata ungu datar + jendela PUTIH
+  polos (blown-out, tanpa detail) — latar CU tipis vs referensi (lihat tabel side-by-side).
+  Densitas f80 (0.5-scale): lap 538,1 / edge 3,96% / warna 15.280 / q5 837 — lap tinggi
+  (garis outline wajah kuat) tapi warna SANGAT rendah (3 permukaan datar: kulit/bata/putih).
+- DENSITAS f0 baru (0.5-scale, proxy — lap/edge sedikit panas vs full-res): lap ~428 /
+  edge ~2,4% / warna ~25.041 / q5 ~1.391 vs f0 lama lap 394 / edge 1,82% / warna 12.959
+  / q5 970. Arah BENAR (edge +31%, warna +93%) tapi MASIH JAUH dari H1 6% — plafon +
+  dinding + meja tetap bidang besar kontras rendah. Gate pengikat tetap master full-res.
+### 7. TABEL PERBANDINGAN SIDE-BY-SIDE (perintah L 07:32 — WAJIB sebelum stills dikirim ke parent)
+Metode: frame referensi diekstrak ffmpeg dari `shorts-study-20261202/<id>/video.mp4`
+(PNG 1080×1920); densitas diukur dengan `scripts/density.py` yang SAMA untuk keduanya.
+CAVEAT UKUR: stills kami skala 0.5 (540×960 JPEG) vs referensi full-res PNG — downscale
+sedikit MENAIKKAN lap/edge terukur dan MENURUNKAN warna; selisih edge/warna sebesar ini
+(3× / 7×) TIDAK bisa dijelaskan skala saja. Angka referensi di bawah = frame tunggal itu
+(bukan mean 5-frame restudy). Ref frames: `../ref-frames/` (race-S1-t4.5.png,
+gascap-2-t2.0.png). Verdict: SAMAKAN / MENDEKATI / JAUH.
+| Still | Pasangan referensi | Densitas kami vs referensi (lap / edge% / warna / q5) | Palet | Kedalaman 3 lapis | Aksi | Verdict |
+|---|---|---|---|---|---|---|
+| S1a f0 (hook low wide) | Race S1 t=4,5 (low wide garasi, hero berlutut + rival tertawa) | 428 / 2,30% / 25.040 / 1.391 vs 322 / 7,48% / 191.194 / 5.138 | JAUH: kami ungu+oranye 2 keluarga datar; ref krem hangat + merah + kuning + biru + hijau, tiap permukaan beda warna | YA (peti fg / hero+meja mg / dinding+rak bg) tapi fg peti = kotak oranye datar vs ref gulungan tali beratus garis | YA (Fleming angkat cawan + PRYCE tertawa) tapi lengan setipis rambut + **cawan MELAYANG 1,02 m di atas tangan** (solver: cawan (68,2%, 45,1%) vs tangan (68,9%, 53,9%)) — sama akar dengan S2c, perbaiki rumus #11 | **JAUH** |
+| S1b f80 (face CU nervous) | Gas Cap #2 t=2,0 (CU kakek + nozzle, wajah besar) — dipilih atas Fuel Truck S1 karena S1 Fuel Truck = wide pose, BUKAN CU wajah | 538 / 3,96% / 15.280 / 837 vs 248 / 7,54% / 101.392 / 3.377 | MENDEKATI (wajah): kulit + kacamata terbaca; JAUH (latar): bata ungu datar + jendela putih polos vs ref mobil merah + papan STAR GAS + pompa biru | YA (wajah fg / bahu mg / dinding+jendela bg) tapi bg 2 bidang datar | YA (menatap jijik, nervous terbaca) | **MENDEKATI** |
+| S2a f150 (establishing lab) | Gas Cap #13 t=30 (wide establishing forecourt, kerumunan menonton) | 389 / 3,51% / 13.425 / 701 vs 252 / 7,94% / 176.891 / 5.866 | JAUH: kami cokelat/ungu monokrom (lantai papan 45% frame); ref merah + kuning + biru + hijau, etalase toko = ratusan sel warna | TIDAK PENUH: fg lantai kosong, mg meja = pita gelap kosong, bg dinding+jendela (jendela putih polos); 3 lapis ada tapi 2 lapis kosong | TIDAK (Fleming hanya kepala kecil di tepi kiri, fungsi orientasi saja — diterima sebagai establishing, tapi frame tetap kosong) | **JAUH** |
+| S2b f240 (walk-in MS) | Cannonballs #6 t=12 (3 bajak laut di dek, kamera mundur) | 426 / 3,94% / 16.147 / 822 vs 1.475 / 11,10% / 182.664 / 5.204 | JAUH: kami cokelat/ungu datar; ref langit biru + laut + pilar batu + tong berurat + kostum garis merah/biru — warna per permukaan | TIDAK: fg lantai kosong, mg = 2 kepala kecil di atas pita meja gelap, bg dinding; ref: 3 lapis penuh (tong/meriam fg, bajak laut mg, kapal/laut/pilar bg) | TIDAK (dalam 1 still: hanya kepala, kaki tersembunyi meja — jalan TIDAK terbaca; butuh strip f200/f240/f280 atau video untuk membuktikan lintasan 14%→76%) | **JAUH** |
+| S2c f300 (lift MS, f300 = u≈0,09 dari lift) | Gas Cap #2 t=2,0 (CU kakek pegang nozzle) — SUBSTITUSI: §0.6 tak memasangkan S2c; ini pasangan terdekat "karakter mengangkat objek ke kamera" (MS bukan CU) | 568 / 4,49% / 31.514 / 1.555 vs 248 / 7,54% / 101.392 / 3.377 | JAUH: kami ungu gelap (meja 45% frame) + bata krem + jendela putih; ref kulit hangat + mobil merah + pompa biru + kemeja garis | SEBAGIAN: langit-langit+balok + rak dinding + jendela bg ada; meja atas fg datar gelap 45% frame, hanya label + 2 cawan kecil | SEBAGIAN — lift TERBACA (lengan terangkat + cawan di atas) TAPI **cawan MELAYANG 1,02 m di atas tangan** (cawan (73,5%, 35,5%) vs tangan (74,6%, 52,6%) — solver; rumus lama y D0+2,45, tangan di D0+1,43) — klaim fix batch 1 "cawan di tangan" SALAH (tangan dikira D0+2,1) | **JAUH** |
+| S3a f370 (ejectan 3-shot) | Race S6 t=25,7 (CU gag: pisau di ban + sandwich, tribun penuh) | 451 / 4,37% / 23.362 / 1.137 vs 682 / 13,81% / 180.826 / 5.238 | JAUH: kami ungu/cokelat datar; ref langit biru + tribun ratusan wajah + merah/oranye/biru — warna per zona | SEBAGIAN: langit-langit+balok + rak + jendela bg ada; meja atas fg 45% datar gelap, lantai 35% papan kosong; 3 lapis ada tapi 2 lapis kosong | SEBAGIAN — senyum ejekan rekan terbaca (kecil, kepala ~6% tinggi frame); profil Fleming TIDAK terbaca jelas di skala 0,5 (tampak depan, mata terpejam) — VERIFIKASI skala 1,0; ini setup lemparan, gag-nya di S3b | **JAUH** |
+| S3b f404 (wind-up lemparan, pose=0,5) | Gas Cap #16 t=33,5 (kereta belanja menghantam bemper mobil merah) | 334 / 3,32% / 26.924 / 1.353 vs 263 / 8,67% / 230.740 / 6.545 | JAUH: kami ungu/cokelat datar; ref mobil merah besar + pompa biru + pohon hijau + karakter berkostum — warna per zona | TIDAK: hanya 1 kepala + cawan melayang di atas meja datar 50% frame; lantai/botol gelap — 3 lapis ada tapi kosong | **TIDAK — VERIFIKASI CHECKPOINT GAGAL: tangan COL1 TIDAK mencapai cawan.** Cawan di (176,7, D0+1,95) tetap; tangan push (target [170,500] = D0+1,03) berjarak 0,92 m vertikal — bahkan di pose=1 takkan bersentuhan. Lengan push TIDAK terbaca (gelap-di-atas-gelap). Fleming (−13%) + COL2 (−143%) DI LUAR FRAME (sengaja: solo cut-in COL1 — tapi isinya hanya kepala + cakram melayang) | **JAUH** |
+| S3c f425 (cawan terbang, u=0,52) | Race S6 t=25,7 (CU gag: pisau di ban + sandwich, tribun penuh) | 382 / 2,61% / 20.051 / 902 vs 682 / 13,81% / 180.826 / 5.238 | JAUH: kami dinding abu datar + meja ungu datar; ref langit biru + tribun + merah/oranye — warna per zona | TIDAK: hanya cawan besar + dinding + meja kosong; tidak ada pelempar/target | SEBAGIAN — cawan TERBACA (cakram besar + noda hijau) TAPI terbang TIDAK terbaca di still (tanpa pelempar, tanpa target, tanpa jejak gerak — tampak seperti foto produk); kamera tracking menaruh cawan tepat di tengah (50%, 50%), bin (479%) + Fleming (−428%) + COL1 (−165%) SEMUA di luar frame | **JAUH** |
+| S3d f445 (clang di tong, burst f445) | Gas Cap #16 t=33,5 (kereta belanja menghantam bemper) | 462 / 4,96% / 24.841 / 1.178 vs 263 / 8,67% / 230.740 / 6.545 | JAUH: kami ungu/cokelat datar + jendela putih polos; ref mobil merah + pompa biru + hijau — warna per zona | SEBAGIAN: peti fg / meja+tokoh mg / dinding+jendela bg — 3 lapis ADA tapi fg peti = balok gelap datar, meja pita gelap kosong | YA (SEBAGIAN BESAR) — dentang TERBACA: burst bintang di atas tong + kertas berserakan + 2 rekan tertawa + Fleming bertahan; tapi kepala ~5% (kecil) + burst melayang sedikit di atas mulut tong | **JAUH** (aksi terbaca; densitas/palet yang gagal) |
+| S4a f470 (standoff sebelum reach; reach baru f493+) | Spiral #13 t=35 (CU kabin: tangan di tuas rem, lokomotif kuningan) | 386 / 4,00% / 16.396 / 911 vs 367 / 7,80% / 167.880 / 4.459 | JAUH: kami abu/ungu datar + jendela putih polos; ref kuningan + baja + langit biru + salju — warna + material per permukaan | TIDAK PENUH: langit-langit+balok + dinding+jendela bg ada; meja pita gelap + lantai papan kosong | TIDAK (belum ada aksi di f470 — 3 kepala stern diam; reach/jangkauan baru f493+, dinilai di f520) + **CACAT FRAMING: COL1 (176,8) TERPOTONG setengah di tepi kanan (95%)** — koreksi atribusi solver: bukan COL2 (kamera utara: x kecil = kanan layar) | **JAUH** |
+| S4b f520 (cawan dijulur; grin baru f523+) | Spiral #13 t=35 (CU kabin: tangan di tuas rem) | 428 / 3,92% / 24.030 / 1.171 vs 367 / 7,80% / 167.880 / 4.459 | JAUH: kami ungu/abu datar + jendela putih polos; ref kuningan + baja berpaku + langit biru | TIDAK: hanya cawan raksasa + Fleming + dinding + meja kosong; tidak ada rekan/target | **TIDAK — cawan MELAYANG: cawan raksasa (46%W) di kiri (~22%, 38%), tangan terangkat Fleming ke kanan-atas DI LUAR FRAME; tidak ada tangan di dekat cawan.** "Dijulurkan" tidak terbaca — cawan dan tokoh terbaca sebagai 2 objek terpisah. (Juga: f520 masih stern — grin baru f523; frame still S4b untuk re-render = f530) | **JAUH** |
+| S5a f600 (lean-over mikroskop, push 0,55) | Spiral #13 t=35 (CU kabin: tangan di tuas rem) | 273 / 2,36% / 22.030 / 1.044 vs 367 / 7,80% / 167.880 / 4.459 | JAUH: kami abu/ungu datar; ref kuningan + baja + biru/salju — warna + material | TIDAK: meja 55% datar kosong mendominasi; dinding rak + jendela terpotong | **TIDAK — STAGING TERBALIK: mikroskop (world.ts:513, x≈187, z≈72) di tepi kiri (4%), Fleming (184,5) 2,5 m di BARAT-nya menghadap BARAT (mirror:false = screen-right) — MEMBELAKANGI mikroskop; tangan push hanya 0,48 m ke depan, 80% jauhnya dari mikroskop. "Membungkuk di atas mikroskop" mustahil dari 2,5 m.** Spark (46%, 28%) melayang tanpa sumber. Caption absen = BENAR (wordAt(20,0)=null — celah antar-kata 19,80–20,13; "PENASARAN" 19,28–19,68, "KENAPA" 20,16–20,34) | **JAUH** |
+| S5b f660 (CU grin 3/4; ring sudah lewat f642–655) | Gas Cap #2 t=2,0 (CU kakek + nozzle) — SUBSTITUSI: S5b = face CU (bukan instrument CU seperti S5a); pasangan §0.6 Spiral #13 kurang cocok | 389 / 4,41% / 25.293 / 1.079 vs 248 / 7,54% / 101.392 / 3.377 | JAUH: kami kulit + biru + ungu datar (3 permukaan); ref kulit + kemeja garis + mobil merah + pompa biru + papan STAR GAS | SEBAGIAN: wajah besar + torso mg ada; bg = meja datar 40% (bukan dinding/rak/pompa) | YA — grin TERBACA JELAS (mulut senyum lebar + mata bahagia tertutup + kacamata; ekspresi terbaik sejauh ini) TAPI framing cacat: kepala TERPOTONG tepi atas, label "UM" (PENICILLIUM) terpotong di kiri-bawah mengganggu; caption absen = BENAR (wordAt(22,0)=null — celah 21,96–22,27; "SEMUA" s.d. 21,84, "MEMBENTUK" 22,30+) | **JAUH** (aksi/ekspresi LOLOS; framing + densitas + palet gagal) |
+| S6a f720 (ECU cawan top-down; S6A_HAND=false) | Race S9 t=37,5 (ECU roda: ban + mur emas + suspensi) | 185 / 2,43% / 9.569 / 515 vs 230 / 6,91% / 103.267 / 3.220 | JAUH: kami 3 warna saja (ungu + krem + hijau); ref biru/merah/kuning/abu + aspal berbutir — warna + material per permukaan | TIDAK: hanya cawan + label di atas meja ungu datar 70% frame; tidak ada konteks lab | YA (pengecualian H3(b) VALID) — **label "PENICILLIUM" TERBACA JELAS** (hijau serif di kartu krem, ~55% lebar); koloni jamur hijau terbaca sebagai bukti sains; TAPI frame sangat kosong (warna 9.569 = terendah sejauh ini) | **JAUH** (bukti sains LOLOS; densitas/palet gagal) |
+| S6b f780 (grin "penisilin", pasca-burst) | Race S11 t=43,1 (driver menengok kaget; mobil biru + tribun) | 292 / 2,27% / 22.833 / 1.098 vs 474 / 12,14% / 202.133 / 5.934 | JAUH: kami abu/ungu datar; ref biru + merah + hijau + langit — warna per zona | SEBAGIAN: label+cawan mg-kiri + dinding rak bg ada; meja 55% datar kosong | YA (SEBAGIAN) — grin TERBACA (senyum + mata bahagia) TAPI kepala hanya ~8% tinggi frame di tepi kanan (83%) — momen penamaan seharusnya CU; kamera membidik tengah meja, bukan Fleming | **JAUH** (aksi LOLOS; framing + densitas gagal) |
+| S6c f850 (dazed low-angle + debu) | Gas Cap #27 t=58 (ECU bensin menyembur; tetes + genangan + keluarga) | 648 / 3,94% / 18.615 / 1.014 vs 193 / 6,98% / 159.166 / 5.185 | JAUH: kami abu/ungu datar; ref merah + kuning + hijau + biru — warna per zona (lap kami LEBIH TINGGI dari ref — papan langit-langit memberi energi lap, bukan detail) | SEBAGIAN: langit-langit+balok + dinding rak + label/cawan mg ada; langit-langit 40% papan datar | YA (SEBAGIAN) — dazed TERBACA (mata spiral + mulut gelombang + kepala tertunduk 14°) + label PENICILLIUM besar; TAPI debu TIDAK terbaca sebagai debu — 3 gumpal putih besar (~8%) tanpa sumber cahaya terlihat (tampak seperti bokeh/awan); ref: tetesan kecil-banyak + nozzle + genangan sebagai sumber | **JAUH** (aksi LOLOS; efek debu + densitas gagal) |
+| S7a f950 (Florey+Chain di meja B) | Fuel Truck S5 t=23 (CU tanker "BIG BASIN FUEL" + pipa; sendok teh di detik lain) — CATATAN: frame ini tanpa tokoh (tangan/sendok di detik lain S5); pasangan dinilai dari objek-kerja | 515 / 3,84% / 18.026 / 976 vs 755 / 16,28% / 81.268 / 7.859 | JAUH: kami abu/ungu datar; ref kuning/biru/merah + bunting warna-warni — warna per permukaan | TIDAK: 2 kepala di tepi (8% + 95%) + meja/lantai kosong di tengah; tidak ada fg | TIDAK — "takeover" TIDAK terbaca: 2 kepala kecil di ujung frame yang berlawanan, meja kosong di antaranya; **labu MELAYANG 0,56 m di atas meja** (pusat D0+1,9, dasar D0+1,6 vs meja D0+1,04) + miring; ref: objek-kerja (tanker) BESAR + sentral + detail | **JAUH** |
+| S7b f1040 (takeover CU + burst) | Fuel Truck S5 t=23 (CU tanker + pipa) | 514 / 3,25% / 21.249 / 1.104 vs 755 / 16,28% / 81.268 / 7.859 | JAUH: kami abu/ungu datar; ref kuning/biru/merah + bunting | SEBAGIAN: 2 kepala + dinding rak bg ada; meja 45% datar kosong | SEBAGIAN — 2 kepala grin TERBACA (lebih besar, ~10%) TAPI di tepi (solver: Chain 15% + Florey 85% — catatan: solver menaruh FLOREY kanan/CHAIN kiri; identifikasi visual saya sebelumnya terbalik); **labu MELAYANG di atas kepala Chain** (solver (9%, 46%) — di tepi kiri atas); burst "takeover" (50%, 39%) melayang tinggi tanpa jangkar (di atas meja kosong) | **JAUH** |
+| S8a f1100 (Florey angkat labu; burst sudah lewat f1065–1089) | Cannonballs #23 t=58 (katrol angkat bola 1000 lbs; kapten pegang tali) | 383 / 2,59% / 13.226 / 857 vs 1.120 / 5,75% / 101.878 / 3.303 | JAUH: kami abu/ungu datar; ref biru langit + laut + rumput hijau + kayu — warna per zona | TIDAK: 2 kepala kecil di tepi + meja/lantai kosong; tidak ada fg | **TIDAK — labu MELAYANG 1,07 m di atas tangan Florey** (labu (161,2, D0+2,5), tangan D0+1,43 — rumus #11) + **TERPOTONG tepi atas**; tangan tidak terlihat di dekat labu; "mengangkat" tidak terbaca (ref: bola tergantung di tali + kapten MEMEGANG tali + katrol di atas — rantai sebab-akibat lengkap). Burst tidak terlihat (f1100 di luar jendela burst) | **JAUH** |
+| S8b f1190 (wide "cukup untuk D-Day") | Race S1 t=4,5 (low wide garasi, hero + rival + peralatan) | 388 / 3,38% / 14.630 / 762 vs 322 / 7,48% / 191.194 / 5.138 | JAUH: kami abu/ungu datar; ref krem + merah + kuning + biru + hijau per permukaan | SEBAGIAN: langit-langit+balok + dinding + meja + lantai ada; lantai 40% papan kosong, meja pita tipis | TIDAK — "skala produksi" TIDAK terbaca: 2 kepala kecil (~4%) + 1 labu melayang di lab kosong; tidak ada deretan labu/cawan (kuantitas = inti beat "cukup untuk pasukan") | **JAUH** |
+| S9a f1220 (cawan ke cahaya jendela) | Spiral #16 t=45 (ECU roda baja di rel salju; senja ungu) | 586 / 3,67% / 21.537 / 1.141 vs 228 / 3,87% / 84.585 / 1.866 | MENDEKATI (edge): kami 3,67% vs ref 3,87% — HAMPIR SAMA (ref ECU salju sendiri di bawah 6%); TAPI warna JAUH (21,5rb vs 84,6rb — ref salju biru/ungu/merah-muda + roda hitam/merah) | YA (langit-langit+balok fg-atas / Fleming+cawan mg / dinding+jendela bg) — 3 lapis ADA | YA — **headTilt −12 TERBACA SEBAGAI MENENGADAH (JAWABAN VERIFIKASI: PERTAHANKAN, JANGAN flip ke +12)**: kepala miring ke arah cawan + mata menengadah + pupil ke kanan (look=+1) ke arah cawan; cawan DI DALAM jendela (backlit ✓) + grin; TAPI cawan MELAYANG ~1 m di atas tangan (rumus #11) + langit-langit 40% papan datar | **MENDEKATI** (aksi + komposisi LOLOS; cawan melayang + warna + langit-langit yang gagal) |
+| S9b f1300 (hold-dish CU; burst sudah lewat f1249–1266) | Race S9 t=37,5 (ECU roda: ban + mur emas) — angka ref dari ukur S6a (file terhapus saat prune, diukur ulang bila perlu) | 604 / 4,45% / 25.805 / 1.197 vs 230 / 6,91% / 103.267 / 3.220 | JAUH: kami kulit + biru + ungu datar; ref biru/merah/kuning + aspal — warna per zona (lap kami LEBIH TINGGI — garis wajah + cincin cawan) | SEBAGIAN: wajah besar + cawan besar mg; bg = dinding bata + jendela (kosong, tanpa rak/prop) | YA (SEBAGIAN BESAR) — wajah grin BESAR (~25%) + cawan BESAR (~25%) di bawahnya; asosiasi "Fleming mempersembahkan cawan" TERBACA; TAPI cawan TIDAK DI TANGAN (tidak ada tangan terlihat — batas kit front-view, diterima desain; cawan di (22%, 75%) sesuai rancangan). Caption "PEMBUNUH" menyentuh tepi cawan | **MENDEKATI** (aksi + komposisi LOLOS; warna + bg kosong yang gagal) |
+| S9c f1390 (grup Oxford + ring "bening" baru mulai f1389) | Gas Cap #28 t=60 (wide lot: mobil merah + clerk + keluarga + kerucut) | 423 / 4,20% / 17.294 / 933 vs 282 / 10,63% / 247.768 / 6.357 | JAUH: kami abu/ungu datar; ref merah + hijau + kuning + biru — warna per zona | SEBAGIAN: 3 kepala + label/cawan mg + dinding+jendela bg ada; meja 30% + lantai 30% kosong | YA — 3 kepala grin TERBACA (Chain/Fleming/Florey, ~7%, merata); TAPI ring "bening" BELUM terlihat (f1390 = awal jendela ring u≈0,03) — frame L-set pakai f1395 (tengah ring); beat "zona bening" belum terbukti dari still ini | **JAUH** (grup LOLOS; densitas + ring belum terlihat) |
+| S10a f1450 (golden wide twist; kata "1942") | Gas Cap #28 t=60 (wide lot: mobil + clerk + keluarga) | 215 / 0,98% / 9.932 / 837 vs 282 / 10,63% / 247.768 / 6.357 | JAUH: kami ungu-dingin datar; ref merah + hijau + kuning + biru + rumah — warna per zona | TIDAK: langit-langit 30% + lantai 40% + meja tipis — 3 lapis ada tapi 2 lapis kosong/datar | SEBAGIAN — 4 kepala TERBACA (semua ~4–5%, ekspresi: Fleming senyum + Pryce cemas) TAPI terlalu kecil untuk wide twist; "golden" TIDAK terasa (dominan ungu-dingin, bukan hangat — light S10 = golden per story.ts:80, tapi langit-langit ungu-abu mendominasi). Caption "1942" BENAR sebagai caption biasa (kartu besar HANYA untuk kata "1928" — Bridge.tsx:120) | **JAUH** (edge 0,98% = terendah; grup kecil + palet dingin) |
+| S10b f1560 (labu tinggi + burst "200") | Cannonballs #16 t=40 (kapten angkat bola carcass; glint kecil di bola) | 413 / 2,19% / 19.027 / 1.229 vs 410 / 5,27% / 90.320 / 2.233 | JAUH: kami abu/ungu datar; ref ungu senja + merah + kayu + laut — warna per zona (lap HAMPIR SAMA 413 vs 410) | SEBAGIAN: Fleming + Chain + label/cawan mg + dinding bg ada; meja 45% datar kosong | YA (SEBAGIAN BESAR) — Fleming LAUGH + lengan terangkat + labu BESAR + burst TERBACA sebagai momen twist; TAPI **labu MELAYANG ~1 m di atas tangan** (rumus #11) — ref: bola DI TANGAN kapten (gagang terlihat) + glint KECIL di bola (bukan starburst besar). OBSERVASI §8: ref mendukung glint (kecil, di objek) atas starburst besar — TIDAK flip sebelum §8 final. Florey + Pryce di luar frame (MS Fleming by design) | **JAUH** (aksi LOLOS; labu melayang + warna gagal) |
+| S10c f1700 (rival CU; bowed dari f1700) | Race S11 t=43,1 (driver menengok kaget) — angka ref dari ukur S6b | 581 / 3,68% / 28.042 / 1.176 vs 474 / 12,14% / 202.133 / 5.934 | JAUH: kami kulit + merah + abu datar (3 permukaan); ref biru + merah + hijau + langit — warna per zona | SEBAGIAN: wajah raksasa + torso mg; bg = dinding bata + rak (tipis, tanpa langit/langit) | YA — **"menelan ejekan" TERBACA SEMPURNA**: wajah Pryce ~90% lebar + alis miring + mulut gelombang + TETES KERINGAT di pelipis + kepala tertunduk (headTilt 10 ✓); TAPI kepala kedua mengintip terpotong di tepi kiri (~15% — solver: CHAIN (182, 72) di (21,7%) — distraksi); caption "SEJARAH" menutupi mulut (bawah-tengah — format caption kinetik; mulut masih terbaca di sekitarnya) | **MENDEKATI** (aksi/ekspresi LOLOS — terbaik ke-3; warna + kepala pengintip yang gagal) |
+| S10d f1795 (grup akhir; kata terakhir "EJEKANNYA") | Gas Cap #12 t=26 (kakek + kerumunan bertaruh; full body) | 426 / 2,02% / 15.363 / 1.148 vs 270 / 8,50% / 131.662 / 4.042 | JAUH: kami abu/ungu datar; ref kuning polkadot + merah + biru + STAR GAS — warna + kostum per tokoh | SEBAGIAN: 4 kepala + label/cawan mg + dinding+jendela bg ada; meja 30% + lantai 30% kosong; peti fg-kanan | YA — tableau akhir TERBACA: 3 senyum (Chain/Fleming/Florey) + 1 Pryce cemas tertunduk (callback "hanya bisa menelan ejekannya" ✓); TAPI kepala hanya ~6% (tanpa badan — ref full body); komposisi 4 kepala merata | **JAUH** (grup LOLOS; densitas + kepala kecil) |
+- Perbaikan untuk S1a (JAUH) — FIX BATCH 3 (BELUM diterapkan; tunggu semua stills batch
+  selesai supaya satu commit): (1) dinding 2-nada: band ubin krem + wainscot merah-cokelat
+  di dinding belakang bawah (cermin kabinet merah + dinding krem/merah/biru ref);
+  (2) kabinet merah berlaci di dinding belakang (cermin toolbox merah ref);
+  (3) selang melingkar (3 torus bertumpuk) di lantai dekat peti — cermin gulungan tali ref,
+  garis halus banyak; (4) balok plafon arah-x (silang) + item kecil di tepi depan meja
+  (z 67,5–68,5, tinggi ≤0,2 m, jauh dari x tokoh) supaya permukaan meja tidak oranye datar;
+  (5) CACAT SISA (tidak bisa diperbaiki — toon.ts terlarang): lengan wave kit setipis rambut.
+  (6) DITOLAK solver (§9): reframe S2a (ratakan/rapatkan kamera) TIDAK EFEKTIF
+  (dinding +2,7% saja; meja keluar tepi) — kamera S2a TETAP. (7) Dressing lantai
+  zona kosong z 52–64 (peti tambahan + selang melingkar + bangku). (8) Jendela:
+  panel kaca putih polos → biru langit pucat #bcd8e8 (tetap terang sebagai
+  sumber cahaya; S9a verifikasi ulang — backlit harus tetap terbaca).
+- Perbaikan untuk S1b (MENDEKATI): latar CU tipis — opsional, JANGAN geser kamera (wajah
+  sudah pas); bila sempat, tambah 1 dressing di garis pandang S1b (mis. rak botol kecil di
+  dinding belakang dalam frame fov 30) — putuskan setelah lihat semua CU lain.
+- Perbaikan untuk S2b (JAUH) — TAMBAH ke FIX BATCH 3: (9) walk-in tidak terbaca dari 1 still
+  (hanya kepala; kaki tersembunyi meja). Dua opsi — (9a) kamera S2b high-angle (kandidat
+  cam (177, D0+3.2, 58) look (182.5, D0+1.0, 71.5) fov 54: kaki terlihat melewati meja,
+  bench-clear kaki +0,29 m — VERIFIKASI solver dulu, awasi kontinuitas cut S2b→S2c);
+  (9b) bila high-angle merusak cut, pisahkan PRYCE ke z=73,5 (di belakang garis jalan)
+  supaya kepala tidak bertabrakan + verifikasi jalan lewat strip f200/f240/f280
+  (posisi kepala 14%→46%→76% = lintasan penuh, dibuktikan di gerak, bukan 1 still).
+  (10) S2a: Fleming (186) di LUAR frame kiri (−4,9% solver) — hanya PRYCE yang terlihat.
+  Perbaiki posisi idle S2 Fleming: bila tetap 186, S2a tanpa hero (CACAT); opsi: idle
+  di (183, 71.5) selama f114–200 lalu march 183→179,7 (jarak jalan menyusut 6,3→3,3 m —
+  lintasan tetap terbaca di S2b 14%→76%?) — PUTUSKAN dengan solver + stills S2a/S2b baru.
+  Catatan: angka solver S2b PRYCE (57,7%) vs still (~38%) selisih ~10–20% — kemungkinan
+  efek pushK dolly f200→f240 + lebar kepala; bukan blokir, tapi angka solver untuk S2b
+  dibaca ±10%.
+- HASIL SOLVER LANJUTAN (3 Des ~07:55 WIB — keputusan fix batch 3):
+  - S2a level candidate (cam y 3.2→2.0): TIDAK EFEKTIF — dinding naik cuma ~2,7%,
+    lantai tetap dominan (lantai-dekat 76%→70%). S2a closer candidate (174, D0+2.6, 56):
+    DITOLAK — meja keluar tepi kiri (−0,6%), Fleming 183 di 1,8% (nyaris keluar),
+    lantai z=60 di 100%. KESIMPULAN: lantai S2a STRUKTURAL (kamera 16 m dari meja
+    melewati lantai kosong) — perbaiki dengan DRESSING lantai (#7) + item tepi meja +
+    jendela biru + dinding 2-nada/kabinet merah, BUKAN geser kamera. Kamera S2a TETAP.
+  - S2b closer high-angle (178, D0+2.8, 62) look (182, D0+1.2, 71.5) fov 48: badan
+    43,7%→61,1% = 17,4% tinggi frame (vs 11% versi jauh, vs 0% sekarang); kaki di
+    atas tepi meja (61,1% vs tepi 75,3%) ✓; Fleming masuk dari luar frame kiri di
+    f200 (−12%) lalu melintas ke 82% di f280 — ENTRANCE yang benar; PRYCE 53,6%
+    (jarak 19% dari Fleming di f240, vs 12% sekarang). RISIKO: kamera ini 1 m dari
+    kamera S2c (177,63) — cut S2b→S2c bisa terasa jump-cut; PUTUSKAN setelah lihat
+    still S2c (f300): bila S2c kuat, pakai closer high-angle; bila tidak, pakai versi
+    jauh (177, D0+3.2, 58).
+  - Fleming idle S2a: 183 → 12,3% (di frame, tepi kiri); 181 → 24,6%. Idle di 183
+    + march 183→179,7 = lintasan S2b tetap penuh? Di S2b closer: f200 (x183) ≈
+    ~5%? — hitung ulang saat fix batch 3 (march start berubah, perlu re-solver).
+- Perbaikan untuk S3a (JAUH) — TAMBAH ke FIX BATCH 3: (13) kepala ~6% tinggi frame
+  (kamera S3a (188, D0+2,2, 62) look (178,5, D0+1,6, 71,5) fov 48, jarak ~13 m).
+  Opsi: (13a) rapatkan sedang — kamera lebih dekat + rekan digeser mendekat
+  (COL1 177,8, COL2 180,5; solver-verifikasi: 3 kepala tetap di frame, tinggi
+  kepala ≥8–9%); (13b) TERIMA MS sebagai setup (gag dibawa S3b fov 36 yang sudah
+  lebih dekat) + andalkan dressing meja/lantai (#4/#7). PUTUSKAN setelah lihat
+  S3b f404: bila S3b gag terbaca kuat, pilih (13b); bila S3b juga lemah, (13a).
+  (14) Profil Fleming S3a — verifikasi skala 1,0 (di 0,5 tampak depan); bila
+  bodySide tidak memberi profil yang terbaca, catat sebagai cacat kit (bukan
+  framing) di QA.
+- Perbaikan untuk S3b (JAUH — VERIFIKASI GAGAL) — TAMBAH ke FIX BATCH 3: (15) **cawan
+  lempar TIDAK DI TANGAN**: rumus push (toon.ts:710-719, TIDAK BOLEH diubah — toon.ts
+  terlarang): tangan side-view mendarat di target kanvas [170,500] = D0+1,03, 0,28 m
+  ke depan; cawan S3b di (176,7, D0+1,95) = 0,92 m DI ATAS tangan. Perbaiki di
+  cast.ts: (15a) ubah target tangan jadi [170, 200] (tangan naik ke depan, ~D0+1,57,
+  0,52 m ke depan — gerak wind-up lemparan, bukan dorongan pinggang); (15b) cawan
+  MENGIKUTI tangan (posisi cawan = tangan + atas×0,25, dihitung dari rumus kanvas
+  side-view per pose — bukan titik tetap); (15c) verifikasi dengan still f414
+  (pose=1): tangan MENYENTUH cawan. (16) Kontinuitas: dishArc P0 (story.ts) saat
+  ini (176,8, D0+2,2, 71,5) — SAMAKAN dengan posisi cawan akhir S3b (tangan
+  pose=1 + 0,25) supaya tidak ada lompatan di cut S3b→S3c. (13) DIPUTUSKAN: (13b)
+  TERIMA S3a MS sebagai setup — gag dibawa S3b/S3c SETELAH (15) berhasil; bila
+  (15) gagal, kembali ke (13a).
+- Perbaikan untuk S3d (JAUH — aksi terbaca) — TAMBAH ke FIX BATCH 3: (18) peti fg
+  butuh detail (bingkai tepi + label/stensil angka) supaya tidak terbaca balok
+  gelap datar di shot foreground (S1a/S3d); jendela biru (#8) + dressing meja/
+  lantai (#4/#7) berlaku juga di sini.
+- Perbaikan untuk S4a (JAUH) — TAMBAH ke FIX BATCH 3: (19) COL1 terpotong di tepi
+  kanan (KOREKSI: COL1, bukan COL2 — lihat §9). Kamera S4a (178, D0+2,0, 60)
+  look (179,5, D0+1,5, 71) fov 50: geser look ke BARAT →179,0 (bukan timur —
+  timur justru mengeluarkan COL1 ke 104,7%). Solver §9: COL1 (86,7%), FLEM
+  (50,7%), COL2 (8,2%). (20) S4b: (20b) PRIMER dst. — tidak berubah.
+  kamera sekarang (178, D0+2,5, 66) look=dishArc(f) fov 40 menaruh cawan TEPAT
+  di tengah (50%, 50%) dengan bin (479%) + semua karakter di luar frame.
+  Kandidat terverifikasi solver (f425): pos (182, D0+2,5, 59), look =
+  lerp(dishArc(f), bin(174,5, D0+1,2, 64,5), 0,3), fov 60 → cawan (45%, 43%),
+  bin (94%, 55%) DI DALAM tepi kanan, COL1 (6%, 49%) DI DALAM tepi kiri, asal
+  terbang (8%, 44%) terlihat. Harga: cawan mengecil 30%→~6% lebar frame —
+  diterima (konteks lemparan > cawan raksasa tanpa konteks). Implementasi di
+  story.ts S3c (pos tetap, look bergerak = pan mengikuti). Verifikasi: still
+  f425 baru — cawan + bin + COL1 ketiganya di frame.
+- Perbaikan untuk S5a (JAUH — STAGING TERBALIK) — TAMBAH ke FIX BATCH 3: (21)
+  (21a) Fleming pindah ke (186,6, 71,5) — 0,4 m di barat mikroskop (187, 72) —
+  dan menghadap TIMUR (mirror:true → screen-left, ke arah mikroskop); tangan
+  push 0,48 m ke depan mencapai dasar mikroskop; kepala di atas mikroskop =
+  lean-over yang benar. (21b) Kamera S5a reframe: kandidat cam (185,5, D0+2,0,
+  65) look (186,8, D0+1,4, 71,5) fov 42 — solver-verifikasi: kepala Fleming
+  ~60–65%, mikroskop ~30–40%, keduanya di frame. (21c) Spark pindah ke
+  eyepiece mikroskop (187, D0+1,9, 71,8) — "percikan penasaran" dari mikroskop,
+  bukan bintang melayang. (21d) Caption f600 tidak terlihat — OBSERVASI saja
+  (timing/VO di luar wewenang visual; teruskan ke koordinator bila jeda kata
+  memang kosong).
+- Perbaikan untuk S5b (JAUH — ekspresi LOLOS, framing gagal) — TAMBAH ke FIX
+  BATCH 3: (22) reframe CU: kamera S5b (180,5, D0+2,0, 68,9) look (180,2, D0+1,3,
+  71,0) fov 28 menaruh kepala di tepi atas (look setinggi dada). Kandidat: look
+  naik ke D0+1,6 (setinggi kepala) + kamera mundur 0,5 m (z 68,9→69,4) —
+  solver-verifikasi: kepala utuh 5–85% vertikal + label PENICILLIUM keluar
+  frame (atau geser label ke (181,5, 70,8) bila masih masuk). (23) Caption
+  hilang f600+f660 — TERJAWAB, BUKAN CACAT (3 Des ~09:05 WIB): wordAt
+  (Bridge.tsx:119, words.ts) mengembalikan null di kedua frame: f600 t=20,0
+  jatuh di celah antar-kata 19,80–20,13 ("PENASARAN" 19,28–19,68 → "KENAPA"
+  20,16–20,34); f660 t=22,0 di celah 21,96–22,27 ("SEMUA" s.d. 21,84 →
+  "MEMBENTUK" 22,30). Sistem caption bekerja sesuai desain. PELAJARAN untuk set
+  stills L: pilih frame DI DALAM jendela kata (wordAt ≠ null) — S5a pakai f590
+  (PENASARAN, t=19,67) atau f610 (KENAPA, t=20,33), bukan f600.
+- Perbaikan untuk S10c (MENDEKATI — ekspresi LOLOS) — TAMBAH ke FIX BATCH 3: (33)
+  kepala pengintip: solver §9 — CHAIN (182, 72) di (21,7%) tepi kiri (0,2 m
+  dari Pryce di CU fov 30). Perbaiki di cast.ts S10c: JANGAN stage CHN
+  (FLEM/FLOR sudah di luar frame — tidak mengganggu; hanya CHN yang
+  mengintip). Verifikasi: still f1700 baru — hanya wajah Pryce, tanpa kepala
+  di tepi kiri.
+- BASELINE 27/27 SELESAI (3 Des ~02:45 UTC): semua stills fix-2 dilihat +
+  diukur + side-by-side + tabel §7 lengkap (27 baris: 24 JAUH, 3 MENDEKATI —
+  S9a, S9b, S10c; 0 SAMAKAN). Fix batch 3 (#1–#33) lengkap + terverifikasi
+  solver (§9). LANJUT: apply fix batch 3 → tsc → commit+push → TEST run 2 →
+  re-render verifikasi subset → re-render penuh 27 → set stills L skala 1,0.
+- Perbaikan untuk S10a (JAUH — edge 0,98% terendah) — TAMBAH ke FIX BATCH 3: (31)
+  palet hangat: langit-langit papan ungu-abu mendominasi semua wide + mendinginkan
+  "golden" (S1 + S10 = golden per story.ts:71,80, tapi terbaca ungu-dingin).
+  Ubah material langit-langit di world.ts: ungu-abu → cokelat kayu hangat
+  (senada lantai + cahaya golden); verifikasi S1a/S2a/S10a pasca-fix (jangan
+  terlalu gelap/kuning). (32) S10a: kepala ~4% — wide by design (twist wide);
+  perbaiki via dressing meja (#4/#7 + deretan labu (30)) + label/cawan di meja
+  supaya wide tidak kosong; kamera TETAP.
+- Perbaikan untuk S9a (MENDEKATI — terbaik sejauh ini) — TAMBAH ke FIX BATCH 3:
+  (29) TIDAK ADA reframe (komposisi sudah benar). Yang diperbaiki: (29a) cawan
+  ke tangan via rumus #11 (S9a:612 → y D0+1,73, offset 0,37) — cawan tetap DI
+  DALAM jendela (backlit) tapi menempel tangan; (29b) langit-langit: balok
+  silang (#4) + dressing; (29c) jendela: #8 (biru pucat) DITERAPKAN tapi
+  VERIFIKASI ulang S9a pasca-fix — cawan harus tetap terbaca kontras di dalam
+  jendela (bila biru melemahkan backlit, kembalikan putih HANYA untuk S9a).
+  (29d) **headTilt −12 DIPERTAHANKAN** — verifikasi still: menengadah terbaca
+  jelas; JANGAN flip ke +12.
+- Perbaikan untuk S8b (JAUH) — TAMBAH ke FIX BATCH 3: (30) skala produksi:
+  tambah deretan labu (4–6) + tumpukan cawan di meja B (world.ts) — beat
+  "cukup untuk D-Day" butuh KUANTITAS terlihat; (30b) Florey/Chain mendekat
+  (161→162, 165→164 — konsisten S7/S8a); (30c) labu ke tangan (#11).
+  Kamera S8b TETAP (wide by design).
+- Perbaikan untuk S8a (JAUH) — TAMBAH ke FIX BATCH 3: (28) (28a) Labu ke tangan
+  Florey via rumus #11 (sudah tercakup: S8:603 → (161+right×0,37, D0+1,85,
+  71,5+right×0,37) + burst "ok" ikut pindah) — setelah turun 0,65 m labu
+  tidak lagi terpotong tepi atas. (28b) Rapatkan 2-shot: Florey/Chain mendekat
+  (161→162, 165→164) ATAU fov 44→52 — solver-verifikasi kepala 20–80%.
+  (28c) Frame still S8a untuk set L = f1075 (tengah burst f1065–1089), bukan
+  f1100 (burst sudah lewat).
+- Perbaikan untuk S7a (JAUH) — TAMBAH ke FIX BATCH 3: (27) DISEMPURNAKAN (solver,
+  3 Des ~09:20 WIB): (27a) Rapatkan: S7a — Florey/Chain mendekat (161→162,
+  165→164; jarak 4→2 m) → kepala ~30%/70% (kamera tetap, fov 42). S7b — fov
+  38→48 (kamera tetap) → kepala ~23%/77%. (Koreksi: mempersempit fov justru
+  mendorong kepala KE tepi — jangan.) (27b) Labu DIDUDUKKAN + DIPUSATKAN:
+  S7a/S7b labu (164, D0+1,9, 70,5) → (163, D0+1,34, 70,5) (dasar = meja,
+  di tengah antara kedua kepala; solver S7b: ~(50%, 59%)). (27c) Burst
+  "takeover" ikut labu → (163, D0+1,6, 70,5) (solver ~(50%, 53%) — di atas
+  labu, di antara kedua kepala, bukan melayang di dinding). (27d) Catatan:
+  solver menaruh FLOREY di kanan + CHAIN di kiri (cam.right.x negatif) —
+  identifikasi visual "Florey kiri" di stills S7a/S7b SALAH; yang berkacamata
+  kiri = CHAIN.
+- Perbaikan untuk S6c (JAUH — aksi LOLOS) — TAMBAH ke FIX BATCH 3: (26) debu tidak
+  terbaca: 1 puff besar (w 1,2) di (180,5, D0+1,6, 70,5) tanpa sumber cahaya.
+  Perbaiki di cast.ts: kecilkan puff (w/h 1,2→0,45) + tambah 2 puff kecil di
+  dekatnya (klaster 3 titik, seperti tetesan ref) + posisikan ketiganya di jalur
+  cahaya jendela (dekat jendela timur, backlit) — debu TERBACA bila kecil,
+  banyak, dan di dalam cahaya; 1 gumpal besar = bokeh. Verifikasi: still f850
+  baru — 3 titik kecil berkilau, bukan 3 gumpal besar.
+- Perbaikan untuk S6b (JAUH — aksi LOLOS) — TAMBAH ke FIX BATCH 3: (25) REVISI
+  (solver §9): JANGAN reframe — kandidat tengah menghilangkan label+cawan,
+  varian barat-daya menaruh Fleming di 89–110%. Pertahankan kamera S6b;
+  perbaikan = dressing + frame L-set f755 (burst "name" + grin bersamaan).
+- Perbaikan untuk S6a (JAUH — bukti sains LOLOS) — TAMBAH ke FIX BATCH 3: (24)
+  (24a) REVISI (solver §9): S6aAlt DITOLAK — tetangga tetap di luar frame.
+  Ganti: tambah prop DEKAT cawan utama (dalam 0,8 m: labu kecil + kertas +
+  cawan kecil di (179,5–181,5, 69,5–70,5)) di world.ts; kamera S6a TETAP.
+  (24b) Detail koloni 3D (world.ts — cawan ECU = 3D dish di (180,6, 70), BUKAN
+  fxPetri): bintik-bintik pada koloni hijau + koloni kecil sekunder di agar +
+  cincin halus agar — supaya cawan sendiri padat seperti roda ref (tapak + mur
+  + paku). (24c) TIDAK mengubah S6A_HAND (tetap false — menunggu §8 final).
+- Perbaikan untuk S2c (JAUH) — TAMBAH ke FIX BATCH 3: (11) **CAWAN/LABU MELAYANG — AKAR
+  DITEMUKAN + RUMUS DIKOREKSI (3 Des ~08:10 WIB, derivasi firsthand dari toon.ts/cast.ts)**:
+  Tangan wave dihitung dari geometri kit — BUKAN tebakan: SU=0,00216 m/unit (cast.ts:64);
+  headBlob a=118, H.b≈111, W=236, HH≈222, u=2,36; BUILD adult torso 1,1/legs 1,4/tw 0,8;
+  tangan wave (toon.ts:539) di canvas (471, 313) → dunia **char + cam.right×0,37,
+  y D0+1,43** (setinggi kepala, BUKAN D0+2,1 seperti dikira fix batch 1).
+  Rumus lama `char + right×0,33, y D0+2,45` menaruh prop **1,02 m DI ATAS tangan**:
+  terbukti solver — S2c f300: cawan (73,5%, 35,5%) vs tangan (74,6%, 52,6%), celah
+  vertikal 17% frame; S1a f0: cawan (68,2%, 45,1%) vs tangan (68,9%, 53,9%), celah
+  8,8% (bukan 3% seperti dibaca awal — tangan salah diidentifikasi). Horizontal
+  sudah benar (0,33 vs 0,37 — selisih 0,04 m, ~1%).
+  **RUMUS KOREKSI (berlaku semua prop terangkat, wave=1): pos = char + cam.right×0,37;
+  cawan (bulat, w): y = D0+1,43+w/2 (pusat = tangan + jari-jari); labu (tinggi, h):
+  y = D0+1,43+h/2−0,15 (tangan menggenggam dekat dasar).** Yang diubah di cast.ts:
+  S1a:500 petri w0,8 → y D0+1,83; S2c:525 petri w0,5 → y D0+1,68; S9a:612 petri w0,6
+  → y D0+1,73; S8:603 labu — pindah ke tangan Florey (161+right×0,37, D0+1,85,
+  71,5+right×0,37) dari (161,2, D0+2,5, 70,5) + burst "ok" ikut pindah; S10b:646
+  labu w0,8/h1,07 → y D0+1,82 + burst twist ikut pindah. TIDAK diubah: S9b:617
+  (cawan di D0+1,42 — sudah setinggi tangan, benar) + semua prop DI MEJA (S7a/S7b
+  labu D0+1,9 di meja — benar). Verifikasi: still baru f0/f300/f1100/f1220/f1560 —
+  dasar cawan/labu MENYENTUH tangan (celah ≤2% frame). Komentar "hand = D0+2,1"
+  di cast.ts:499/611/645 DIPERBAIKI saat apply (sumber kesalahan: asumsi tinggi
+  tangan, bukan solver). (12) Meja atas S2c 45% datar gelap — item tepi meja (#4)
+  + dressing meja atas (cawan/botol tambahan di z 68–70, di luar posisi karakter)
+  akan memecah area ini; dinding 2-nada + kabinet merah (#1–#2) untuk bg.
+### 9. FIX BATCH 3 — VERIFIKASI SOLVER KANDIDAT KAMERA (3 Des ~09:30 WIB, sebelum apply)
+Semua kandidat di bawah DIVERIFIKASI solver proyeksi (work-solver.py) — bukan tebakan.
+- (9)/(10) S2b closer high-angle (178, D0+2,8, 62) look (182, D0+1,2, 71,5) fov 48
+  + march BARU 183→179,7: f200 kepala (32,9%, 43,7%), f240 (60,9%, 44,4%),
+  f280 (88,4%, 45,0%) — lintasan penuh 33%→88%; kaki f240 (60,6%, 62,7%) —
+  badan 44–63% = 19% tinggi frame (vs 0% sekarang); PRYCE (53,6%) — bersisian
+  sesaat di f240 (7%), diterima (transien). S2a idle 183: Fleming (12,3%) +
+  PRYCE (20,0%) — keduanya di frame (vs Fleming −4,9% di 186). DIPUTUSKAN: pakai.
+- (19) S4a: KOREKSI ATRIBUSI — kepala yang terpotong di f470 adalah COL1 (176,8),
+  BUKAN COL2 (kamera menghadap utara: cam.right.x negatif → x kecil = kanan
+  layar; solver membuktikan). Look 179,5→179,0 (geser BARAT, bukan timur):
+  COL1 (86,7%), FLEM (50,7%), COL2 (8,2%) — ketiganya di frame. (Look 179,2
+  memberi COL1 90,3% — terlalu mepet; 179,0 dipilih.) DIPUTUSKAN: look 179,0.
+- (21) S5a reframe cam (185,5, D0+2,0, 65) look (186,8, D0+1,4, 71,5) fov 42 +
+  Fleming (186,6, 71,5) mirror:true: kepala (56,9%, 49,3%), mikroskop
+  (46,8–46,9%, 41,9–54,5%), spark (45,4%, 40,1%) — ketiganya berdekatan di
+  tengah frame. DIPUTUSKAN: pakai.
+- (22) S5b reframe look D0+1,6 + kamera mundur 0,5 m (z 69,4): kepala 31,2–81,2%
+  (utuh, tidak terpotong), label PEN (−39,3%) DI LUAR frame. DIPUTUSKAN: pakai.
+- (24) S6aAlt DITOLAK: (180,6, D0+4,2, 67,5) fov 40 — cawan utama (50%, 55,2%)
+  TAPI tetangga 178,4 → 185% + 182,8 → −85% (tetap di luar frame; lebar frame
+  di meja hanya ~1,3 m vs jarak tetangga 2,2 m). REVISI (24a): JANGAN ganti
+  kamera — tambah prop DEKAT cawan utama (dalam 0,8 m: labu kecil + kertas +
+  cawan kecil di (179,5–181,5, 69,5–70,5)) di world.ts supaya tepi frame ECU
+  berisi; (24b) detail koloni tetap.
+- (25) S6b REVISI — JANGAN reframe: kandidat tengah (178, D0+1,9, 66) fov 34
+  memusatkan Fleming (50%) TAPI label (−58%) + cawan (−71%) HILANG dari frame;
+  varian barat-daya menaruh Fleming di 89–110% (tepi kanan). S6b saat ini
+  (f780) sudah seimbang (grin + label + cawan ketiganya ada) — pertahankan
+  kamera; perbaikan = dressing + frame L-set f755 (burst + grin bersamaan).
+- (27) S7a closer (162/164): FLOR (70,6%), CHN (33,1%), labu (48,2%, 51,1%).
+  S7b fov 48: FLOR (76,6%), CHN (23,4%), labu (50,0%, 56,7%), burst (50,0%,
+  52,2%). DIPUTUSKAN: pakai keduanya.
+- (28) S8a fov 52: FLOR (66,6%), CHN (33,4%), labu-di-tangan (66,6%, 50,5%).
+  DIPUTUSKAN: pakai.
+- (17) S3c tracking-wide SUDAH terverifikasi sebelumnya (pos (182, D0+2,5, 59),
+  look=lerp(dish,bin,0,3), fov 60 → cawan 45%, bin 94%, COL1 6%).
+Sumber: `shorts-study-20261202/<id>/video.mp4`, ffmpeg `-ss <t> -frames:v 1`.
+Waktu dari STUDY-8-RESTUDY.md §2 + INVENTORY restudy-8 (bukan tebak):
+- race-S1-t4.5.png (Race S1 0–9,07, low wide garasi) → S1a, S8a-alt
+- gascap-2-t2.0.png (Gas Cap #2 t=2, CU kakek + nozzle) → S1b
+- gascap-13-t30.png (Gas Cap #13 t=30, wide establishing forecourt) → S2a
+- gascap-12-t26.png (Gas Cap #12 t=28, kakek + kerumunan bertaruh) → S10d
+  (catatan: file dinamai t26 — diekstrak pada -ss 26, di tengah #11 t=25 / #12 t=28;
+  frame yang terlihat = kakek + kerumunan — cocok untuk S10d; bila ragu, ekstrak ulang t=28)
+- gascap-16-t33.5.png (Gas Cap #16 t=33,5, kereta → bemper) → S3-alt
+- gascap-27-t58.png (Gas Cap #27 t=58, ECU bensin menyembur) → S6c
+- gascap-28-t60.png (Gas Cap #28 t=60, wide lot clerk + crowd) → S10a
+- race-S6-t25.7.png (Race S6 25,43–26,07, CU gag pisau+sandwich) → S3, S4-alt
+- race-S9-t37.5.png (Race S9 36,33–39,17, ECU roda) → S6a, S9a-alt
+- race-S11-t43.1.png (Race S11 42,97–43,37, driver menengok kaget) → S10c
+- cannon-6-t12.png (Cannonballs #6 t=12, 3 bajak laut di dek) → S2b
+- cannon-11-t27.png (Cannonballs #11 t=27, POV laras — frame nyaris kosong, jeda) → S6c-alt (lemah)
+- cannon-16-t40.png (Cannonballs #16 t=40, kapten angkat bola carcass) → S10b
+- cannon-23-t58.png (Cannonballs #23 t=58, katrol 1000 lbs) → S8a
+- spiral-13-t35.png (Spiral #13 ~33–36,8, CU kabin tangan di tuas rem) → S4, S5
+- spiral-16-t45.png (Spiral #16 41,0–46,1, ECU roda baja) → S9a
+- fueltruck-S5-t23.png (Fuel Truck S5 19,3–27,3, CU lubang tanker + sendok teh) → S7
+- firetruck-A4-t12.png (Firetruck A4 ~8,5–16, wide Firehouse No. 1) → S10a-alt
+- BELUM diekstrak (pasangan sekunder, cari waktunya bila perlu): Tangki #13 macro retak +
+  #15 bor (w3DcBUrEe4g-INVENTORY), Angkot #4 tertawa + #22 jalan pulang (P-mWUUb-3SE).
+- HIPOTESIS DOF-BLUR (dari lane #4, 07:26 WIB — L: "kok kayak ngeblur"; penyebab: DOF
+  LensBlur maxCoC 24 + fog + bloom + minim detail): rantai post Penisilin SAMA
+  (InkPass → LensBlur → bloom → tone; Bridge.tsx TIDAK BOLEH disentuh). TAPI cInf
+  per-shot ADA di story.ts (file yang boleh diubah): saat ini SEMUA shot cInf 10–14,
+  padahal desain §4 sendiri bilang "cInf 10–14 untuk CU, 0 untuk wide" — wide tidak
+  ada yang 0. Bila stills wide (S2a/S10a) terbukti lembek vs CU tajam, SET wide
+  (S1a/S2a/S3d/S8b/S10a/S10d) ke cInf 0–4 dan render ulang. VERIFIKASI dulu di stills
+  kita, jangan ubah buta-buta.
+
 ## FIX BATCH 1 (pekerja, 3 Des ~06:10 WIB — BELUM commit; menunggu tsc 0 error)
 ### A. Status render — DIVERIFIKASI ULANG firsthand (bukan klaim parent saja)
 - `gh run list` repo penisilin (3 Des ~06:10): run terbaru = test 46988454542 (sukses 1m58s);
@@ -249,3 +711,173 @@ memotong karakter (dihitung + diperbaiki SEBELUM tulis kode; checker 3D ALL OK):
 - Perbaikan: `src/types/r3f-jsx.d.ts` (file BARU; Bridge.tsx TIDAK disentuh) — mendeklarasikan
   `primitive: any` di namespace JSX global DAN React.JSX. Hanya elemen yang dipakai proyek.
   Alternatif bila shim gagal: pin @types/react@18 sebagai devDep (cocok runtime 18).
+
+## ATURAN BARU L — STILLS DULU, VIDEO BELAKANGAN (koordinator, 3 Des 07:28 WIB)
+- **ATURAN L 3 Des 07:28 (menggantikan asumsi lama "QA internal lolos = boleh render"): stills
+  dikirim ke L dulu untuk dicek; VIDEO (FULL render) JANGAN DIBUAT sebelum L setuju.**
+- Alur wajib: perbaikan → stills → kirim stills ke parent untuk L cek → TUNGGU persetujuan L
+  → baru trigger FULL. Berlaku untuk Penisilin v3 saat koreksi §8 diteruskan nanti.
+- Syarat FULL kini DUA: (a) koreksi §8 Penisilin + verdict L atas pilot Karet-ban v2
+  diteruskan parent; DAN (b) L MENYETUJUI stills v3. Jangan trigger FULL atas inisiatif sendiri.
+- Set stills untuk L: satu frame per framing §4 (27 frame + klaster lempar + twist),
+  1080×1920, nama jelas per shot (mis. `s01a-hook.jpg`), di `out/demo/frames-penisilin-test/`.
+  Serahkan set itu ke koordinator (bukan langsung ke L) begitu QA internal lolos.
+- Desain diperbarui: §6.2 (stills ke L), §6.3 (gate wajib), §7 (deliverable stills), §8 (hold diperketat).
+
+## KONFIRMASI BACA ATURAN BARU (pekerja lanjutan, 3 Des ~07:31 WIB)
+- Saya membaca desain §6.2, §6.3 (gate), §7, §8 yang diperbarui + seksi "ATURAN BARU L" di
+  akhir checkpoint ini. DIPAHAMI dan DITERIMA sebagai pengganti asumsi lama:
+- FULL run kini butuh DUA syarat: (a) koreksi §8 Penisilin + verdict L atas pilot Karet-ban
+  v2 diteruskan parent; DAN (b) L MENYETUJUI stills v3. QA internal lolos BUKAN izin render.
+  Saya TIDAK akan trigger FULL atas inisiatif sendiri — menunggu kata koordinator bahwa
+  L sudah setuju. Bila L minta perbaikan: perbaiki → test ulang → stills baru → kirim
+  lagi → tunggu lagi.
+- Set stills untuk L: 27 framing §4 + klaster lempar + twist, 1080×1920, nama jelas per
+  shot (mis. `s01a-hook.jpg`), di `project/out/demo/frames-penisilin-test/`, diserahkan
+  ke KOORDINATOR (bukan langsung ke L) begitu QA internal lolos. Lalu BERHENTI dan tunggu.
+- IMPLIKASI untuk rencana kerja saya: stills lokal yang sedang dirender skala 0.5
+  (540×960) hanya untuk QA INTERNAL; set untuk L HARUS dirender ulang skala 1.0
+  (1080×1920) — lebih lambat, direncanakan setelah perbaikan framing/densitas selesai.
+  Frame f0–29 (S1a/S1b) sudah ada full-res dari artefak test run 47000058449.
+- Status saat konfirmasi ini ditulis: tsc ulang mati OOM (harus diulang sendirian);
+  batch stills 27 framing skala 0.5 sedang jalan (f0 selesai 769 dtk, f80+ menyusul);
+  test run 47000058449 SUKSES; FULL BELUM DI-TRIGGER (hold dipatuhi).
+
+## STANDAR: SAMAKAN DENGAN 8 VIDEO REFERENSI (perintah L 3 Des 07:32 — koordinator)
+- Standar visual semua rebuild = 8 video referensi (studi 2 Des + restudy STUDY-8-RESTUDY.md).
+  File lokal: `shorts-study-20261202/<id>/video.mp4` (jangan unduh ulang).
+- **Angka H1/H2/H3 adalah LANTAI, bukan target.** Lolos edge ≥6% / lap ≥350 / warna ≥100rb,
+  a1 ≥16, aksi ≥45% = syarat minimum. Still yang lolos angka tapi terlihat lebih tipis/pucat/
+  datar dari frame referensi pasangannya = GAGAL, harus diperbaiki.
+- **Stills fase §8 WAJIB dibandingkan side-by-side dengan frame referensi yang setara** —
+  4 dimensi: (a) kepadatan tekstur (UKUR keduanya dengan scripts/density.py, laporkan angka
+  berdampingan); (b) palet hangat-jenuh satu keluarga; (c) kedalaman berlapis — 3 lapis tiap
+  shot (foreground prop / midground karakter+subjek / background); (d) aksi per beat terbaca
+  dalam 1 frame.
+- **Tabel perbandingan WAJIB ada di checkpoint ini (satu baris per still: pasangan referensi +
+  angka densitas kami vs referensi + palet + kedalaman + aksi + verdict SAMAKAN/MENDEKATI/JAUH
+  + yang diperbaiki bila JAUH) SEBELUM stills dikirim ke parent.** Still verdict JAUH tidak
+  boleh dikirim.
+- Pasangan acuan ada di desain §0.6 (S1a↔Race S1, S2a↔Gas Cap S13, S6a↔Race S9, dst.) —
+  verifikasi dengan melihat frame-nya; bila satu pasangan tidak cocok, ganti dengan frame
+  referensi lain yang setara dan catat penggantinya.
+- Aturan stills-dulu (07:28) tetap berlaku — FULL hanya setelah L setuju.
+- Desain diperbarui: §0.6 baru, §6.2 (langkah side-by-side), §6.5 (gate), §8.3 butir 7.
+
+## KONFIRMASI BACA PERINTAH L 07:32 — SAMAKAN DENGAN 8 VIDEO REFERENSI (pekerja lanjutan, 3 Des ~07:33 WIB)
+- Saya membaca desain §0.6 (baru, daftar pasangan acuan lengkap), §6.2 (langkah side-by-side),
+  §6.5 (gate + butir perbandingan), §8.3 butir 7 + seksi "STANDAR: SAMAKAN DENGAN 8 VIDEO
+  REFERENSI" di akhir checkpoint ini. DIPAHAMI dan DITERIMA:
+- Standar visual = 8 video referensi: #1 Tangki (w3DcBUrEe4g), #2 Angkot (P-mWUUb-3SE),
+  #3 Spiral (30hFUxOA1CQ), #4 Gas Cap (0UYkfzDgbI8), #5 Firetruck (cDXyZ8b8W00),
+  #6 Fuel Truck (qeX4jz3GdM0), #7 Race (z3gj0NyTbqE), #8 Cannonballs (lnYLIWP2l-I).
+  File lokal `shorts-study-20261202/<id>/video.mp4` — tidak diunduh ulang.
+- **Angka H1/H2/H3 adalah LANTAI, bukan target.** Lolos edge ≥6% / lap ≥350 / warna ≥100rb,
+  a1 ≥16, aksi ≥45% = minimum. Still yang lolos angka tapi terlihat lebih tipis/pucat/datar
+  dari frame referensi pasangannya = GAGAL, harus diperbaiki. Gate angka tidak pernah
+  dianggap "sudah sama dengan referensi".
+- **Side-by-side WAJIB sebelum stills dikirim ke parent** — tiap still vs pasangan §0.6 di
+  4 dimensi: (a) densitas TERUKUR (density.py yang sama, angka berdampingan); (b) palet
+  hangat-jenuh satu keluarga (verdict visual); (c) kedalaman 3 lapis (foreground prop /
+  midground karakter+subjek / background — ya/tidak per still); (d) aksi per beat terbaca
+  dalam 1 frame (ya/tidak + aksi apa). Frame referensi diekstrak dengan ffmpeg dari file
+  lokal pada detik yang tercantum; verifikasi dengan MELIHAT frame-nya; pasangan yang
+  tidak cocok diganti dengan frame referensi lain yang setara + dicatat penggantinya.
+- **TABEL PERBANDINGAN wajib ada di checkpoint ini (satu baris per still) SEBELUM stills
+  dikirim ke koordinator/parent. Still verdict JAUH TIDAK BOLEH dikirim** — perbaiki dulu,
+  test ulang, bandingkan lagi.
+- Aturan stills-dulu (07:28) tetap berlaku — FULL hanya setelah L setuju (dua syarat:
+  §8 diteruskan + L setuju stills). Sisa tugas tidak berubah: tsc → commit+push → TEST
+  run saja → stills → densitas → perbaiki → side-by-side + tabel → serahkan set stills
+  + tabel ke koordinator.
+- Status saat konfirmasi ini ditulis: batch stills 27 framing skala 0.5 sedang jalan
+  (f0 + f80 selesai; f0 S1a LOLOS BERSYARAT, f80 S1b dilihat — verdict di seksi 6);
+  tsc ulang masih menunggu (mati OOM, diulang sendirian setelah stills selesai);
+  test run 47000058449 SUKSES; FULL BELUM DI-TRIGGER.
+
+## FIX BATCH 3 — DITERAPKAN (pekerja lanjutan, 3 Des ~10:00 WIB; sesi f5d027d5)
+Semua kandidat #1–#33 dari §9 kini diterapkan di kode (bukan lagi rencana). story.ts 8 edit
+(S2b, dishArc P0, S3c, S4a, S4b look 178.8, S5a, S5b, S7b fov 48, S8a fov 52); cast.ts 11 edit
+(S1a, S2, S3b, S4, S5a, S6c, S7, S8, S9a, S10b, S10c); world.ts 5 edit (langit-langit hangat,
+jendela biru, balok silang, dressing lantai selatan, bintik koloni S6a).
+
+### KOREKSI PENTING SAAT APPLY — S4b (20b) butuh reframe kamera juga
+- Rumus #11 murni (cawan ke tangan) menempatkan cawan S4b di (97,5%, 48%) — SETENGAH TERPOTONG
+  di tepi kanan (kamera S4b menghadap utara; barat = kanan layar; tangan terangkat ke barat).
+  Solver: look 180.3/180.5 memperburuk (cawan 141,7%/152,8%); look 178.8 memperbaikinya:
+  cawan (59,3%, 48,2%), kepala Fleming (39,1%, 54,9%). **S4b look 179.5 -> 178.8.**
+- Set-down cawan f540–574 di-re-derive: akhir (179.2, D0+1.15, 70.2) -> (25,0%, 71,2%) di frame
+  (bukan (179.8, 70) lama yang jatuh ke -20% di luar frame). Awal = posisi tangan.
+- Pelajaran: rumus #11 TIDAK cukup sendirian — tiap pemindahan prop ke tangan WAJIB dicek
+  posisi layarnya; S4b adalah satu-satunya yang butuh reframe kamera tambahan (S1a/S2c/S9a/
+  S10b/S8 posisinya sudah aman di frame).
+
+### Per-item (file:baris — ringkas; detail penuh di komentar kode)
+- (1)(2) DITUNDA — dinding dua-nada + lemari laci merah: butuh hati-hati (butir 5.2/5.3);
+  masuk dressing pass berikutnya bila densitas pasca-batch-3 masih JAUH. Bukan dihapus.
+- (3) selang melingkar: 3 tori M.wood di (171, D0, 59) — world.ts §23b.
+- (4) balok silang: 3 balok-x z 55/68/80, y D0+5.55–5.85 (0,14 di bawah balok-z) — §22c.
+- (5) cacat residual: lengan wave kit tetap tipis (toon.ts terlarang) — tidak bisa diperbaiki.
+- (6) S2a reframe DITOLAK solver — kamera S2a TETAP.
+- (7) dressing lantai selatan: peti C (168,56) 0,7m + peti D (188,58) 0,6m + bangku (183,60)
+  + selang (3) — semua ≤0,7 m, di bawah sightline meja dari semua kamera selatan.
+- (8) jendela: bidang #eaf4ff -> #bcd8e8 (biru langit pucat, tetap terang). S9a WAJIB re-verifikasi
+  pasca-fix: cawan harus tetap terbaca kontras di dalam jendela.
+- (9) S2b kamera dekat sudut tinggi (178, D0+2.8, 62) — story.ts. (10) S2a idle 186->183,
+  march 183->179.7 — cast.ts id 2.
+- (11) rumus #11 diterapkan di: S1a cawan y D0+1.83 (w0.8); S2c cawan y D0+1.68 (w0.5);
+  S9a cawan y D0+1.73 (w0.6); S8 labu y D0+1.85 (h1.13); S10b labu y D0+1.82 (h1.07);
+  S4b cawan y D0+1.66 (w0.45) + reframe look 178.8 (di atas).
+- (12) dressing meja S2c: ditunda ke dressing pass (butir 5.2/5.3); bench-edge + dinding (4)/(1)(2).
+- (13) S3a: DITERIMA sebagai MS (13b) — gag dibawa S3b/S3c pasca-(15).
+- (14) S3a profil Fleming: verifikasi skala 1.0 (0.5 tampak depan); bila bodySide tidak terbaca
+  = cacat kit, dicatat di QA (bukan framing).
+- (15) S3b: tangan [170,500]->[170,200]; cawan MENGIKUTI tangan (lerp pose 0->1:
+  (177.0, D0+1.26, 72.2) -> (176.44, D0+1.83, 71.62)); (16) dishArc P0 = (176.44, D0+1.83, 71.62).
+- (17) S3c tracking-wide: pos (182, D0+2.5, 59), look=lerp(cawan, bin, 0.3), fov 60.
+- (18) detail petri fg: DITUNDA ke dressing pass (butir 5.2/5.3).
+- (19) S4a look 179.5->179.0. (20) S4b: (20b) diterapkan + reframe (di atas); (20a) cadangan.
+- (21) S5a: Fleming (186.6, 71.5) mirror:true (menghadap mikroskop); kamera (185.5, D0+2.0, 65)
+  look (186.8, D0+1.4, 71.5) fov 42; spark ke eyepiece (187, D0+1.9, 71.8).
+- (22) S5b: look naik ke D0+1.6, kamera mundur z 68.9->69.4.
+- (23) Caption f600/f660: BUKAN cacat (gap antar-kata wordAt) — frame set L: S5a f590/f610.
+- (24) S6a: (24a) DITOLAK solver (S6aAlt) — kamera TETAP; props dekat cawan DITUNDA ke dressing
+  pass; (24b) bintik koloni: 5 koloni satelit kecil (r 0.014–0.02) di agar — world.ts.
+  (24c) S6A_HAND tetap false — menunggu §8 final.
+- (25) S6b: TIDAK di-reframe (kamera TETAP); frame set L = f755.
+- (26) S6c: debu 1 puff w1.2 -> 3 puff w0.45 di jalur cahaya jendela.
+- (27) S7: Florey 162 / Chain 164 (S7a juga); labu (163, D0+1.34, 70.5) DUDUK di meja
+  (bukan D0+1.9 melayang); burst takeover (163, D0+1.6, 70.5). S7b fov 38->48.
+- (28) S8: Florey 162 / Chain 164; labu ke tangan Florey (D0+1.85) + burst "ok" ikut;
+  fov 44->52. Frame set L S8a = f1075 (tengah burst).
+- (29) S9a: cawan rumus #11 (D0+1.73); headTilt -12 DIPERTAHANKAN (f1220: membaca menengadah).
+- (30) S8b: labu ke tangan (28) + Florey/Chain rapat; barisan labu/cawan (30a) DITUNDA ke
+  dressing pass (butir 5.2/5.3); kamera S8b TETAP.
+- (31) langit-langit: material baru ceilM (planksHD × warna #e6c9a3) — hanya langit-langit
+  yang hangat; lantai tetap floorM. Verifikasi pasca-fix di S1a/S2a/S10a (jangan terlalu gelap/kuning).
+- (32) S10a: kamera TETAP (wide sengaja); dressing (4)/(7)/(30a) yang mengisi.
+- (33) S10c: CHN TIDAK di-stage (hanya Pryce di CU).
+- S1b (MENDEKATI): kamera TETAP; dressing latar opsional di dressing pass.
+- DOF-blur (hipotesis lane #4): BELUM diverifikasi/diterapkan — cek stills pasca-batch-3 dulu
+  (apakah wide tampak lembut seragam vs CU tajam); bila terkonfirmasi, wide -> cInf 0–4.
+
+### DITUNDA ke dressing pass (bila densitas pasca-batch-3 masih JAUH) — butir 5.2/5.3
+(1) dinding dua-nada, (2) lemari laci merah, (12)/(18) dressing meja S2c + detail petri fg,
+(24a) props dekat cawan utama S6a, (30a) barisan labu + tumpukan cawan di meja B (S8b),
+dressing latar S1b. Semua butuh penempatan hati-hati (jangan menutupi karakter/cawan);
+jangan diterapkan terburu-buru sebelum melihat hasil batch 3.
+
+### Langkah berikutnya (urut)
+1. tsc SENDIRIAN (heap 4 GB, binary cache npx) — WAJIB 0 error sebelum commit.
+2. Commit + push batch 3 (cast.ts + story.ts + world.ts + scripts/penisilin-bundle.mjs +
+   penisilin-stills.mjs + checkpoint + design).
+3. TEST run 2 (mode=test SAJA) dari commit baru; unduh artefak; verifikasi S1a/S1b full-res.
+4. Re-render stills verifikasi subset skala 0.5 (frame yang berubah: f0, f240, f300, f404/f414,
+   f425, f520/f530, f600, f660, f720, f780, f850, f950, f1040, f1100/f1075, f1190, f1220,
+   f1300, f1390/f1395, f1450, f1560, f1700, f1795) — pakai REUSE_BUNDLE /tmp (rebuild bila
+   restart menghapusnya); prune + probe SEBELUM resume (protokol EDQUOT); JANGAN resume bila
+   probe 10 MB gagal.
+5. Side-by-side ulang + tabel §7 (baris yang berubah) — verdict JAUH = perbaiki lagi, JANGAN kirim.
+6. Set L skala 1.0 (1080×1920, nama per shot, di out/demo/frames-penisilin-test/) + serahkan
+   ke koordinator; BERHENTI, tunggu persetujuan L. FULL BELUM DI-TRIGGER (hold tetap berlaku:
+   §8 + persetujuan stills L, keduanya belum ada).
