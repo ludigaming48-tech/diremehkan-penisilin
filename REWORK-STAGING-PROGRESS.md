@@ -321,4 +321,23 @@ lum_std ~58, P5–P95 ~195. Caption di 81,2–83,5% y (diukur dari still).
   b. S6b burst "name" w 0,7 → 0,3 (glint kecil, posisi sama) — aturan §8 yang
      sama dengan twist burst S10b.
   Verifikasi ulang: rebuild bundle + render f720 + f755 saja.
+- VERIFIKASI MILESTONE 4 (bundle 36c9107, 0.5-scale) — KEDUA FIX LOLOS:
+  f720 BARU: tangan JELAS DI FRAME (~78% x, ~88% y — gumpal gelap di ujung
+  lengan biru terangkat, tidak terpotong tepi) ✓✓; cawan ~50% x, label ~50% x,
+  kepala ~45% x (bawah) — komposisi ECU lengkap (cawan+tangan+alat+label).
+  Angka: lap 361,2 / edge 5,26% / colorful 41,7. S6a SELESAI.
+  f755 BARU: starburst "name" kini glint KECIL (~8% frame, titik putih +
+  duri tipis di ~65% x, ~33% y) ✓✓; poster merah + cakram emas UTUH terlihat
+  ✓; kepala+label+cawan tetap bertumpuk vertikal. Angka: lap 659,5 /
+  edge 6,96% ✓ / colorful 45,0. S6b SELESAI.
+  Bundle TERKONFIRMASI baru: bundle.js mengandung "180.7" (marker milestone 4).
+- CAPTION S6a (frame still): f705 = TANPA caption (jeda kata); f720 = "IA"
+  (ekor kata BAKTERIA, mid-transisi); f735 = "MENAMAI" (UTUH). Rekomendasi
+  untuk koordinator: still S6a pakai f735 (caption utuh + staging terverifikasi)
+  — bukan f720. Staging stabil di f705/f720/f735 (tangan ~78% x di ketiganya).
+- STATUS AKHIR: HEAD 36c9107 (push OK). 17 frame terverifikasi di
+  out/demo/frames-penisilin-v3/rw-* (0, 150, 200, 240, 280, 425, 445, 705, 720,
+  735, 755, 850, 1190, 1300, 1450, 1560, 1700, 1795 — 18 file). FULL TIDAK PERNAH
+  di-trigger (hold L utuh). tsc 0 errors (tsc persisten ~/workspace/tsc-install,
+  TS 5.6.3 — /tmp/tsc-install hilang saat restart layanan).
 - [hasil verifikasi frame lain di bawah]
