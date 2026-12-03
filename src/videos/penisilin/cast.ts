@@ -641,15 +641,15 @@ export const stage = (id: number, t: number, b: BridgeState, cam: CamInfo): Stag
       place(COL1, 176.8, 72, { mode: "stand", expr: "laugh" });
       place(COL2, 181.2, 72, { mode: "stand", expr: "laugh" });
       const d = dishArc(t * FPS);
-      petri(d[0], d[1], d[2], 0.5);
+      petri(d[0], d[1], d[2], 0.65); // pass-3.1 (M5): flight dish 0.65 (was 0.5) — reads as a dish, not a plate
       // rework staging v3: motion trail — a single big dish mid-frame reads as a
       // product photo (no thrower / target / motion cue in the still). Two soft ghost
       // cards trail behind it on the same parabola (3.6 f and 7.2 f back) so the flight
       // reads in a still. (The thrower COL1 + the bin target are in frame via the S3c
       // tracking camera; the trail is the motion cue.)
       const d1 = dishArc(t * FPS - 3.6), d2 = dishArc(t * FPS - 7.2);
-      petri(d1[0], d1[1], d1[2], 0.35, true, "petriTrail1");
-      petri(d2[0], d2[1], d2[2], 0.25, true, "petriTrail2");
+      petri(d1[0], d1[1], d1[2], 0.45, true, "petriTrail1"); // pass-3.1 (M5): trails 0.45/0.35 (was 0.35/0.25)
+      petri(d2[0], d2[1], d2[2], 0.35, true, "petriTrail2");
     } else { // S3d: clang in the bin, colleagues roar — Fleming turns his head to the bin (pass-3 §2 #10)
       const turn = win(435, 450); // head-turn f435-450: pupils + head follow the dish to the bin
       place(FLEM, 179, 71.5, { mode: "stand", expr: "stern", look: -turn, headTilt: 4 * turn });

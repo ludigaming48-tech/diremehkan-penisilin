@@ -847,8 +847,12 @@ export class World {
         lab.add(new THREE.CylinderGeometry(0.27, 0.27, 0.035, 24), glassM,
           m4(189 + jx, D0 + 1.06 + k * 0.04, 72.5, 0, 0, k === 5 ? 0.14 : 0));
       }
-      // 12. BIN (throw target, S3) — dark metal cylinder on the floor south of the main bench
-      lab.add(new THREE.CylinderGeometry(0.35, 0.32, 0.7, 16), binM, m4(174.5, D0 + 0.35, 64.5));
+      // 12. BIN (throw target, S3) — dark metal cylinder on the floor south of the main bench.
+      // Pass-3.1 (M5): enlarged r 0.35 -> 0.40, h 0.7 -> 0.85 + a bright rim ring (rimM
+      // #f4fbfd) at the mouth so the target reads as an OPEN BIN, not a grey bucket
+      // (pass-3 §6: "bin ambigu"). S2b march ends x 179.7 — clear of the bin (174.5, 64.5).
+      lab.add(new THREE.CylinderGeometry(0.40, 0.37, 0.85, 16), binM, m4(174.5, D0 + 0.425, 64.5));
+      lab.add(new THREE.TorusGeometry(0.40, 0.03, 8, 24), rimM, m4(174.5, D0 + 0.85, 64.5, -Math.PI / 2, 0, 0));
       // 13. STOOL: seat + 3 legs
       lab.add(new THREE.CylinderGeometry(0.3, 0.3, 0.06, 16), M.wood, m4(164, D0 + 0.75, 76.5));
       for (let k = 0; k < 3; k++) {

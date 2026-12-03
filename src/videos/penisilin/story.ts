@@ -187,15 +187,18 @@ export const dishArc = (f: number): V3 => {
   return [176.44 + (174.5 - 176.44) * u, D0 + 1.73 + (1.0 - 1.73) * u + 0.9 * 4 * u * (1 - u), 71.62 + (64.5 - 71.62) * u];
 };
 const S3c = (f: number): Shot => {
-  // pass-3 (§2 #9): tracking-wide UNCHANGED except the look weight 0.3 -> 0.2 — pulls the
-  // thrower COL1 (solver: -3.6% x at f425, just off the left edge) back into frame while the
-  // dish (~38%) and bin mouth (~85%) stay in. Solver numbers below are for weight 0.3; the
-  // 0.2 tweak is directionally verified only — CHECK IN STILLS (f425).
-  // v3 fix batch 3 (§9 solver): tracking-wide — the old camera sat ON the dish (50%, 50%)
-  // with the bin (479%) + all characters off-frame. Pull back + pan toward the bin so the
-  // dish (~45%), the bin mouth (~94%) and COL1's head (~6%) are all in frame at f425.
+  // pass-3.1 (§2 #9 REDESAIN TOTAL): camera WEST, aligned with the throw arc's N-S run,
+  // look = dishArc(f) tracking (no bin blend). The old SE tracking-wide failed every
+  // candidate (COL1 off-frame left, bin off-frame right — the two sit ~50 deg apart
+  // from the SE). Solver, candidate E (174.0, D0+1.7, 60.5), fov 38, f414-435: COL1 eye
+  // in frame (44.1% -> 20.0% x, head ~6% — small but whole, he is 11 m away); bin top
+  // in frame (73.7% -> 50.0% x, bin span ~52% wide x ~31% tall — big, marked target);
+  // dish span grows 14.7% -> 41.0% wide as it approaches the bin; ceiling point at
+  // y 7.3% (f414) to -22% (f435) — mostly at/above the top edge (was 35% waste);
+  // floor point at y 80-91% (bottom edge, not 30% waste). The dish reads as a dish
+  // in flight (bigger + trail + thrower + target in one frame), not wall plates.
   const d = dishArc(f);
-  return { pos: [182, D0 + 2.5, 59], look: [d[0] + (174.5 - d[0]) * 0.2, d[1] + (D0 + 1.2 - d[1]) * 0.2, d[2] + (64.5 - d[2]) * 0.2], fov: 60 };
+  return { pos: [174.0, D0 + 1.7, 60.5], look: d, fov: 38 };
 };
 const S3d = (f: number) => dolly([178.0, D0 + 1.9, 68.3], [179, D0 + 1.44, 71.5], pushK(f, 435, 0), { fov: 30 }); // pass-3 (§2 #10, solver): CUT to CU head-turn — was a wide (head ~5%); now head 26.2% (50%, 37-63%), rate 0. Bin is behind the camera — only the gaze direction implies it (§2 G4: "bin arah pandang").
 // shot 4 (saved from Lysol): reach MS -> cut to the held-out dish CU (dish lowers to the bench f540-574)
