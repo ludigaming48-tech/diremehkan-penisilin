@@ -728,7 +728,7 @@ export class World {
       // stays; these four are the saturated accents (visible in S1a/S2c/S4a/S4b/S5b/
       // S9b/S10b/S10d). Positions dodge the (12) dishes (172.5/174/186/188) and bottles
       // (173/175/187) — all clearances >= 0.36 m.
-      for (const [x, z, bi] of [[172.2, 68.9, 0], [175.2, 69.2, 1], [186.2, 69.2, 2], [188.2, 69.2, 3]] as const) {
+      for (const [x, z, bi] of [[172.2, 68.9, 0], [175.2, 69.2, 1], [189.5, 69.2, 2], [188.2, 69.2, 3]] as const) {
         lab.add(new THREE.CylinderGeometry(0.09, 0.11, 0.45, 12), brightLiq[bi], m4(x, D0 + 1.04 + 0.225, z));
         lab.add(new THREE.CylinderGeometry(0.035, 0.05, 0.14, 10), brightLiq[bi], m4(x, D0 + 1.04 + 0.45 + 0.07, z));
       }

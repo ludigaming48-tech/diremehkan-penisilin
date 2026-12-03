@@ -1001,3 +1001,99 @@ export const fxApothecary = (p: Pen) => {
   p.stroke([[400, 250], [470, 150]], 22, "#f6ecd2");
   p.dot(478, 142, 16, "#f6ecd2");
 };
+
+/** ---- Penisilin pass-3 action props (APPEND-ONLY, Pekerja F) ---- */
+/** a fountain pen hanging vertically from the hand anchor, on a 120 x 400 canvas.
+ *  Anchor = top-centre (60, 8): cast.ts pins this point to the hand (rumus #11) and the
+ *  pen hangs straight down from it. t in 0..1: ink bead at the nib grows with t. */
+export const fxPen = (p: Pen, t?: number) => {
+  const u = clamp(t ?? 0, 0, 1);
+  p.poly(rrect(46, 20, 74, 250, 12), "#1f2a44", 8); // slim dark barrel
+  p.poly(rrect(50, 20, 58, 250, 4), "#2e3d5e", 0); // lit edge of the barrel
+  p.poly(rrect(46, 250, 74, 262, 4), "#c8ccd4", 6); // collar ring
+  p.poly([[50, 262], [70, 262], [60, 330]], "#1f2a44", 7); // tapered grip cone
+  p.poly([[54, 330], [66, 330], [60, 372]], "#c8ccd4", 6); // metal nib
+  p.stroke([[60, 330], [60, 366]], 4, INK); // nib slit
+  if (u > 0.05) p.dot(60, 378, 3 + 5 * u, "#1f2a44"); // ink bead at the tip
+};
+
+/** a glass dropper / pipette hanging vertically from the hand anchor, on a 120 x 400 canvas.
+ *  Anchor = top-centre (60, 8). Red rubber bulb on top, pale glass tube, tapered tip;
+ *  a drop detaches below the tip when t > 0.5. */
+export const fxPipet = (p: Pen, t?: number) => {
+  const u = clamp(t ?? 0, 0, 1);
+  p.ell(60, 52, 27, 34, "#c9373a", 8); // rubber bulb
+  p.ell(50, 40, 9, 12, "#e87e8a", 0); // bulb highlight
+  p.poly(rrect(48, 86, 72, 96, 4), "#8a9aa8", 6); // neck ring
+  p.poly(rrect(48, 96, 72, 296, 8), "#dceef2", 8); // glass tube
+  p.line([[56, 110], [64, 280]], "#ffffff", 5); // diagonal glass shine
+  p.poly([[48, 296], [72, 296], [63, 352], [57, 352]], "#dceef2", 7); // tapered tip
+  if (u > 0.5) p.dot(60, 372, 7 + 3 * (u - 0.5), "#d8b45a"); // falling drop
+};
+
+/** a poured stream, on a 120 x 400 canvas: a slim wavy vertical amber column.
+ *  t in 0..1 = flow strength (t = 0 -> invisible, t = 1 -> full width/opacity). */
+export const fxFlow = (p: Pen, t?: number) => {
+  const u = clamp(t ?? 0, 0, 1);
+  if (u <= 0.02) return;
+  const w = 5 + 9 * u, cx = 60, pts: P2[] = [];
+  for (let i = 0; i <= 12; i++) {
+    const y = 8 + (372 * i) / 12, sway = 4 * Math.sin(i * 1.1 + u * 2);
+    pts.push([cx - w + sway, y]);
+  }
+  for (let i = 12; i >= 0; i--) {
+    const y = 8 + (372 * i) / 12, sway = 4 * Math.sin(i * 1.1 + u * 2);
+    pts.push([cx + w + sway, y]);
+  }
+  p.poly(pts, `rgba(216,180,90,${(0.35 + 0.65 * u).toFixed(3)})`, 0);
+  // 2-3 droplets riding / breaking off the stream
+  p.dot(cx + 3 * Math.sin(u * 3), 130 + 180 * u, 5 + 3 * u, `rgba(216,180,90,${u.toFixed(3)})`);
+  if (u > 0.4) p.dot(cx - 6, 300 + 60 * (u - 0.4), 4, `rgba(216,180,90,${(u * 0.8).toFixed(3)})`);
+  if (u > 0.7) p.dot(cx + 7, 60 + 120 * (u - 0.7), 3.5, `rgba(216,180,90,${(u * 0.7).toFixed(3)})`);
+};
+
+/** a glass bottle being filled, on a 300 x 400 canvas: pale glass body + neck, with a
+ *  green liquid polygon inside whose height = t x body height (t in 0..1). */
+export const fxBottle = (p: Pen, t?: number) => {
+  const u = clamp(t ?? 0, 0, 1);
+  p.poly(rrect(96, 120, 204, 360, 22), "#dceef2", 9); // glass body
+  p.poly(rrect(128, 58, 172, 122, 8), "#dceef2", 8); // neck
+  p.poly(rrect(122, 44, 178, 62, 6), "#8a5a34", 7); // cork
+  p.line([[112, 140], [118, 330]], "#ffffff", 6); // glass shine
+  if (u > 0.01) {
+    const top = 352 - u * 218; // liquid surface rises with t (body interior y 134..352)
+    p.clip(rrect(104, 128, 196, 352, 16), () => {
+      p.poly([[104, top], [196, top], [196, 352], [104, 352]], "#4da32a", 0);
+    });
+    p.ell(150, top, 46, 7, "#6fbf45", 0); // meniscus
+  }
+};
+
+/** a flat "PENICILLIN" label card, on a 300 x 400 canvas (laid flat on the desk by cast.ts).
+ *  Letters appear one by one: n = floor(t * 9) of "PENICILLIN", drawn with the raw ctx
+ *  (p.g) in bold serif, #2e5a1e on cream #f6ecd2. ORIENTATION ASSUMPTION: letters read
+ *  left-to-right along canvas +x with letter tops toward canvas top (y = 0). When the card
+ *  is laid flat, canvas top must map to the FAR side of the desk (north / away from the
+ *  S6 camera) so the text reads upright from the camera side; if cast.ts lays it the
+ *  other way round the word will read upside-down — verify in the S6 still and flip
+ *  the card 180 deg if needed. */
+export const fxLabelWrite = (p: Pen, t?: number) => {
+  const u = clamp(t ?? 1, 0, 1);
+  const g = p.g;
+  p.poly(rrect(16, 16, 284, 384, 18), "#f6ecd2", 0);
+  p.poly(rrect(16, 16, 284, 384, 18), null, 10);
+  p.poly(rrect(28, 28, 272, 372, 12), null, 5);
+  const WORD = "PENICILLIN";
+  const n = Math.min(9, Math.floor(u * 9));
+  if (n <= 0) return;
+  g.save();
+  g.font = "bold 40px Georgia, 'Times New Roman', serif";
+  g.fillStyle = "#2e5a1e";
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  const step = 26, x0 = 150 - ((9 - 1) * step) / 2;
+  for (let i = 0; i < n; i++) g.fillText(WORD[i], x0 + i * step, 200);
+  g.restore();
+  // ruled guide line under the word
+  p.stroke([[46, 232], [254, 232]], 3, "#2e5a1e");
+};
