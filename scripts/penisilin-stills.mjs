@@ -8,10 +8,24 @@ import { bundle } from "@remotion/bundler";
 import { renderStill, selectComposition } from "@remotion/renderer";
 import path from "node:path";
 const [prefix, frames, scale = "0.5"] = process.argv.slice(2);
-const browserExecutable = "/home/hatch/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome";
+// chrome-headless-shell WAJIB dicari via glob, bukan path hardcode (nomor build Chromium
+// berubah tiap `npx remotion browser ensure`; path playwright chromium-1255 sudah tidak ada).
+// Urutan: env CHROME_EXECUTABLE -> glob lokal (pola penisilin-render-cpu.mjs yang terbukti).
+const browserExecutable = (() => {
+  if (process.env.CHROME_EXECUTABLE) return process.env.CHROME_EXECUTABLE;
+  const cands = [
+    ...fs.globSync("node_modules/.remotion/chrome-headless-shell/**/chrome-headless-shell"),
+    ...fs.globSync(`${process.env.HOME}/.cache/ms-playwright/chromium_headless_shell-*/chrome-headless-shell-linux64/chrome-headless-shell`),
+    ...fs.globSync(`${process.env.HOME}/.cache/ms-playwright/chromium-*/chrome-linux64/chrome`),
+  ];
+  const hit = cands.find((p) => { try { fs.accessSync(p, fs.constants.X_OK); return true; } catch { return false; } });
+  if (hit) { console.log(`chrome-headless-shell (glob): ${hit}`); return hit; }
+  console.error("chrome-headless-shell TIDAK ditemukan: jalankan `npx remotion browser ensure` atau set CHROME_EXECUTABLE");
+  process.exit(1);
+})();
 // Remotion 4: chromiumOptions has no `args` field (silently ignored) — extra flags go via `flags`.
-// Chrome 159 needs --enable-unsafe-swiftshader for software WebGL (verified directly 23 Nov).
-const chromiumOptions = { gl: "angle", flags: { "enable-unsafe-swiftshader": true, "ignore-gpu-blocklist": true } };
+// CPU render (SwiftShader): gl "swangle" + --enable-unsafe-swiftshader (pola render-cpu.mjs).
+const chromiumOptions = { gl: "swangle", flags: { "enable-unsafe-swiftshader": true } };
 const serveUrl = await bundle({ entryPoint: path.resolve(process.env.BRIDGE_ENTRY || "src/index.ts"), publicDir: path.resolve("public") });
 const composition = await selectComposition({ serveUrl, id: "PenisilinShort", browserExecutable, chromiumOptions });
 const onBrowserLog = (l) => { if (l.type === "error" || l.type === "warning") console.log(`[${l.type}]`, l.text.slice(0, 300)); };
