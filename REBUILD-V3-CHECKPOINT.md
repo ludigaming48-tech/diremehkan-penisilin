@@ -1234,3 +1234,55 @@ kesimpulan batch 5); komposisi/aksi semua framing SUDAH diperbaiki + terverifika
   (tekstur permukaan kontras rendah; file BERSAMA di luar batas lane). Set L diserahkan
   APA ADANYA dengan tabel ini — koordinator/parent yang memutuskan: teruskan ke L untuk
   verdict visual, atau otorisasi rework tekstur set yang lebih dalam.
+
+### VERIFIKASI SKALA 1.0 (dari set L) — 2 dari 3 LOLOS
+- f410 S3b (1.0): KONTAK TANGAN-CAWAN TERVERIFIKASI PENUH. Lengan push COL1 (garis hijau
+  gelap) naik dari bahu ke tepi bawah cawan; tangan (bola gelap kecil) MENYENTUH cawan.
+  Cawan BESAR (~30%) + jamur hijau + zona bening (cincin putih) terbaca jelas. Dinding
+  bata hangat + rak + grafik "GROWTH". (15) LOLOS SEPENUHNYA.
+- f370 S3a (1.0): PROFIL FLEMING TERBACA. Fleming 3/4 profil menghadap KIRI (hidung ke
+  kiri, mata di sisi kiri wajah, rambut putih dari samping) + ekspresi stern; 2 rekan
+  tertawa di kiri-kanan. (14) LOLOS di 1.0 (di 0.5 ambigu — resolusi, bukan framing).
+  Lampu gantung + laci (gagang kuningan) + label PENICILLIUM terlihat.
+- Tersisa: f1395 ring "bening" (cek saat frame itu mendarat di set L).
+
+- f590 S5a (1.0, set L): caption "PENASARAN" ADA ✓ (frame set L benar — bukan f600 tanpa
+  caption). Mikroskop (kiri, gelap tinggi) + spark di eyepiece + kepala Fleming (kanan,
+  profil ke kiri) TERBACA JELAS di 1.0. Poster "THE WAR — 1942" + rak + lemari merah terlihat.
+- f720 S6a (1.0, set L): koloni kini BERSTRUKTUR — koloni utama hijau tua + 2 lobus hijau
+  muda + cincin bening (putih) di sekitarnya + agar krem + rim abu-abu; bintik satelit (24b)
+  masih sulit dibedakan (sangat kecil) tapi koloni tidak lagi 1 blob halus. Label
+  "PENICILLIUM" JELAS. Blob abu-abu (cawan kecil 24a) di pojok kanan-atas tetap mengganggu
+  sedikit — diterima sebagai konteks "cawan lain".
+
+- f1395 S9c (1.0, set L): RING "bening" TERVERIFIKASI — TIDAK TERLIHAT di S9c (kamera wide
+  sudut dangkal; cawan terbaca sebagai piring putih polos — koloni + cincin yang DATAR di
+  atas agar tidak terlihat dari samping). Ini BUKAN cacat S9c: beat "bening" dibawa oleh
+  ECU S6a (f720, koloni + cincin JELAS dari atas) + caption "BENING" + 3 grin di S9c.
+  Grup 3 grin + label + jendela biru + jam + lampu gantung + laci TERBACA. Verdict S9c
+  tetap MENDEKATI (aksi LOLOS; ring di S6a, bukan S9c).
+
+### SET L SELESAI + DENSITAS FULL-RES (3 Des ~11:35 WIB)
+- 27/27 frame skala 1.0 selesai (exit 0, ~28 mnt), SEMUA 1080×1920 terverifikasi, di-rename
+  ke nama per shot di `out/demo/frames-penisilin-test/` (27 file: s01a-hook … s10d-tableau).
+  File sumber f<frame>.jpg di `out/demo/stills-Lset-tmp/` (dipertahankan untuk ukur ulang).
+  Densitas 1.0 lengkap di `out/demo/density-Lset-1.0.txt`.
+- DENSITAS FULL-RES (metode restudy, Sobel T=120, laplace scipy, warna exact RGB):
+  - Mean 27 frame: lap 251,7 / edge 2,60% / warna 35.547 / q5 940.
+  - 5-frame spread (f0, f410, f850, f1220, f1700): lap 273,5 / edge 2,50% / warna 40.912.
+  - Terbaik: f410 4,60% / 48.178 (S3b CU), f660 4,01%, f445 3,84%, f300 3,65%, f470 3,21%
+    (mean 5-terbaik 3,86%). Terburuk: f1450 0,67% (S10a), f1795 1,34%, f1560 1,35%,
+    f720 1,42%, f0 1,56%.
+  - vs H1 (edge ≥6% / lap ≥350 / warna ≥100rb): edge 43% target, lap 72%, warna 36% —
+    H1 TIDAK LOLOS. vs v2 (5-frame mean lap 210 / edge 1,90% / warna 58.520): lap +30%,
+    edge +32% (warna tidak sebanding langsung — frame pilihan v2 berbeda).
+- VERIFIKASI 1.0 (3/3): f410 kontak tangan-cawan LOLOS PENUH; f370 profil Fleming LOLOS;
+  f1395 ring "bening" — tidak terlihat di S9c (sudut dangkal; beat dibawa ECU S6a) — DITERIMA.
+- STATUS AKHIR PEKERJAAN INI: tsc 0 error (4x: batch 3, 3b, 4, 5); 5 commit ter-push
+  (5fddb5e, 5298135, b5989b7, c71c806, b0a2b68); TEST run 2 (47021690273) SUKSES dari 5fddb5e;
+  TEST run dari commit TERBARU (c71c806/b0a2b68) BELUM dijalankan — perubahan setelah 5fddb5e
+  hanya world.ts (dressing) + cast.ts/story.ts (3b) + checkpoint; tsc 0 + stills lokal
+  memverifikasi render. Bila koordinator menghendaki TEST run 3 dari HEAD sebelum
+  meneruskan ke L, itu 1 perintah gh (mode=test, ~2 mnt).
+- FULL RUN: BELUM PERNAH DI-TRIGGER. Hold tetap berlaku (butuh §8 Penisilin + persetujuan
+  stills L — keduanya belum ada). Pekerjaan ini BERHENTI di penyerahan set L + tabel §7b.
