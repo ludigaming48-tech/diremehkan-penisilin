@@ -182,7 +182,9 @@ const S3a = (f: number) => dolly([181.8, D0 + 1.9, 66.3], [177.9, D0 + 1.44, 71.
 const S3b = (f: number) => dolly([179.5, D0 + 1.9, 69.2], [176.57, D0 + 1.5, 71.9], pushK(f, 394, 0), { fov: 30 }); // pass-3 (§2 #8, solver): SIDE wind-up CU — COL1 head 22.8% (30%, 42-65%), dish pose-1 (75%, 35%) + hand (75%, 47%) in frame, dish pose-0 (7%, 62%) in frame. Look sits west of the head so the head (left) and the extended dish (right) share the frame instead of the dish running off the edge (r1: 95%; r2: 107% OUT). Mid-wind-up the dish still passes the face in world space (hand path) — cast.ts staging, not camera-fixable; stills must check f404.
 export const dishArc = (f: number): V3 => {
   const u = clamp01((f - 414) / 21);
-  return [176.44 + (174.5 - 176.44) * u, D0 + 1.83 + (1.0 - 1.83) * u + 0.9 * 4 * u * (1 - u), 71.62 + (64.5 - 71.62) * u];
+  // Pass-3.1 (M2): P0 y D0+1.73 (was 1.83) — the dish leaves COL1's hand at hand+0.15
+  // with the new w 0.30 (S3b dip formula ends at hand+0.15, not hand+0.25).
+  return [176.44 + (174.5 - 176.44) * u, D0 + 1.73 + (1.0 - 1.73) * u + 0.9 * 4 * u * (1 - u), 71.62 + (64.5 - 71.62) * u];
 };
 const S3c = (f: number): Shot => {
   // pass-3 (§2 #9): tracking-wide UNCHANGED except the look weight 0.3 -> 0.2 — pulls the

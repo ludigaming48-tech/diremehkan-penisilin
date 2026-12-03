@@ -8,7 +8,7 @@ import {
   Pen, bodyFront, bodySide, swingKid, soldier, townsfolk, OFFICER, KID, PARENT, PARMENTIER, FARMER, GUARD, NOBLE,
   FLEMING, FLOREY, CHAIN,
   fxNote, fxBurst, fxSplash, fxStars, fxCreak, fxRing, fxBlob, fxShadow, fxContact, fxPlank, fxDrum,
-  fxCoin, fxCrown, fxPotato, fxSack, fxPig, fxPetri, fxFlask, fxPen, fxPipet, fxFlow, fxBottle, fxLabelWrite,
+  fxCoin, fxCrown, fxPotato, fxSack, fxPig, fxPetri, fxFlask, fxPen, fxPipet, fxFlowThick, fxBottle, fxLabelWrite,
   Outfit, Expr, FrontOpts, SideOpts,
 } from "./toon";
 import {
@@ -502,9 +502,29 @@ export const stage = (id: number, t: number, b: BridgeState, cam: CamInfo): Stag
   /** fxPipet (120x400, anchor top-centre): hand grips the tube, tip just above the dish below */
   const pipetAt = (hx: number, hy: number, hz: number, u: number) =>
     out.fx.push({ key: `pipet${q(u, 30)}`, cw: 120, ch: 400, draw: (p) => fxPipet(p, q(u, 30)), x: hx, y: hy - 0.48 * 0.45 + 0.1, z: hz, w: 0.135, h: 0.45 });
-  /** fxFlow (120x400 vertical amber stream, t = strength) */
-  const flowAt = (x: number, y: number, z: number, w: number, h: number, u: number, key = "flow") =>
-    out.fx.push({ key: `${key}${q(u, 30)}`, cw: 120, ch: 400, draw: (p) => fxFlow(p, q(u, 30)), x, y, z, w, h });
+  /** pass-3.1 (M1): flask mouth — the top of the neck, 0.204 m above the centre for
+   *  h 0.48 ((0.5 - 30/400) * 0.48), leaning toward (tx, tz) by the tilt. The lean
+   *  direction is the inter-flask / flask-to-bottle axis (the stills show the flasks
+   *  "berhadapan"); tilt signs are NOT flipped. */
+  const mouthAt = (cx: number, cy: number, cz: number, tilt: number, tx: number, tz: number): V3 => {
+    const dx = tx - cx, dz = tz - cz, L = Math.hypot(dx, dz) || 1;
+    const lean = Math.sin(tilt) * 0.204, up = Math.cos(tilt) * 0.204;
+    return [cx + (dx / L) * lean, cy + up, cz + (dz / L) * lean];
+  };
+  /** pass-3.1 (M1): fxFlowThick (120x400) pinned mouth-to-mouth — the card's top is the
+   *  pourer mouth P, its bottom the receiver mouth R; rot = the screen-plane angle of
+   *  P-R (θ = atan2(−dx, dy), dx = (P−R)·cam.right, dy ≈ (P−R).y; pour cameras are
+   *  near-level, pitch <10°, so the world-up approx errs by only a few degrees).
+   *  Card h = the screen-projected mouth distance; w 0.30 keeps the drawing near its
+   *  canvas ratio (the drawn stream is ~0.13 m wide on screen, vs ~0.014 m for the
+   *  old fxFlow — the pass-3 "2px line"). Replaces flowAt (deleted with fxFlow). */
+  const flowThickAt = (P: V3, R: V3, u: number, key = "flowThick") => {
+    const dx = (P[0] - R[0]) * cam.right.x + (P[2] - R[2]) * cam.right.z;
+    const dy = P[1] - R[1];
+    const len = Math.hypot(dx, dy);
+    const rot = Math.atan2(-dx, dy);
+    out.fx.push({ key: `${key}${q(u, 30)}`, cw: 120, ch: 400, draw: (p) => fxFlowThick(p, q(u, 30)), x: (P[0] + R[0]) / 2, y: (P[1] + R[1]) / 2, z: (P[2] + R[2]) / 2, w: 0.30, h: Math.max(0.2, len), rot });
+  };
   /** fxBottle (300x400, t = fill level 0..1); y = centre with the base on the bench top */
   const bottleAt = (x: number, y: number, z: number, u: number, key = "bottle") =>
     out.fx.push({ key: `${key}${q(u, 30)}`, cw: 300, ch: 400, draw: (p) => fxBottle(p, q(u, 30)), x, y, z, w: 0.375, h: 0.5 });
@@ -520,21 +540,24 @@ export const stage = (id: number, t: number, b: BridgeState, cam: CamInfo): Stag
       const [hx, , hz] = handAt(179, 71.5);
       place(FLEM, 179, 71.5, { mode: "stand", expr: "stern", wave: u, headTilt: -8 * u });
       place(PRYCE, 181.6, 72, { mode: "stand", expr: "laugh" });
-      // v3 fix batch 3 (rumus #11): dish centre = hand + w/2 = D0+1.83 for w0.8 at wave 1.
-      // Pass-3: the dish starts ON the bench (179, D0+1.44, 70.2) and rides the hand up —
-      // bench-clear +0.42 m on the S1a ray, so the climb reads over the bench front.
-      petri(hx + (179 - hx) * (1 - u), D0 + 1.44 + (1.83 - 1.44) * u, hz + (70.2 - hz) * (1 - u), 0.8);
+      // Pass-3.1 (M2, TEMUAN #1): dish w 0.45 (0,56×) rim-hung — centre = hand + w/2 − 0.22
+      // = D0+1.435 at the hand (bulk BELOW eye level), bench centre D0+1.265 (base on the
+      // bench top D0+1.04). Solver S1a: raised dish (75%, 57%) span 41% wide, face clear
+      // except a ~6% sliver at its edge (was ~23% overlap at w 0.8). Bench dish at f0 sits
+      // low-left (0%, 85%) span 63% — big foreground, clear of the face.
+      petri(hx + (179 - hx) * (1 - u), D0 + 1.265 + (1.435 - 1.265) * u, hz + (70.2 - hz) * (1 - u), 0.45);
     } else { // S1b f55-114: MENURUNKAN f55-90 — hand + dish sink back, headTilt follows the dish down
       const u = win(55, 90); // 0 raised -> 1 lowered
       const [hx, , hz] = handAt(180, 71.5);
       place(FLEM, 180, 71.5, { mode: "stand", expr: "nervous", wave: 1 - u, headTilt: -4 + 12 * u });
       place(PRYCE, 181.6, 72, { mode: "stand", expr: "laugh" });
-      // Dish rides the hand down to the bench (180, D0+1.44, 70.2). CAMERA DEPENDENCY (worker D):
-      // solver: the S1b CU as staged puts hand (111.8%) + dish (114.5%) OFF-frame right and the
-      // bench rest at (-70%, 116%) — the lower + the dish are only visible if S1b is pulled
-      // back / re-aimed to fit face + hand + dish in one frame (G3). Staging is correct;
-      // the framing must follow.
-      petri(hx + (180 - hx) * u, D0 + 1.83 + (1.44 - 1.83) * u, hz + (70.2 - hz) * u, 0.8);
+      // Pass-3.1 (M2, TEMUAN #1 + temuan W-B OVERLAP-BASELINE): the dish lowers STRAIGHT
+      // DOWN from the hand (x stays hx — the old east slide to (180, 70.2) put the bench
+      // dish directly in front of Fleming's face: cover 94.8% at f90, eyes/mouth 100%).
+      // Overlap-runner (patched staging): f90 cover 3.2% PASS (eyes/mouth 0%, rim 7.9%);
+      // f60 residual 8.1% (was 15.5%, eyes/mouth 0% — transitional frame, dish passing
+      // the face's edge as it lowers; accepted, stills to confirm).
+      petri(hx, D0 + 1.435 + (1.265 - 1.435) * u, hz + (70.2 - hz) * u, 0.45);
     }
   } else if (id === 2) { // 1928: Fleming walks in (f200-284, east -> west across the frame), then bows + lifts the dish
     // (pass-3: the old binary lift flag is replaced by the S2c bow + S2d rise below)
@@ -568,11 +591,10 @@ export const stage = (id: number, t: number, b: BridgeState, cam: CamInfo): Stag
       const u = win(320, 350); // 0 bowed over the bench -> 1 upright, dish in hand
       const [hx, , hz] = handAt(179.7, 71.5);
       place(FLEM, 179.7, 71.5, { mode: "stand", expr: "grin", tilt: 10 * (1 - u), headTilt: 12 - 16 * u, wave: u });
-      // Dish rises from the bench (179.7, D0+1.29, 70.2) to the raised hand (D0+1.68, w0.5).
-      // Solver S2c cam: bench (50%, 56.2%) -> hand (72.6%, 52.4%), head (62.5%, 52.2%) —
-      // rise + face read in one frame. CAMERA NOTE (worker D): a CUT key at f320 would
-      // give S2d its own CU; until then it shares the S2c camera (staging already reads there).
-      petri(hx + (179.7 - hx) * (1 - u), D0 + 1.29 + (1.68 - 1.29) * u, hz + (70.2 - hz) * (1 - u), 0.5);
+      // Pass-3.1 (M2): dish w 0.30 (0,6×) rim-hung — bench centre D0+1.19, hand centre
+      // D0+1.36 (= handY + w/2 − 0.22). Solver S2d cam: bench dish (20%, 60%) span
+      // 0.5-40% WHOLE, hand dish (67%, 38%) span 52-82% WHOLE — the rise reads diagonally.
+      petri(hx + (179.7 - hx) * (1 - u), D0 + 1.19 + (1.36 - 1.19) * u, hz + (70.2 - hz) * (1 - u), 0.30);
     }
     // PASS-2 [8]: PRYCE di (179, 72) HANYA selama S2a (idle di bawah jendela);
     // utk S2b/S2c kembali ke (182, 72) seperti semula.
@@ -600,15 +622,15 @@ export const stage = (id: number, t: number, b: BridgeState, cam: CamInfo): Stag
       //   pose 0: hand canvas (430.5, 507) -> world (177.0, D0+1.01, 72.2)
       //   pose 1: hand canvas (57.7, 245.9) -> world (176.44, D0+1.58, 71.62)
       //   (canvas -> world: SU=0.00216; mirrored card, +canvas-x maps to -cam.right.)
-      // Pass-3 (G2 lesson from f404: the dish HID the hand): dish centre stays hand + 0.25 up
-      // (dish radius) — the hand sits exactly at the dish's bottom rim and shows BELOW it
-      // through the whole wind-up. (A lower offset would put the hand INSIDE the dish disc
-      // and hide it again; +0.25 also keeps the S3b->S3c cut continuous with dishArc P0
-      // (176.44, D0+1.83, 71.62).) The arm reads in FRONT of the body because COL1 is in
-      // side view with the push hand extended forward ([170,200]) — the dish is at the hand,
-      // never between camera and torso. Verify at f414: hand touches dish, arm visible.
+      // Pass-3.1 (M2): dish w 0.30 (0,6×) + DIP — the old hand+0.25 offset put the dish
+      // over COL1's eyes at mid-swing in BOTH centre and rim-hung variants (solver:
+      // pose 0.5 dish over the face). Offset = +0.15 − 0.30·sin(π·pose): the dish hangs
+      // by its rim at mid-swing (pose 0.5: dish (40.8%, 67.2%), only a chin-corner
+      // sliver overlaps the face) and sits on top of the hand at the endpoints
+      // (pose 1: hand+0.15 = D0+1.73 = dishArc P0, S3b->S3c continuity kept).
       const dk = pose;
-      petri(177.0 + (176.44 - 177.0) * dk, D0 + 1.26 + (1.83 - 1.26) * dk, 72.2 + (71.62 - 72.2) * dk, 0.5);
+      const handY = D0 + 1.01 + 0.57 * dk;
+      petri(177.0 + (176.44 - 177.0) * dk, handY + 0.15 - 0.30 * Math.sin(Math.PI * dk), 72.2 + (71.62 - 72.2) * dk, 0.30);
     } else if (t < 435 / 30) { // S3c: the dish flies on its parabola (camera tracks it)
       place(FLEM, 179, 71.5, { mode: "stand", expr: "stern" });
       place(COL1, 176.8, 72, { mode: "stand", expr: "laugh" });
@@ -651,16 +673,21 @@ export const stage = (id: number, t: number, b: BridgeState, cam: CamInfo): Stag
       place(FLEM, 179, 71.5, { mode: "stand", expr: t >= 523 / 30 - L ? "grin" : "stern", tilt: 6, wave: u, headTilt: -8 * u });
       place(COL1, 176.8, 72, { mode: "stand", expr: "stern" });
       place(COL2, 181.8, 72, { mode: "stand", expr: "stern" });
-      // v3 fix batch 3 (20b, rumus #11): dish centre = hand + w/2 = D0+1.66 for w0.45 at wave 1.
-      // Solver S4b cam: bench (26.6%, 64.6%) -> hand (58.8%, 48.3%), head (39.7%, 54.6%).
-      petri(hx + (179.2 - hx) * (1 - u), D0 + 1.27 + (1.66 - 1.27) * u, hz + (70.2 - hz) * (1 - u), 0.45);
+      // Pass-3.1 (M2): dish w 0.27 (0,6×) rim-hung — bench centre D0+1.175, hand centre
+      // D0+1.345 (= handY + w/2 − 0.22). Solver S4b cam: bench dish (44%, 72%) WHOLE,
+      // hand dish (76%, 42%) WHOLE, face overlap ~0.01 m sliver at its west edge
+      // (was: the w 0.45 dish covered HALF the face).
+      petri(hx + (179.2 - hx) * (1 - u), D0 + 1.175 + (1.345 - 1.175) * u, hz + (70.2 - hz) * (1 - u), 0.27);
     } else { // S4c BARU f530-574: MENATAP zona bening — dish set down f530-560, lean-in + ring bloom
       const down = win(530, 560); // dish lowers to the bench
       const lean = win(545, 574); // Fleming leans in over the dish
       place(FLEM, 179, 71.5, { mode: "stand", expr: "grin", tilt: 6 + 8 * lean, headTilt: 10 * lean });
       place(COL1, 176.8, 72, { mode: "stand", expr: "stern" });
       place(COL2, 181.8, 72, { mode: "stand", expr: "stern" });
-      petri(hx + (179.2 - hx) * down, D0 + 1.66 + (1.27 - 1.66) * down, hz + (70.2 - hz) * down, 0.45);
+      // Pass-3.1 (M2): dish w 0.27 (same as S4b — no size pop across the f530 CUT).
+      // The ECU scale comes from the 0.9 m clear-zone ring, not the dish rim (the S4c
+      // tracking camera in story.ts keeps the dish centred; the ring fills the frame).
+      petri(hx + (179.2 - hx) * down, D0 + 1.345 + (1.175 - 1.345) * down, hz + (70.2 - hz) * down, 0.27);
       // Clear zone blooms as the payoff of the stare (ring grows f555-574 at the bench dish).
       // CAMERA NOTE (worker D): a true ECU needs a CUT key at f530 with a closer camera;
       // under the shared S4b camera this reads as a lean-in + bloom (staging ready for the cut).
@@ -747,9 +774,11 @@ export const stage = (id: number, t: number, b: BridgeState, cam: CamInfo): Stag
       labelAt(181.2, D0 + 1.06, 69.8, 1);
     }
   } else if (id === 7) { // PERANG + OXFORD (pass-3 §2 #19-20): MENUANG labu->labu, FLOR + CHAIN BERDUA
-    // v3 fix batch 3 (27a/27b + PASS-2 5b): flask HELD at CHN's raised hand (rumus #11:
-    // char + cam.right*0.37, y D0+1.43+h/2-0.15 = D0+1.68 for h 0.8). Solver S7a cam:
-    // FLOR hand (77.8%, 49.4%), CHN hand (40.1%, 49.2%) — both flasks + stream share one band.
+    // Pass-3.1 (M1+M2): flasks w 0.36 h 0.48 (0,6×), centre = hand + h/2 − 0.15 = D0+1.52
+    // (rumus #11). The stream is fxFlowThick pinned mouth-to-mouth (flowThickAt) — the
+    // old vertical flowAt card never touched either mouth (pass-3 §6 #2). Solver S7a:
+    // mouths (163.64, D0+1.70) -> (162.79, D0+1.72), stream ~23% of frame wide, ~0.13 m
+    // thick (was a ~2px line). Tilt signs NOT flipped (stills: flasks "berhadapan").
     const [chx, , chz] = handAt(164, 71.5);
     const pour = win(950, 975); // aliran naik f950-975, penuh sampai akhir S7b
     if (t < 1025 / 30) { // S7a f867-1025: two-shot tuang — FLOR WAJIB ada (pelajaran S7a v2)
@@ -757,19 +786,17 @@ export const stage = (id: number, t: number, b: BridgeState, cam: CamInfo): Stag
       const [fhx, , fhz] = handAt(162 + step, 71.5);
       place(FLOR, 162 + step, 71.5, { mode: "stand", expr: "grin", tilt: 8 * pour, wave: pour, headTilt: 6 * pour });
       place(CHN, 164, 71.5, { mode: "stand", expr: "grin", tilt: 8, wave: 1, headTilt: 4 * pour });
-      // Penuang miring (rot 0.45) + penerima miring (rot -0.3); aliran di antara keduanya.
-      // (Stream geometry is approximate: both mouths sit near D0+1.68, so the flow card hangs
-      // between the two tilted flasks — verify in the S7 still that it touches both mouths.)
-      out.fx.push({ key: "flask", cw: 300, ch: 400, draw: fxFlask, x: chx, y: D0 + 1.68, z: chz, w: 0.6, h: 0.8, rot: 0.45 * pour });
-      if (pour > 0) out.fx.push({ key: "flaskRecv", cw: 300, ch: 400, draw: fxFlask, x: fhx, y: D0 + 1.68, z: fhz, w: 0.6, h: 0.8, rot: -0.3 * pour });
-      if (pour > 0) flowAt((chx + fhx) / 2, D0 + 1.55, (chz + fhz) / 2, 0.12, 0.45, pour);
+      // Penuang miring (rot 0.45) + penerima miring (rot -0.3); aliran mulut->mulut.
+      out.fx.push({ key: "flask", cw: 300, ch: 400, draw: fxFlask, x: chx, y: D0 + 1.52, z: chz, w: 0.36, h: 0.48, rot: 0.45 * pour });
+      if (pour > 0) out.fx.push({ key: "flaskRecv", cw: 300, ch: 400, draw: fxFlask, x: fhx, y: D0 + 1.52, z: fhz, w: 0.36, h: 0.48, rot: -0.3 * pour });
+      if (pour > 0) flowThickAt(mouthAt(chx, D0 + 1.52, chz, 0.45 * pour, fhx, fhz), mouthAt(fhx, D0 + 1.52, fhz, 0.3 * pour, chx, chz), pour);
     } else { // S7b f1025-1059: pour CU — aliran + cairan penerima naik
       const [fhx, , fhz] = handAt(163, 71.5);
       place(FLOR, 163, 71.5, { mode: "stand", expr: "grin", tilt: 8 });
       place(CHN, 164, 71.5, { mode: "stand", expr: "grin", tilt: 10, wave: 1, headTilt: 4 });
-      out.fx.push({ key: "flask", cw: 300, ch: 400, draw: fxFlask, x: chx, y: D0 + 1.68, z: chz, w: 0.6, h: 0.8, rot: 0.6 });
-      out.fx.push({ key: "flaskRecv", cw: 300, ch: 400, draw: fxFlask, x: fhx, y: D0 + 1.68, z: fhz, w: 0.6, h: 0.8, rot: -0.3 });
-      flowAt((chx + fhx) / 2, D0 + 1.55, (chz + fhz) / 2, 0.12, 0.45, 1);
+      out.fx.push({ key: "flask", cw: 300, ch: 400, draw: fxFlask, x: chx, y: D0 + 1.52, z: chz, w: 0.36, h: 0.48, rot: 0.6 });
+      out.fx.push({ key: "flaskRecv", cw: 300, ch: 400, draw: fxFlask, x: fhx, y: D0 + 1.52, z: fhz, w: 0.36, h: 0.48, rot: -0.3 });
+      flowThickAt(mouthAt(chx, D0 + 1.52, chz, 0.6, fhx, fhz), mouthAt(fhx, D0 + 1.52, fhz, 0.3, chx, chz), 1);
       // PASS-2 (6b): the "takeover" burst was a big black asterisk (w 0.9) floating
       // above the flask (S7b f1040) — now a small glint (w 0.35) INSIDE the held
       // flask, same §8 rule as the S10b twist glint.
@@ -818,9 +845,9 @@ export const stage = (id: number, t: number, b: BridgeState, cam: CamInfo): Stag
       const u = win(1178, 1207); // lift f1178-1207
       place(FLOR, 162.25, 71.5, { mode: "stand", expr: "grin", wave: u, headTilt: -6 * u });
       place(CHN, 164, 72, { mode: "stand", expr: "grin" });
-      // Cawan hasil naik dari meja ke tangan terangkat (rumus #11, w0.5 -> D0+1.68).
-      // (Cut f1178 hides the flat-bench-dish -> held-dish swap.)
-      petri(fhx, D0 + 1.29 + (1.68 - 1.29) * u, 71.5, 0.5);
+      // Pass-3.1 (M2): dish w 0.30 (0,6×) rim-hung — bench centre D0+1.19, hand centre
+      // D0+1.36. (Cut f1178 hides the flat-bench-dish -> held-dish swap.)
+      petri(fhx, D0 + 1.19 + (1.36 - 1.19) * u, 71.5, 0.30);
     }
   } else if (id === 9) { // PRODUKSI (pass-3 §2 #23-25): MENGISI botol berderet, lalu MENGANGKAT botol penuh
     // Deret isi = 5 labu Meja B x159-167, z73.2 (Pekerja B). CAMERA DEPENDENCY (worker D):
@@ -834,9 +861,12 @@ export const stage = (id: number, t: number, b: BridgeState, cam: CamInfo): Stag
       const u = win(1215, 1249);
       const [hx, , hz] = handAt(160.8, 72.4);
       place(FLEM, 160.8, 72.4, { mode: "stand", expr: "grin", tilt: 6, wave: 1, headTilt: 8 });
-      // Labu tuang di tangan terangkat (rot 0.45) + aliran ke botol #1 + level naik.
-      out.fx.push({ key: "flask", cw: 300, ch: 400, draw: fxFlask, x: hx, y: D0 + 1.60, z: hz, w: 0.5, h: 0.65, rot: 0.45 });
-      flowAt((hx + 160) / 2, D0 + 1.6, (hz + 73.2) / 2, 0.09, 0.35, u);
+      // Pass-3.1 (M1+M2): pour flask w 0.36 h 0.48, centre D0+1.52 (hand + h/2 − 0.15,
+      // hand grips its middle — the old D0+1.60 put the hand at the flask's base edge);
+      // mouth (D0+1.70) sits above bottle #1's mouth (D0+1.49) — steep diagonal stream
+      // via flowThickAt, ~30% of frame long (solver S9a).
+      out.fx.push({ key: "flask", cw: 300, ch: 400, draw: fxFlask, x: hx, y: D0 + 1.52, z: hz, w: 0.36, h: 0.48, rot: 0.45 });
+      flowThickAt(mouthAt(hx, D0 + 1.52, hz, 0.45, 160, 73.2), [160, D0 + 1.49, 73.2], u);
       bottleAt(160, D0 + 1.24, 73.2, u, "bottle1");
       bottleAt(162.5, D0 + 1.24, 73.2, 0, "bottle2"); // deret menunggu: kosong
       bottleAt(165, D0 + 1.24, 73.2, 0, "bottle3");
@@ -855,8 +885,10 @@ export const stage = (id: number, t: number, b: BridgeState, cam: CamInfo): Stag
       // Labu tuang di tangan selama mengisi, diturunkan ke meja f1320-1340, lalu tinggal di sana.
       const filling = F < 1320 ? (F < 1285 ? fill2 : fill3) : 0;
       const bx = F < 1285 ? 162.5 : 165;
-      out.fx.push({ key: "flask", cw: 300, ch: 400, draw: fxFlask, x: hx, y: D0 + 1.60 - 0.30 * set, z: hz, w: 0.5, h: 0.65, rot: 0.45 * (1 - set) });
-      if (filling > 0) flowAt((hx + bx) / 2, D0 + 1.6, (hz + 73.2) / 2, 0.09, 0.35, filling);
+      // Pass-3.1 (M1+M2): pour flask w 0.36 h 0.48, centre D0+1.52; set-down lowers it
+      // 0.24 m so its base rests exactly on the bench top (D0+1.04) at set=1.
+      out.fx.push({ key: "flask", cw: 300, ch: 400, draw: fxFlask, x: hx, y: D0 + 1.52 - 0.24 * set, z: hz, w: 0.36, h: 0.48, rot: 0.45 * (1 - set) });
+      if (filling > 0) flowThickAt(mouthAt(hx, D0 + 1.52, hz, 0.45, bx, 73.2), [bx, D0 + 1.49, 73.2], filling);
       // Angkat botol #3 penuh: naik dari meja ke tangan terangkat (t = 1, penuh).
       if (lift > 0) bottleAt(165 + (hx - 165) * lift, D0 + 1.24 + (1.55 - 1.24) * lift, 73.2 + (hz - 73.2) * lift, 1, "bottle3lift");
     } else { // S9c: wider, Oxford team joins, ring blooms on "bening."
@@ -899,13 +931,14 @@ export const stage = (id: number, t: number, b: BridgeState, cam: CamInfo): Stag
       place(PRYCE, 180.605, 72.0, { mode: "stand", expr: "nervous", wave: u });
       place(COL1, 178.925, 72.0, { mode: "stand", expr: "laugh", wave: u });
       place(COL2, 181.025, 72.0, { mode: "stand", expr: "laugh", wave: u });
-      // Props rise with the hands (rumus #11 at wave 1): Fleming + Chain flask, Flor dish.
+      // Pass-3.1 (M2): props 0,6× — flasks w 0.48 h 0.64, centre D0+1.60 at wave 1
+      // (= hand + h/2 − 0.15); Flor's dish w 0.30 rim-hung (bench D0+1.19 -> hand D0+1.36).
       const [fhx, , fhz] = handAt(179.765, 71.4);
       const [chx10, , chz10] = handAt(180.185, 71.7);
       const [flx10, , flz10] = handAt(179.345, 71.7);
-      out.fx.push({ key: "flask", cw: 300, ch: 400, draw: fxFlask, x: fhx, y: D0 + 1.2 + (1.82 - 1.2) * u, z: fhz, w: 0.8, h: 1.07 });
-      out.fx.push({ key: "flaskChn", cw: 300, ch: 400, draw: fxFlask, x: chx10, y: D0 + 1.2 + (1.82 - 1.2) * u, z: chz10, w: 0.8, h: 1.07 });
-      petri(flx10, D0 + 1.15 + (1.68 - 1.15) * u, flz10, 0.5);
+      out.fx.push({ key: "flask", cw: 300, ch: 400, draw: fxFlask, x: fhx, y: D0 + 1.2 + (1.60 - 1.2) * u, z: fhz, w: 0.48, h: 0.64 });
+      out.fx.push({ key: "flaskChn", cw: 300, ch: 400, draw: fxFlask, x: chx10, y: D0 + 1.2 + (1.60 - 1.2) * u, z: chz10, w: 0.48, h: 0.64 });
+      petri(flx10, D0 + 1.19 + (1.36 - 1.19) * u, flz10, 0.30);
     } else if (t < 1600 / 30) { // S10b f1542-1600: MENYERAHKAN (pass-3 §2 #27) — labu pindah tangan f1542-1575
       const u = win(1542, 1575); // handover 0 Fleming -> 1 rival
       const [fhx, , fhz] = handAt(179, 71.5); // Fleming's raised hand
@@ -915,20 +948,18 @@ export const stage = (id: number, t: number, b: BridgeState, cam: CamInfo): Stag
       place(FLOR, 176.8, 72, { mode: "stand", expr: "smile" });
       place(CHN, 180.6, 72, { mode: "stand", expr: "smile" }); // shifted west: was 182, overlapping PRYCE's lane at 181.8
       place(PRYCE, px, 72.5, { mode: "stand", expr: "nervous", wave: u, headTilt: -4 * (1 - u) });
-      // Labu travels hand-to-hand (rumus #11 at BOTH ends — solver S10b cam: Fleming hand
-      // (74.2%, 55.3%) -> rival hand at 181.8 (31.2%, 53.7%); at 183.8 the rival is
-      // OFF-frame (-6.4%), so the step-in is load-bearing, not decoration. CAMERA NOTE
-      // (worker D): S10b needs a two-shot reframe — the v3 camera frames Fleming alone.
+      // Pass-3.1 (M2, ukuran saja — staging handover baru di M7): flask w 0.48 h 0.64,
+      // centre D0+1.60 (= hand + h/2 − 0.15 at the raised hand).
       const lx = fhx + (phx - fhx) * u, lz = fhz + (phz - fhz) * u;
-      out.fx.push({ key: "flask", cw: 300, ch: 400, draw: fxFlask, x: lx, y: D0 + 1.82, z: lz, w: 0.8, h: 1.07 });
+      out.fx.push({ key: "flask", cw: 300, ch: 400, draw: fxFlask, x: lx, y: D0 + 1.60, z: lz, w: 0.48, h: 0.64 });
       if (t >= 1542 / 30 && t < 1567 / 30) {
         if (TWIST_BURST === "glint") {
           // rework staging v3 (§8 flipped): SMALL glint AT the held flask (w 0.35),
           // not the old ring on the bench dish and not the big starburst — the
           // Cannonballs #16 reference supports a small glint on the object.
-          burst("glint", lx, D0 + 1.82, lz, 0.35, (t - 1542 / 30) / 0.83);
+          burst("glint", lx, D0 + 1.60, lz, 0.35, (t - 1542 / 30) / 0.83);
         } else {
-          burst("twist", lx, D0 + 1.82, lz, 1.1, (t - 1542 / 30) / 0.83);
+          burst("twist", lx, D0 + 1.60, lz, 1.1, (t - 1542 / 30) / 0.83);
         }
       }
     } else if (t < 1780 / 30) { // S10c: rival CU — shock, then nervous, slow bow across the shot (pass-3 §2 #28)
@@ -950,15 +981,16 @@ export const stage = (id: number, t: number, b: BridgeState, cam: CamInfo): Stag
       place(FLOR, 178.2, 72, { mode: "stand", expr: "smile", wave: u });
       place(CHN, 181.8, 72, { mode: "stand", expr: "smile", wave: u });
       place(PRYCE, 182.8, 72.5, { mode: "stand", expr: "nervous", headTilt: 6 * (1 - u), wave: u });
-      // Props rise with the hands (rumus #11 at wave 1): Fleming + Chain flask, Flor + Pryce dish.
+      // Pass-3.1 (M2): props 0,6× — flasks w 0.48 h 0.64 (centre D0+1.60 at wave 1),
+      // dishes w 0.30 rim-hung (bench D0+1.19 -> hand D0+1.36).
       const [fhx, , fhz] = handAt(179, 71.5);
       const [chx10, , chz10] = handAt(181.8, 72);
       const [flx10, , flz10] = handAt(178.2, 72);
       const [prx10, , prz10] = handAt(182.8, 72.5);
-      out.fx.push({ key: "flask", cw: 300, ch: 400, draw: fxFlask, x: fhx, y: D0 + 1.2 + (1.82 - 1.2) * u, z: fhz, w: 0.8, h: 1.07 });
-      out.fx.push({ key: "flaskChn", cw: 300, ch: 400, draw: fxFlask, x: chx10, y: D0 + 1.2 + (1.82 - 1.2) * u, z: chz10, w: 0.8, h: 1.07 });
-      petri(flx10, D0 + 1.15 + (1.68 - 1.15) * u, flz10, 0.5);
-      petri(prx10, D0 + 1.15 + (1.68 - 1.15) * u, prz10, 0.5, false, "petriPryce");
+      out.fx.push({ key: "flask", cw: 300, ch: 400, draw: fxFlask, x: fhx, y: D0 + 1.2 + (1.60 - 1.2) * u, z: fhz, w: 0.48, h: 0.64 });
+      out.fx.push({ key: "flaskChn", cw: 300, ch: 400, draw: fxFlask, x: chx10, y: D0 + 1.2 + (1.60 - 1.2) * u, z: chz10, w: 0.48, h: 0.64 });
+      petri(flx10, D0 + 1.19 + (1.36 - 1.19) * u, flz10, 0.30);
+      petri(prx10, D0 + 1.19 + (1.36 - 1.19) * u, prz10, 0.30, false, "petriPryce");
     }
   }
   return out;
