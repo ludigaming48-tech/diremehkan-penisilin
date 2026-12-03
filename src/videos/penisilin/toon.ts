@@ -1052,6 +1052,45 @@ export const fxFlow = (p: Pen, t?: number) => {
   if (u > 0.7) p.dot(cx + 7, 60 + 120 * (u - 0.7), 3.5, `rgba(216,180,90,${(u * 0.7).toFixed(3)})`);
 };
 
+/** ---- Penisilin pass-3.1 (Pekerja W-A, M1) ---- */
+/** a poured stream, THICK variant of fxFlow, on a 120 x 400 canvas: ~3.5x wider amber
+ *  column with a bright core, so a mouth-to-mouth pour reads at CU distance (pass-3:
+ *  the slim fxFlow read as a ~2px vertical line hanging from one flask). Anchor =
+ *  top-centre (60, 8) = pourer mouth; bottom (60, 392) = receiver mouth. cast.ts pins
+ *  both ends via flowThickAt (rot = screen-plane angle of the mouth-to-mouth vector)
+ *  and scales the card so its height = the screen-projected mouth distance.
+ *  t in 0..1 = flow strength (t = 0 -> invisible, t = 1 -> full width/opacity). */
+export const fxFlowThick = (p: Pen, t?: number) => {
+  const u = clamp(t ?? 0, 0, 1);
+  if (u <= 0.02) return;
+  const w = 18 + 32 * u, cx = 60, pts: P2[] = [];
+  for (let i = 0; i <= 12; i++) {
+    const y = 8 + (372 * i) / 12, sway = 3 * Math.sin(i * 1.1 + u * 2);
+    pts.push([cx - w + sway, y]);
+  }
+  for (let i = 12; i >= 0; i--) {
+    const y = 8 + (372 * i) / 12, sway = 3 * Math.sin(i * 1.1 + u * 2);
+    pts.push([cx + w + sway, y]);
+  }
+  p.poly(pts, `rgba(216,180,90,${(0.72 + 0.28 * u).toFixed(3)})`, 0);
+  // bright core column (solid read even at small on-screen size)
+  const cw = w * 0.45, core: P2[] = [];
+  for (let i = 0; i <= 12; i++) {
+    const y = 8 + (372 * i) / 12, sway = 3 * Math.sin(i * 1.1 + u * 2);
+    core.push([cx - cw + sway, y]);
+  }
+  for (let i = 12; i >= 0; i--) {
+    const y = 8 + (372 * i) / 12, sway = 3 * Math.sin(i * 1.1 + u * 2);
+    core.push([cx + cw + sway, y]);
+  }
+  p.poly(core, `rgba(238,205,110,${(0.8 + 0.2 * u).toFixed(3)})`, 0);
+  // splash droplet at the receiver mouth (bottom end) + droplets riding the stream
+  p.dot(cx, 384, 10 + 6 * u, `rgba(216,180,90,${u.toFixed(3)})`);
+  p.dot(cx + 8 * Math.sin(u * 3), 130 + 180 * u, 9 + 5 * u, `rgba(238,205,110,${u.toFixed(3)})`);
+  if (u > 0.4) p.dot(cx - 10, 300 + 60 * (u - 0.4), 7, `rgba(216,180,90,${(u * 0.8).toFixed(3)})`);
+  if (u > 0.7) p.dot(cx + 12, 60 + 120 * (u - 0.7), 6, `rgba(216,180,90,${(u * 0.7).toFixed(3)})`);
+};
+
 /** a glass bottle being filled, on a 300 x 400 canvas: pale glass body + neck, with a
  *  green liquid polygon inside whose height = t x body height (t in 0..1). */
 export const fxBottle = (p: Pen, t?: number) => {
