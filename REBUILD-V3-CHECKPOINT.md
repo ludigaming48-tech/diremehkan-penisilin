@@ -1286,3 +1286,12 @@ kesimpulan batch 5); komposisi/aksi semua framing SUDAH diperbaiki + terverifika
   meneruskan ke L, itu 1 perintah gh (mode=test, ~2 mnt).
 - FULL RUN: BELUM PERNAH DI-TRIGGER. Hold tetap berlaku (butuh §8 Penisilin + persetujuan
   stills L — keduanya belum ada). Pekerjaan ini BERHENTI di penyerahan set L + tabel §7b.
+
+### TEST RUN 3 — 47037106108, SUKSES ~2m (3 Des ~11:42 WIB, dari HEAD 1f7ba7e)
+- Artefak `penisilin-test` (30 frame) di `out/demo/frames-penisilin-test-47037106108/`.
+- S1a CI DILIHAT (element-00, full-res): IDENTIK dengan set L lokal f0 (lampu gantung +
+  bank laci + lemari merah + pita krem + cawan di tangan + PRYCE + jendela biru).
+  Densitas CI f0: lap 213,3 / edge 1,56% / warna 53.344 (lokal f0: 215,9 / 1,56% / 50.811 —
+  selisih kecil = variansi JPEG; pipeline CI merender kode terbaru dengan benar).
+- TEST run 1 (46988454542, 29269c8) + run 2 (47021690273, 5fddb5e) + run 3 (47037106108,
+  1f7ba7e) — ketiganya SUKSES (mode=test saja). FULL RUN: BELUM PERNAH DI-TRIGGER.
