@@ -87,10 +87,53 @@ export const planks = () => ctex("planks", 512, 512, (g, r) => {
   }
 });
 
-export const beam = () => ctex("beam", 256, 256, (g, r) => {
-  g.fillStyle = "#a8743f"; g.fillRect(0, 0, 256, 256);
-  g.strokeStyle = "rgba(85,48,20,.16)"; g.lineWidth = 2.5;
-  for (let i = 0; i < 22; i++) { const y = r() * 256; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(90, y + 5, 170, y - 5, 256, y); g.stroke(); }
+/** LOOK rework 3 Des: HD warm wood — was a near-flat 256 px fill (#a8743f + 22 faint strokes).
+ *  M.wood = this map, and M.wood is EVERY bench top / shelf / crate / beam / window frame in the lab,
+ *  so this one painter carries the 45-70 % of frame that read as flat orange/purple table.
+ *  1024 px, 8 plank bands (128 px = 0.25 m at boxGeo tile 2, 0.125 m at tile 1): honey/amber/walnut
+ *  per-plank variation, dark seams, hard grain, knots, nails — the same language as planksHD. */
+export const beam = () => ctex("beam", 1024, 1024, (g, r) => {
+  const S = 1024, B = 128, GAP = 6;
+  // LOOK rework 3 Des + perintah L 11:55 ("cerah + jreng"): madu TERANG, bukan cokelat gelap;
+  // v3: sebar hue lebih lebar (jit ±8° di bawah) + papan merah-amber sesekali (colorful butuh variasi hue)
+  const fills = ["#c08a4e", "#b57e42", "#cb955a", "#a9713a", "#c69a5e", "#b08248", "#b45a30"];
+  for (let i = 0; i < 8; i++) {
+    const y = i * B;
+    g.save(); g.beginPath(); g.rect(0, y, S, B); g.clip();
+    g.fillStyle = jit(r, pick(r, fills), 0.12, 8, 0.15); g.fillRect(0, y, S, B);
+    for (let k = 0; k < 3; k++) { // broad tone drift along the plank
+      const x = U(r, 0, S), rad = U(r, 90, 220), light = r() > 0.5;
+      wrapX(S, x - rad * 3, rad * 6, (xx) => blotch(g, xx + rad * 3, y + B / 2, rad, 3, light ? "255,230,190" : "96,52,20", light ? 0.14 : 0.12));
+    }
+    for (let k = 0; k < 14; k++) { // grain: long, clearly visible, never as dark as a seam
+      const light = r() < 0.25;
+      grain(g, r, S, U(r, 0, S), y + U(r, 10, B - 10), U(r, 350, 950), U(r, 1.5, 5), U(r, 1.5, 3),
+        light ? "rgba(255,228,185,0.24)" : "rgba(88,44,14,0.36)");
+    }
+    for (let k = 0; k < 3; k++) // darker figure lines
+      grain(g, r, S, U(r, 0, S), y + U(r, 20, B - 20), U(r, 600, 1000), U(r, 3, 7), 2.5, "rgba(66,30,10,0.42)");
+    if (r() < 0.35) { // knot, about one plank in three
+      const kx = U(r, 90, S - 90), ky = y + U(r, 40, B - 40), rx = U(r, 10, 18), ry = rx * U(r, 0.45, 0.6);
+      g.strokeStyle = "rgba(140,82,36,0.22)"; g.lineWidth = 2;
+      g.beginPath(); g.ellipse(kx, ky, rx * 2.3, ry * 1.9, 0, 0, TAU); g.stroke();
+      g.fillStyle = "rgba(150,88,38,0.32)"; g.beginPath(); g.ellipse(kx, ky, rx, ry, 0, 0, TAU); g.fill();
+      g.strokeStyle = "rgba(105,55,22,0.55)"; g.lineWidth = 2.5; g.stroke();
+    }
+    for (let k = 0; k < 2; k++) blotch(g, U(r, 80, S - 80), y + U(r, 24, B - 24), U(r, 30, 80), 1.6, "110,62,26", 0.07); // wear
+    g.fillStyle = "rgba(255,236,196,0.38)"; g.fillRect(0, y + GAP / 2 + 1, S, 3); // sunlit lip
+    const sh = g.createLinearGradient(0, y + B - GAP / 2 - 14, 0, y + B - GAP / 2);
+    sh.addColorStop(0, "rgba(80,35,10,0)"); sh.addColorStop(1, "rgba(80,35,10,0.26)");
+    g.fillStyle = sh; g.fillRect(0, y + B - GAP / 2 - 14, S, 14);
+    const jx = U(r, 70, S - 70); // one butt joint per plank, nailed both sides
+    g.fillStyle = "#24110a"; g.fillRect(jx - 3, y, 6, B);
+    g.fillStyle = "rgba(255,236,196,0.28)"; g.fillRect(jx + 3, y, 2, B);
+    for (const nx of [jx - 20, jx + 20]) for (const f of [0.3, 0.7]) nail(g, nx, y + B * f, 4, "#22140c");
+    g.restore();
+  }
+  for (let i = 0; i <= 8; i++) { // seams last: dark core + soft rim (survives mips)
+    g.fillStyle = "rgba(40,18,8,0.55)"; g.fillRect(0, i * B - GAP / 2 - 2, S, GAP + 4);
+    g.fillStyle = "#1c0c05"; g.fillRect(0, i * B - GAP / 2, S, GAP);
+  }
 });
 
 export const water = () => ctex("water", 512, 512, (g, r) => {
@@ -124,7 +167,8 @@ export const roof = (col: string) => ctex("roof" + col, 512, 512, (g, r) => {
 /** MAT round 3: brick colour with strong per-brick value variation (lightness +-24 %), plus ~1 in 8 dark clinker
  *  and ~1 in 10 pale, sun-bleached bricks, so a wall reads as hand-laid bricks rather than a flat red print */
 const brickCol = (r: () => number) => {
-  const c = jit(r, pick(r, ["#c0583a", "#b44f35", "#c8643f", "#a94a33", "#cf6e45", "#b9603f"]), 0.24, 6, 0.15), u = r();
+  // LOOK rework 3 Des + perintah L 11:55: bata MERAH JRENG (was muted — read as flat purple in shade)
+  const c = jit(r, pick(r, ["#c0583a", "#b44f35", "#c8643f", "#a94a33", "#cf6e45", "#b9603f", "#d06038"]), 0.24, 6, 0.25), u = r();
   return u < 0.12 ? dim(c, 0.68) : u > 0.9 ? dim(c, 1.22) : c;
 };
 /** scale the HSL lightness of a hex colour */
@@ -140,8 +184,8 @@ export const brick = () => ctex("brick", 512, 512, (g, r) => {
     const x = i * 64 + (row % 2) * 32 + 2, y = row * 32 + 2;
     for (const ox of [0, -512]) { // seamless in x
       g.fillStyle = c; g.fillRect(x + ox, y, 60, 28);
-      g.fillStyle = "rgba(255,235,210,0.16)"; g.fillRect(x + ox + 2, y, 56, 3); // light top lip
-      g.fillStyle = "rgba(70,30,20,0.14)"; g.fillRect(x + ox + 2, y + 25, 56, 3);
+      g.fillStyle = "rgba(255,235,210,0.22)"; g.fillRect(x + ox + 2, y, 56, 3); // light top lip
+      g.fillStyle = "rgba(70,30,20,0.18)"; g.fillRect(x + ox + 2, y + 25, 56, 3);
     }
   }
   for (let i = 0; i < 9; i++) { // sparse soot / weathering blotches
@@ -267,27 +311,25 @@ const nail = (g: G, x: number, y: number, rad: number, col = "#3a2212") => {
  *  Ref: board-to-board L* std 1.2-4.2 (ours 5-6), within-board 1.3-2.6, gaps ~4 % of the pitch (FWHM) dark brown
  *  #571e00-#6b2903 (dL* 40-48), sunlit lip +4..7 L*, shaded lip -3..-6 L*, nails + rare knots. */
 export const planksHD = () => ctex("planksHD", 2048, 2048, (g, r) => {
-  const S = 2048, B = 256, GAP = 12;
-  // albedo: under the current day light sunlit boards must then measure L* 72-80 on screen (ref #f8bb60, #dea04b,
-  // #e28c29, #ffab49). MAT round 3: the merged grade lifts deck chroma ~x1.4 and hue ~+10 deg (the #eaa45a set landed
-  // as lemon #f1b333, C* 70, h 80), so these are ochre / tan albedos (Lab L 61-69, C* 31-35, h 64-70): on screen
-  // ochre wood about C* 45, h 72-78
-  const fills = ["#c99669", "#c18e64", "#d19f6e", "#bb8961", "#c69466", "#c79b6f"];
+  const S = 2048, B = 256, GAP = 14;
+  // LOOK rework v3 3 Des: sebar hue lebih lebar (±8°) + papan merah-amber sesekali — colorful lama 40-53
+  // (sat 0,68 tapi satu keluarga hue): butuh variasi hue, bukan tambah saturasi
+  const fills = ["#d8ab74", "#c99669", "#e0b47e", "#c08a4e", "#dca968", "#e8c088", "#b57e42", "#b45a30"];
   for (let i = 0; i < 8; i++) {
     const y = i * B;
     g.save(); g.beginPath(); g.rect(0, y, S, B); g.clip();
-    g.fillStyle = jit(r, pick(r, fills), 0.05, 3, 0.08); g.fillRect(0, y, S, B);
+    g.fillStyle = jit(r, pick(r, fills), 0.09, 8, 0.15); g.fillRect(0, y, S, B);
     for (let k = 0; k < 5; k++) { // broad tone drift along the board, +-2 L*
       const x = U(r, 0, S), rad = U(r, 120, 260), light = r() > 0.5;
       wrapX(S, x - rad * 3, rad * 6, (xx) => blotch(g, xx + rad * 3, y + B / 2, rad, 3, light ? "255,236,200" : "110,60,25", light ? 0.12 : 0.1));
     }
-    for (let k = 0; k < 18; k++) { // grain: long, thin, clearly visible; never as dark or as wide as a seam
+    for (let k = 0; k < 26; k++) { // grain: long, thin, clearly visible; never as dark or as wide as a seam
       const light = r() < 0.25;
       grain(g, r, S, U(r, 0, S), y + U(r, 16, B - 16), U(r, 500, 1600), U(r, 2, 8), U(r, 2, 4),
-        light ? "rgba(255,232,195,0.2)" : "rgba(95,48,18,0.3)");
+        light ? "rgba(255,232,195,0.28)" : "rgba(95,48,18,0.42)");
     }
     for (let k = 0; k < 4; k++) // a few longer figure lines (darker, still thinner than a seam)
-      grain(g, r, S, U(r, 0, S), y + U(r, 30, B - 30), U(r, 900, 1900), U(r, 4, 10), 3.5, "rgba(70,32,10,0.4)");
+      grain(g, r, S, U(r, 0, S), y + U(r, 30, B - 30), U(r, 900, 1900), U(r, 4, 10), 3.5, "rgba(70,32,10,0.5)");
     if (r() < 0.35) { // knot, about one board in three
       const kx = U(r, 120, S - 120), ky = y + U(r, 70, B - 70), rx = U(r, 14, 24), ry = rx * U(r, 0.45, 0.6);
       g.strokeStyle = "rgba(140,82,36,0.20)"; g.lineWidth = 2;
@@ -297,9 +339,9 @@ export const planksHD = () => ctex("planksHD", 2048, 2048, (g, r) => {
     }
     for (let k = 0; k < 3; k++) blotch(g, U(r, 100, S - 100), y + U(r, 40, B - 40), U(r, 40, 110), 1.6, "120,70,30", 0.06); // wear
     // board edges: sunlit lip on one side, soft darkening on the other
-    g.fillStyle = "rgba(255,238,200,0.35)"; g.fillRect(0, y + GAP / 2 + 1, S, 3);
+    g.fillStyle = "rgba(255,238,200,0.5)"; g.fillRect(0, y + GAP / 2 + 1, S, 3);
     const sh = g.createLinearGradient(0, y + B - GAP / 2 - 18, 0, y + B - GAP / 2);
-    sh.addColorStop(0, "rgba(80,35,10,0)"); sh.addColorStop(1, "rgba(80,35,10,0.24)");
+    sh.addColorStop(0, "rgba(80,35,10,0)"); sh.addColorStop(1, "rgba(80,35,10,0.3)");
     g.fillStyle = sh; g.fillRect(0, y + B - GAP / 2 - 18, S, 18);
     // one butt joint per board per tile (staggered), nailed both sides; joist nails every 1 m
     const jx = U(r, 90, S - 90);
@@ -315,6 +357,84 @@ export const planksHD = () => ctex("planksHD", 2048, 2048, (g, r) => {
   }
 });
 
+/** LOOK rework 3 Des + perintah L 11:55 — ceiling-dedicated planks (NEW export, world worker may wire into `ceilM`).
+ *  LANGIT-LANGIT KREM/AMBER TERANG (bukan cokelat dalam — S10a/S1a gelap karena langit-langit
+ *  gelap + teduh biru). Papan terang + nat GELAP tegas + urat kuat: terang-gelap lebar datang
+ *  dari kontras nat/lip, bukan papan gelap. 6 wide boards, dark near-black seams, strong grain.
+ *  Use WITHOUT the old pale `#e6c9a3` colour tint (it would wash this back to cream). */
+export const planksWarmHD = () => ctex("planksWarmHD", 2048, 2048, (g, r) => {
+  const S = 2048, B = 342, GAP = 16;
+  const fills = ["#d9b47e", "#cfa878", "#e0bc88", "#c39a6b", "#e6c48e", "#cda874"];
+  for (let i = 0; i < 6; i++) {
+    const y = i * B;
+    g.save(); g.beginPath(); g.rect(0, y, S, B); g.clip();
+    g.fillStyle = jit(r, pick(r, fills), 0.1, 5, 0.16); g.fillRect(0, y, S, B);
+    for (let k = 0; k < 4; k++) {
+      const x = U(r, 0, S), rad = U(r, 140, 300), light = r() > 0.5;
+      wrapX(S, x - rad * 3, rad * 6, (xx) => blotch(g, xx + rad * 3, y + B / 2, rad, 3, light ? "255,228,180" : "90,48,18", light ? 0.13 : 0.12));
+    }
+    for (let k = 0; k < 30; k++) {
+      const light = r() < 0.25;
+      grain(g, r, S, U(r, 0, S), y + U(r, 18, B - 18), U(r, 500, 1700), U(r, 2, 9), U(r, 2, 4),
+        light ? "rgba(255,230,190,0.3)" : "rgba(80,40,14,0.46)");
+    }
+    for (let k = 0; k < 4; k++)
+      grain(g, r, S, U(r, 0, S), y + U(r, 30, B - 30), U(r, 900, 1900), U(r, 4, 10), 3.5, "rgba(60,26,8,0.52)");
+    if (r() < 0.4) {
+      const kx = U(r, 120, S - 120), ky = y + U(r, 80, B - 80), rx = U(r, 16, 26), ry = rx * U(r, 0.45, 0.6);
+      g.fillStyle = "rgba(150,88,38,0.32)"; g.beginPath(); g.ellipse(kx, ky, rx, ry, 0, 0, TAU); g.fill();
+      g.strokeStyle = "rgba(105,55,22,0.55)"; g.lineWidth = 2.5; g.stroke();
+    }
+    g.fillStyle = "rgba(255,238,200,0.5)"; g.fillRect(0, y + GAP / 2 + 1, S, 3);
+    const sh = g.createLinearGradient(0, y + B - GAP / 2 - 20, 0, y + B - GAP / 2);
+    sh.addColorStop(0, "rgba(70,30,8,0)"); sh.addColorStop(1, "rgba(70,30,8,0.32)");
+    g.fillStyle = sh; g.fillRect(0, y + B - GAP / 2 - 20, S, 20);
+    const jx = U(r, 90, S - 90);
+    g.fillStyle = "#1c0c05"; g.fillRect(jx - 3, y, 7, B);
+    for (const nx of [jx - 24, jx + 24]) for (const f of [0.3, 0.7]) nail(g, nx, y + B * f, 5, "#1c0c05");
+    g.restore();
+  }
+  for (let i = 0; i <= 6; i++) {
+    g.fillStyle = "rgba(36,16,6,0.6)"; g.fillRect(0, i * B - GAP / 2 - 3, S, GAP + 6);
+    g.fillStyle = "#160a04"; g.fillRect(0, i * B - GAP / 2, S, GAP);
+  }
+});
+
+/** LOOK rework 3 Des + perintah L 11:55 — window glass (NEW export, world worker may wire into `glassM`).
+ *  Jendela berisi LANGIT BIRU CERAH + AWAN (bukan putih polos / biru pucat datar — keluhan §7b di
+ *  semua CU). Gradien biru cerah + awan putih + glint matahari + garis atap jauh.
+ *  `lam("labGlass", () => ({ map: windowGlass(), transparent: true, opacity: 0.85 }))`.
+ *  Di shot golden, pengali lit oranye menghangatkan langit ini ke senja; di shot day ia tetap biru.
+ *  512 px, one pane per tile. BATAS: kaca ini material lam() (two-tone) — di sisi teduh, pengali
+ *  shade meredupkannya; bila jendela masih pucat, worker world bisa pakai MeshBasicMaterial. */
+export const windowGlass = () => ctex("windowGlass", 512, 512, (g, r) => {
+  const gr = g.createLinearGradient(0, 0, 0, 512);
+  gr.addColorStop(0, "#6fb4f0"); gr.addColorStop(0.45, "#8ec8f8"); gr.addColorStop(0.75, "#b5dcfb"); gr.addColorStop(1, "#ffe3b0");
+  g.fillStyle = gr; g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 7; i++) { // white clouds, soft puffs
+    const cx = U(r, 40, 470), cy = U(r, 30, 300), s = U(r, 26, 70);
+    g.fillStyle = "rgba(255,255,255,0.92)";
+    for (const [dx, dy, k] of [[0, 0, 1], [-0.9, 0.25, 0.7], [0.9, 0.25, 0.7], [-0.4, -0.35, 0.6], [0.45, -0.3, 0.65]] as const) {
+      g.beginPath(); g.ellipse(cx + dx * s, cy + dy * s, s * 0.62 * k, s * 0.42 * k, 0, 0, TAU); g.fill();
+    }
+  }
+  g.save(); g.translate(380, 130); g.rotate(-0.6); // low sun glint, diagonal
+  g.fillStyle = "rgba(255,250,230,0.75)"; g.fillRect(-260, -18, 520, 18);
+  g.fillStyle = "rgba(255,250,230,0.35)"; g.fillRect(-260, 6, 520, 10);
+  g.restore();
+  for (let i = 0; i < 5; i++) { // faint distant roofline silhouettes through the glass
+    const y = 330 + r() * 120;
+    g.fillStyle = "rgba(120,70,40,0.18)";
+    g.beginPath(); g.moveTo(0, y);
+    for (let x = 0; x <= 512; x += 64) g.lineTo(x, y - U(r, 8, 42));
+    g.lineTo(512, 512); g.lineTo(0, 512); g.fill();
+  }
+  for (let i = 0; i < 18; i++) { // dust / fly specks on the pane
+    g.fillStyle = pick(r, ["rgba(90,60,30,0.3)", "rgba(255,240,200,0.35)"]);
+    g.beginPath(); g.arc(r() * 512, r() * 512, U(r, 1, 2.4), 0, TAU); g.fill();
+  }
+});
+
 /** Deck side beams / stringers: 1024 x 512 = 3 m along the beam x 1 m (matches the side uv: z / 3, height in m).
  *  Ours rendered #231001 (L* 7, reads as a black hole); ref timber in shade stays at L* 27-34 (#77331b, #632918). */
 export const beamHD = () => ctex("beamHD", 1024, 512, (g, r) => {
@@ -322,10 +442,10 @@ export const beamHD = () => ctex("beamHD", 1024, 512, (g, r) => {
   for (let k = 0; k < 7; k++) {
     const y = k * T;
     g.save(); g.beginPath(); g.rect(0, y, W, T); g.clip();
-    g.fillStyle = pick(r, ["#a8743f", "#9e6b39", "#b07a44"]); g.fillRect(0, y, W, T);
+    g.fillStyle = pick(r, ["#b07a3e", "#a06c34", "#bb8648"]); g.fillRect(0, y, W, T);
     for (let i = 0; i < 6; i++) {
       const light = r() < 0.3;
-      grain(g, r, W, U(r, 0, W), y + U(r, 8, T - 8), U(r, 250, 700), U(r, 1.5, 4), U(r, 1.5, 3), light ? "rgba(255,232,190,0.12)" : "rgba(85,48,20,0.16)");
+      grain(g, r, W, U(r, 0, W), y + U(r, 8, T - 8), U(r, 250, 700), U(r, 1.5, 4), U(r, 1.5, 3), light ? "rgba(255,232,190,0.18)" : "rgba(85,48,20,0.22)");
     }
     g.fillStyle = "rgba(255,235,195,0.30)"; g.fillRect(0, y + 3, W, 3);
     const sh = g.createLinearGradient(0, y + T - 12, 0, y + T);
@@ -345,13 +465,15 @@ export const beamHD = () => ctex("beamHD", 1024, 512, (g, r) => {
  *  hairline cracks. Joint = 7 px = 5.5 % of a course. */
 /** MAT pass: warm palettes per key. The two-tone shade multiplies by a blue-violet (shade.ts), so the old neutral
  *  greys rendered lavender on every shaded tower / quay face; warm sandstone / cream albedos stay warm in shade. */
-// MAT round 3: saturation -35 % (HSL) on every stone palette -> neutral warm grey / beige, not cream-pink
+// LOOK rework 3 Des + perintah L 11:55 ("cerah + jreng"): KREM HANGAT TERANG — dinding krem hangat
+// terang, bukan pasir cokelat (S10a/S1a gelap karena albedo + teduh biru). Kontras datang dari nat
+// yang tegas + variasi blok, bukan dari menggelapkan dinding.
 const STONE_PAL: Record<string, { cols: string[]; mortar: string }> = {
-  stoneHD: { cols: ["#d6c4a8", "#cbb89c", "#decfb5", "#c2ae91", "#d0bea2"], mortar: "#a08e76" },
-  towerHD: { cols: ["#d6c4a8", "#cbb89c", "#decfb5", "#c2ae91", "#d0bea2"], mortar: "#a08e76" },
-  tstoneHD: { cols: ["#e2d5bc", "#d7c8ac", "#e9dec9", "#ccbca1"], mortar: "#a69881" },
-  wallHD: { cols: ["#c3b198", "#b8a68b", "#cdbda3", "#af9c83", "#beac94"], mortar: "#887762" },
-  copeHD: { cols: ["#e5d9c1", "#dbcdb5", "#ebe1ce", "#d3c4ac"], mortar: "#a99982" },
+  stoneHD: { cols: ["#e6d3ae", "#dcc39a", "#efe0c0", "#d0b98e", "#e2cfa8"], mortar: "#a8906c" },
+  towerHD: { cols: ["#e6d3ae", "#dcc39a", "#efe0c0", "#d0b98e", "#e2cfa8"], mortar: "#a8906c" },
+  tstoneHD: { cols: ["#efe2c2", "#e6d5b0", "#f4e9d0", "#dcc89e"], mortar: "#b39a72" },
+  wallHD: { cols: ["#e8d5ae", "#dfc79a", "#f0dec0", "#d6bd8f", "#e2cda6", "#d8a184"], mortar: "#b39a72" },
+  copeHD: { cols: ["#efe2c8", "#e6d7b8", "#f4ead4", "#dcc89e"], mortar: "#b39a72" },
 };
 /** keys painted on a 2048 canvas shown at repeat 0.5: same block size and texel density, half as many repeats */
 const STONE_BIG = new Set(["towerHD", "tstoneHD", "wallHD", "stoneHD"]);
@@ -369,7 +491,7 @@ export const stoneHD = (key = "stoneHD", cols = ["#ddd0bf", "#d3c5b3", "#e5d9c9"
       const k = S / sum; // stretch so every course closes exactly on the tile width
       let x = (row % 2) * 140 + U(r, 0, 60);
       for (const w0 of ws) {
-        const w = w0 * k, col = jit(r, pick(r, cols), 0.1, 5, 0.18), dl = U(r, -1, 1);
+        const w = w0 * k, col = jit(r, pick(r, cols), 0.13, 8, 0.22), dl = U(r, -1, 1);
         const sp = Array.from({ length: 16 }, () => [r(), r(), U(r, 1, 2.2), r() < 0.6 ? 1 : 0]);
         const crack = r() < 0.15 ? Array.from({ length: 4 }, () => [r(), r()]) : null;
         wrapX(S, x % S, w, (xx) => {
@@ -727,7 +849,7 @@ export const waterFar = () => waterMarks("far", 220, 30);  // ~2.5 % crest + gli
  *  (median ~10), no dark rim in 9 of 11 clouds. Ours: one flat tone (#f0f0f0 = 83 % of the cloud), 4-5 px edge.
  *  Golden: use CLOUD_GOLD instead of multiplying the white sprite by #ffd6b8 (a tint cannot make the cool belly). */
 export const CLOUD_DAY = { lit: "#fbf8f1", mid: "#e1e5f3", shade: "#c3cbe9" };
-export const CLOUD_GOLD = { lit: "#ffd2a8", mid: "#f2a08f", shade: "#a98fc4" };
+export const CLOUD_GOLD = { lit: "#ffd2a8", mid: "#f2a08f", shade: "#c08a5e" }; // LOOK rework: shade was #a98fc4 (purple)
 export const cloudHD = (seed: number, pal = CLOUD_DAY) => ctex(`cloudHD_${pal.lit}_${seed}`, 1024, 512, (g) => {
   const r = rng(seed * 7919 + 17); // own seed: ctex keys of equal length would otherwise share shapes
   const W = 1024, H = 512, base = 400;

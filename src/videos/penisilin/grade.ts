@@ -155,15 +155,15 @@ export class GradeEffect extends Effect {
 //   day: mid knot .60 for median Y' ~.57, darks pressed (.1 -> .085), a hint of violet in shadows.
 //   golden: stronger S (darks .1 -> .09, mids .5 -> .54), blue-violet shadow tint, orange highlight tint, heavier vignette.
 export const GRADE_DAY2: GradeParams = {
-  ky: [0, 0.1, 0.28, 0.6, 0.835, 0.945, 1],
-  sat: [0.95, 0.95, 0.95], // was [1.0, 1.05, 1.0]: desaturate the neon out of the grade (photo palette)
-  tintS: [0.01, 0.002], tintM: [0, 0], tintH: [0.006, 0],
+  ky: [0, 0.08, 0.25, 0.6, 0.85, 0.95, 1], // REVERT v3→v2 3 Des: S keras v3 REGRESI edge (5.83→5.21% f0, 5.39→4.51% f1450) + P5–P95 tak bergerak (66→63, 55→51) — S lebih keras menghancurkan detail teduh; kurva v2 dipertahankan
+  sat: [1.18, 1.32, 1.25], // LOOK rework 3 Des: "jreng" — mids +32 % chroma (was flat 0.95; ref colourful 70-90 vs ours ~35)
+  tintS: [-0.02, 0.012], tintM: [-0.012, 0.008], tintH: [-0.006, 0.004], // warm split-tone (was blue-violet shadows)
   vig: [0.12, 0.45],
 };
 export const GRADE_GOLDEN2: GradeParams = {
-  ky: [0, 0.09, 0.245, 0.54, 0.8, 0.93, 1],
-  sat: [1.0, 1.05, 1.05], // was [1.0, 1.12, 1.15]
-  tintS: [0.02, 0.002], tintM: [0, 0], tintH: [-0.012, 0.006],
+  ky: [0, 0.07, 0.22, 0.54, 0.82, 0.94, 1], // REVERT v3→v2 3 Des: alasan sama (lihat DAY2)
+  sat: [1.2, 1.35, 1.28], // LOOK rework 3 Des: golden mids +35 % (was 1.05)
+  tintS: [-0.028, 0.016], tintM: [-0.018, 0.01], tintH: [-0.01, 0.008], // warm shadows/mids (was blue shadow tint)
   vig: [0.2, 0.4],
 };
 export const GRADES: Record<"day" | "golden" | "night", GradeParams> = { day: GRADE_DAY2, golden: GRADE_GOLDEN2, night: GRADE_DAY2 };
