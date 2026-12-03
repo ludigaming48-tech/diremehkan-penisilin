@@ -174,4 +174,31 @@ lum_std ~58, P5–P95 ~195. Caption di 81,2–83,5% y (diukur dari still).
   lanjutan milik worker paint/lights/grade). Catatan: kepala aktual LEBIH BESAR
   dari prediksi solver (mahkota+topi), ~50% tinggi frame — tetap komposisi CU
   yang bagus.
+- HANDOFF LOOK 91384b9 (3 Des 12:28 WIB): ungu HILANG TOTAL di smoke LOOK
+  (f0/f1450 @0.5: sat 0,68, edge 5,83/5,39%, lap 686/548) — tapi colorful
+  52,7/40,4 (target ≥70), P5–P95 66/55 (target ≥180), lum_std 24/18 (target
+  ≥55), lum_mean 113/115 (target ≥120) BELUM tercapai. HEAD lokal SUDAH
+  91384b9 (LOOK kerja di clone yang sama — pull tidak diperlukan).
+- MILESTONE 2 — HANDOFF LOOK, 3 item world.ts (SELESAI di kode, tsc 0):
+  1. ceilM: planksHD()+tint #e6c9a3 → planksWarmHD() tanpa tint.
+  2. glassM labGlass: color #cfe0e8 → map windowGlass(), opacity 0.85
+     (sesuai doc paint.ts:406). Tetap lam() two-tone (sisi teduh diredupkan
+     shade). CATATAN: kaca jendela BUKAN glassM — langit jendela adalah plane
+     MeshBasicMaterial z 91.88 (tetap); glassM hanya alat gelas lab.
+  3. botCols PEKAT di kedua definisi (baris 441 + 477): hijau #4da32a, biru
+     #2a6ad0, amber #d08a10, teal #0a9a7a, cokelat #a86a10; UNGU LAMA #5a4a6a
+     DIGANTI pink jenuh #d9367e (bukan dijenuhkan — perintah "jangan
+     kembalikan tint ungu/biru"). redM #8a3a2a → #a83a22, brassM #c8a03a →
+     #e8b020 (nilai eksak handoff).
+  GAP WARNA (sisi staging): smoke LOOK sudah MEMUAT staging a19518b saya
+  (jendela langit + botol terang + papan tulis + kerumunan 6 orang) — colorful
+  naik 18,9 → 40,4 di S10a tapi masih <70; P5–P95/lum_std jauh dari target
+  karena ruangan backlit tertutup. Yang BELUM ditutup di milestone ini:
+  blok hue BESAR tambahan di S10a (meja 50% frame) + langit terang masuk
+  frame S10a (jendela di luar frame A2 — tidak bisa tanpa putar kamera) +
+  bayangan pekat nyata. Keputusan: lihat dulu f1450 resume-render (staging
+  lama + look lama) untuk komposisi meja aktual, baru tambah dressing
+  (poster merah dinding barat / item tepi meja / ketel hitam) di milestone 3
+  bila perlu — jangan tambah buta. Set rw-* (bundle pra-91384b9) TIDAK
+  dipresentasikan sebagai final; worker VERIFIKASI re-render dari HEAD final.
 - [hasil verifikasi frame lain di bawah]

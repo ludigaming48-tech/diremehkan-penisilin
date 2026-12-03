@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { staticFile } from "remotion";
 import { Batch, Strand, boxGeo, V, lam, buildTown, house, flagTex, Kit, Ray, kitClone } from "./build";
-import { beam, bed, rep, ctex, planksHD, beamHD, stoneHD, cobbleHD, grassHD, furrowHD, chainHD, waterNear, waterFar, cloudHD } from "./paint";
+import { beam, bed, rep, ctex, planksHD, planksWarmHD, windowGlass, beamHD, stoneHD, cobbleHD, grassHD, furrowHD, chainHD, waterNear, waterFar, cloudHD } from "./paint";
 import { Pen, fxSign, fxApothecary } from "./toon";
 import { LIGHTS, LOOK, LightPreset } from "./lights";
 import { TONE, CHAR, LFB, twoTone, untone } from "./shade";
@@ -438,7 +438,9 @@ export class World {
         }
       }
       // reagent bottles + flasks on the bench back edge
-      const botCols = ["#7a9a5a", "#4a6a8a", "#8a6a3a", "#5a4a6a", "#3a7a6a"];
+      // LOOK handoff (91384b9): botCols PEKAT (saturated hue blocks). The old cold purple
+      // #5a4a6a is REPLACED by saturated pink #d9367e — no purple tint returns.
+      const botCols = ["#4da32a", "#2a6ad0", "#d08a10", "#d9367e", "#0a9a7a"];
       botCols.forEach((c, i) => {
         const bm = new THREE.MeshLambertMaterial({ color: c });
         const b = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 0.5, 12), bm);
@@ -469,12 +471,17 @@ export class World {
       // away from the sun) so the cool ambient light turns it purple-grey — and that purple
       // dominates every wide + cools the "golden" shots (S1/S10). A warm-tinted copy of the
       // planks warms ONLY the ceiling (the floor keeps floorM).
-      const ceilM = lam("planksWarm", () => ({ map: planksHD(), color: "#e6c9a3" }));
+      // LOOK handoff (91384b9): ceiling = planksWarmHD, tint #e6c9a3 REMOVED (it washed the
+      // bright cream/amber planks back to flat cream — S10a/S1a dark ceiling).
+      const ceilM = lam("planksWarm", () => ({ map: planksWarmHD() }));
       const creamM = lam("labPaper", () => ({ color: "#f2ecd8" }));
-      const glassM = lam("labGlass", () => ({ color: "#cfe0e8", transparent: true, opacity: 0.7 }));
+      // LOOK handoff (91384b9): lab glass = windowGlass sky texture (bright blue + clouds),
+      // opacity 0.85 per paint.ts doc. Still lam() two-tone: the shaded side is dimmed by shade.
+      const glassM = lam("labGlass", () => ({ map: windowGlass(), transparent: true, opacity: 0.85 }));
       const binM = lam("labBin", () => ({ color: "#4a4d55" }));
       const basinM = lam("labBasin", () => ({ color: "#3a3d47" }));
-      const botCols = ["#7a9a5a", "#4a6a8a", "#8a6a3a", "#5a4a6a", "#3a7a6a", "#6a4a2a"];
+      // LOOK handoff (91384b9): botCols PEKAT (see note above; purple -> pink, brown -> amber).
+      const botCols = ["#4da32a", "#2a6ad0", "#d08a10", "#d9367e", "#0a9a7a", "#a86a10"];
       const botMats = botCols.map((c, i) => lam("labBot" + i, () => ({ color: c })));
       // 1. wooden floor over the furrows: y +0.02 sits ABOVE the furrow strips (+0.012) — no z-fight
       lab.add(quadUp(154, 206, 46, 94, 26, 24, 0.02), floorM);
@@ -595,8 +602,9 @@ export class World {
       // DATAR"). Every item below is low (<=0.6 m on the bench, <=2.5 m on the wall) and
       // placed away from character x-positions (179-182 Fleming, 162/164 Florey/Chain) and
       // hero props (main dish 180.6/70, hero flask 163/70.5, microscope 187/72).
-      const redM = lam("labRed", () => ({ color: "#8a3a2a" }));
-      const brassM = lam("labBrass", () => ({ color: "#c8a03a" }));
+      // LOOK handoff (91384b9): red/brass saturated (exact values from the handoff).
+      const redM = lam("labRed", () => ({ color: "#a83a22" }));
+      const brassM = lam("labBrass", () => ({ color: "#e8b020" }));
       const agar24M = lam("labAgar24", () => ({ color: "#e8d9a0" }));
       // (1) two-tone back wall: a cream band above the bench (y D0+1.2-2.0, two segments
       // either side of the window x 176-184) + a red-brown chair rail just above the bench
