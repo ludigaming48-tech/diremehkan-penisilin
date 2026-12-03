@@ -1,0 +1,80 @@
+# Render STILLS PenisilinShort (pass-3.1) di GitHub Actions — GRATIS.
+#
+# Kenapa ini: workflow TERPISAH dari render-penisilin.yml (file itu PAGAR
+# TERTUTUP — jangan disentuh). Workflow ini HANYA merender frame-frame
+# tertentu lewat scripts/penisilin-stills.mjs (bundle sekali, renderStill
+# per frame, jpegQuality 88), untuk verifikasi visual pass-3.1 tanpa
+# me-render ulang 1811 frame.
+#
+# LARANGAN KERAS (pagar workflow ini):
+#   - TIDAK ADA mode=full.
+#   - TIDAK ADA matrix rentang.
+#   - TIDAK ADA pemanggilan scripts/penisilin-render-cpu.mjs mode full.
+#   - TIDAK ADA langkah yang me-render 1811 frame.
+#   Workflow ini HANYA test-frame/stills — daftar frame datang dari input
+#   `frames` (workflow_dispatch) dan tidak pernah diperluas di sini.
+#
+# Cara pakai:
+#   1. Tab Actions > "Render PenisilinShort stills" > Run workflow.
+#   2. Isi `frames` dengan daftar frame, contoh: "0,242,404".
+#      `scale` default 1.0 (penuh 1080x1920); strip pakai "0.5".
+#   3. Download artifact `penisilin-stills` (retention 5 hari).
+#
+# Pola setup ditiru persis dari render-penisilin.yml yang terbukti:
+# checkout, Setup Node 22 + cache npm, install headless-Chrome deps,
+# npm ci, locate chrome-headless-shell via glob, REMOTION_TMP.
+# Runner TIDAK punya GPU — render memakai SwiftShader (gl:"swangle" +
+# --enable-unsafe-swiftshader) via scripts/penisilin-stills.mjs.
+
+name: Render PenisilinShort stills
+
+on:
+  workflow_dispatch:
+    inputs:
+      frames:
+        description: "Daftar frame yang dirender, dipisah koma — contoh: 0,242,404"
+        required: true
+        default: "0,242,404"
+        type: string
+      scale:
+        description: "Skala render — 1.0 = penuh 1080x1920; 0.5 = strip"
+        required: false
+        default: "1.0"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  stills:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: Install headless-Chrome deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 libpango-1.0-0 libcairo2 ffmpeg python3
+      - name: npm ci
+        run: npm ci --no-audit --no-fund
+      - name: Locate chrome-headless-shell
+        run: |
+          CHROME=$(find node_modules/.remotion/chrome-headless-shell -name chrome-headless-shell -type f 2>/dev/null | head -1)
+          if [ -z "$CHROME" ]; then npx remotion browser ensure; CHROME=$(find node_modules/.remotion/chrome-headless-shell -name chrome-headless-shell -type f 2>/dev/null | head -1); fi
+          echo "CHROME_EXECUTABLE=$CHROME" >> "$GITHUB_ENV"
+          test -x "$CHROME" && echo "chrome OK: $CHROME" || (echo "chrome NOT FOUND"; exit 1)
+      - name: Render stills
+        env:
+          REMOTION_TMP: ${{ github.workspace }}/remotion-tmp
+        run: node scripts/penisilin-stills.mjs out/demo/frames-penisilin-stills/ "${{ inputs.frames }}" "${{ inputs.scale }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: penisilin-stills
+          path: out/demo/frames-penisilin-stills
+          retention-days: 5
