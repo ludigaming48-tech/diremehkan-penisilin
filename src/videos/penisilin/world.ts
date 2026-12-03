@@ -573,6 +573,8 @@ export class World {
       for (const [y, z0, z1] of [[2.6, 83, 86.5], [2.9, 83.5, 87], [3.2, 83, 85.5]] as const)
         lab.add(boxGeo(V(154.45, D0 + y, z0), V(154.48, D0 + y + 0.05, z1), 2), chalkLineM);
       lab.add(boxGeo(V(154.45, D0 + 2.45, 83), V(154.48, D0 + 2.5, 85), 2), chalkRedM);
+      // (4c) RED WALL CHART above the chalkboard — placed after the redM/brassM
+      // declarations in §24 below (TS2448: consts are block-scoped).
       // 5. MEJA B (Oxford bench) + flasks + beakers
       lab.add(boxGeo(V(158, D0 + 0.92, 66), V(168, D0 + 1.04, 74), 2), M.wood);
       for (const [x, z] of [[158.6, 66.6], [167.4, 66.6], [158.6, 73.4], [167.4, 73.4]] as const)
@@ -606,6 +608,15 @@ export class World {
       const redM = lam("labRed", () => ({ color: "#a83a22" }));
       const brassM = lam("labBrass", () => ({ color: "#e8b020" }));
       const agar24M = lam("labAgar24", () => ({ color: "#e8d9a0" }));
+      // (4c) RED WALL CHART above the chalkboard (rework staging v3 — colour gap:
+      // S10a needs a BIG saturated hue block on the far wall; the chalkboard alone is
+      // dark, not colourful). Red backing + gold disc + white bars, flat on the west
+      // wall (x 154.22-154.32), z 83-85, y D0+3.9-5.0 — directly above the chalkboard,
+      // north of the shelves (z 60-80), clear of the westNotice (z 70).
+      lab.add(boxGeo(V(154.22, D0 + 3.9, 83), V(154.28, D0 + 5.0, 85), 2), redM);
+      lab.add(new THREE.CylinderGeometry(0.32, 0.32, 0.03, 24), brassM, m4(154.30, D0 + 4.55, 84, 0, 0, Math.PI / 2));
+      lab.add(boxGeo(V(154.28, D0 + 4.0, 83.4), V(154.32, D0 + 4.06, 84.6), 2), chalkLineM);
+      lab.add(boxGeo(V(154.28, D0 + 4.15, 83.6), V(154.32, D0 + 4.21, 84.4), 2), chalkLineM);
       // (1) two-tone back wall: a cream band above the bench (y D0+1.2-2.0, two segments
       // either side of the window x 176-184) + a red-brown chair rail just above the bench
       // top (y D0+1.04-1.18). Both sit 0.05 proud of the wall face (z 91.8) — no z-fight.
@@ -628,12 +639,25 @@ export class World {
       // (12) main-bench top dressing (south half, z 68-69.5 — the north half already has the
       // microscope/lamp/tray/rack/dishes): dishes + bottles + flasks, away from Fleming
       // (179-182) and the main dish (180.6, z 70).
-      for (const [x, z] of [[172.5, 68.5], [174, 69.5], [186, 68.5], [188, 69.5]] as const) {
+      for (const [x, z] of [[172.5, 68.5], [174, 69.5], [186, 69.6], [188, 69.5]] as const) {
         lab.add(new THREE.CylinderGeometry(0.15, 0.15, 0.03, 16), glassM, m4(x, D0 + 1.06, z));
         lab.add(new THREE.CylinderGeometry(0.12, 0.12, 0.015, 16), agar24M, m4(x, D0 + 1.055, z));
       }
-      for (const [x, z, bi] of [[173, 69, 2], [187, 69, 4], [175, 68.5, 1]] as const)
+      for (const [x, z, bi] of [[173, 69, 2], [187, 69, 4], [175, 69.6, 1]] as const)
         lab.add(new THREE.CylinderGeometry(0.08, 0.09, 0.4, 10), botMats[bi], m4(x, D0 + 1.04 + 0.2, z));
+      // (12c) RED BENCH RUNNER (rework staging v3 — colour gap: rw-1450 showed the S10a
+      // bench top ~25-30% of the frame EMPTY; the runner is one BIG saturated red block
+      // across the bench front, x 173-187, z 67.8-68.9, + a gold stripe. It also fills
+      // the S6a ECU below the dish and reads as a red band at the bench front in the
+      // south shots. Clearances: (12) dish (186,68.5) + bottle (175,68.5) MOVED north
+      // to z 69.6 (they would have been buried by the runner); (7) edge items (z 67.5),
+      // bright bottles (z 68.9-69.2), hero dish (z 70), label (z 70.35), S6a props
+      // (z >= 69.55) all clear. NOTE: S6aAlt Fleming stands at (180.6, 68.8) — inside
+      // the runner's footprint; from the top-down S6a camera his torso occludes the
+      // band's middle, so it reads as the runner passing BEHIND him (no other shot
+      // stages a character at z 67.8-68.9).
+      lab.add(boxGeo(V(173, D0 + 1.045, 67.8), V(187, D0 + 1.09, 68.9), 2), redM);
+      lab.add(boxGeo(V(173, D0 + 1.09, 68.25), V(187, D0 + 1.115, 68.45), 2), brassM);
       for (const [x, z] of [[185.5, 69], [171.5, 69.5]] as const)
         lab.add(new THREE.ConeGeometry(0.14, 0.35, 12), glassM, m4(x, D0 + 1.04 + 0.175, z));
       // (12b) BRIGHT bottles (rework staging v3 — colour order CERAH+JRENG, L 3 Des

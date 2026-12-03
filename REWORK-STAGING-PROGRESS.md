@@ -201,4 +201,47 @@ lum_std ~58, P5–P95 ~195. Caption di 81,2–83,5% y (diukur dari still).
   (poster merah dinding barat / item tepi meja / ketel hitam) di milestone 3
   bila perlu — jangan tambah buta. Set rw-* (bundle pra-91384b9) TIDAK
   dipresentasikan sebagai final; worker VERIFIKASI re-render dari HEAD final.
+- VERIFIKASI f720 (S6a, S6A_HAND) — SEBAGIAN GAGAL, DILIHAT LANGSUNG (rw-720.jpg,
+  0.5-scale, look LAMA): cawan top-down + koloni hijau + label PENICILLIUM TERBACA
+  ✓; kepala Fleming mengintip di tepi bawah ✓ (lean-over terbaca). TAPI TANGAN
+  TIDAK DI FRAME: lengan biru keluar di tepi kanan (~100% x, ~88% y), tidak ada
+  tangan — solver prediksi (83,2%, 92,4%) SALAH (offset wave hand aktual >0,37 m
+  ke timur). Angka (look lama): lap 261,8 / edge 2,53% / warna 17.788 /
+  colorful 19,1 (0/5 gate — look lama, bukan final). CATATAN: caption f720
+  mid-transisi ("IA" saja — kata BAKTERIA belum utuh); still S6a sebaiknya
+  ~f735. Area atas frame (40%) masih meja kosong — agar kuning terbaca abu-biru
+  di look lama (teduh biru; look baru membunuh ini).
+- VERIFIKASI f1450 (S10a) — DILIHAT LANGSUNG (rw-1450.jpg, 0.5-scale, look
+  LAMA): 6 kepala ✓ (band ~50-55% y, ~6-8% — L-set 4-5%); papan tulis GELAP
+  terbaca di dinding jauh kanan ✓; westNotice hijau terlihat ✓; caption "1942"
+  ✓. TAPI meja ~25-30% frame MASIH KOSONG (botol terang kecil + jarang);
+  langit-langit ~30%, lantai ~30% — tiga bidang datar mendominasi. Angka (look
+  lama): lap 243,0 / edge 1,73% / warna 15.311 / colorful 21,3 (1/5 gate).
+  Smoke LOOK (look BARU, staging sama): colorful 40,4 / P5–P95 55 / lum_std 18
+  — look baru ~gandakan angka, tapi komposisi meja kosong membatasi.
+- RESTART LAYANAN ~12:45 WIB: resume render TERBUNUH (SIGTERM, 551 dtk, 3/15
+  frame selesai — 1700/720/1450); /tmp + /var/tmp TERHAPUS TOTAL (bundle
+  staging, tsc-install, solver /tmp hilang — salinan solver di
+  work-staging-v3.py (home) AMAN). tsc DIINSTALL ULANG persisten di
+  ~/workspace/tsc-install (TypeScript 5.6.3) — jangan lagi di /tmp.
+- MILESTONE 3 — PERBAIKAN DARI VERIFIKASI f720/f1450 (SELESAI di kode, tsc 0):
+  a. S6aAlt look +0,3 timur (story.ts:200, look x 180,6 → 180,9): tangan
+     ~105% → ~87% (1 m ≈ 60 pt @4 m); cawan/label/kepala (x 180,6) tetap
+     sejajar di ~32% x; dropper ujung dekat tetap di frame (~74% x).
+  b. RED BENCH RUNNER (world.ts §12c): pita merah #a83a22 x 173-187, z 67,8-
+     68,9 + garis emas #e8b020 — SATU blok hue BESAR di meja S10a + band merah
+     di depan meja untuk shot selatan + isi bawah cawan di ECU S6a. (12) cawan
+     (186,68,5) + botol (175,68,5) DIPINDAH ke z 69,6 (akan terkubur runner);
+     (7) edge items (z 67,5), botol terang (z 68,9-69,2), cawan hero (z 70),
+     label (z 70,35), props S6a (z ≥69,55) semua clear. CATATAN: Fleming S6aAlt
+     berdiri di (180,6, 68,8) — di dalam footprint runner; dari kamera top-down
+     S6a, torsonya menutupi tengah pita → terbaca runner lewat DI BELAKANGNYA
+     (satu-satunya shot dgn tokoh di z 67,8-68,9).
+  c. RED WALL CHART dinding barat (world.ts §24, setelah deklarasi redM/
+     brassM — TS2448: const block-scoped, poster TIDAK boleh di atas deklarasi):
+     backing merah x 154,22-154,28, z 83-85, y D0+3,9-5,0 + cakram emas r0,32
+     + 2 garis putih — tepat di atas papan tulis, utara rak (z 60-80).
+- RENCANA VERIFIKASI ULANG: bundle LAMA hilang — rebuild dari HEAD final,
+  render 15 frame (14 + f0) @0.5 ke frames-penisilin-v3/rw-* (timpa 3 lama),
+  ukur + lihat semua. Set rw-* lama (bundle pra-91384b9) SUDAH tidak final.
 - [hasil verifikasi frame lain di bawah]
