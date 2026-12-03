@@ -142,4 +142,36 @@ lum_std ~58, P5–P95 ~195. Caption di 81,2–83,5% y (diukur dari still).
   Render lookwork paralel (f0+f1450, sejak 05:04 UTC) masih jalan saat edit
   dimulai — bundle-nya sudah dibangun sebelum edit; tidak menyentuh
   /tmp/penisilin-bundle-reuse.
-- [lanjutkan di bawah per milestone]
+- 3 Des ~12:20 WIB: MILESTONE 1 — kode selesai + tsc 0 error + commit + push
+  `a19518b` (story.ts +49/-? , cast.ts 89, world.ts 91 baris; 4 file dgn progress).
+  `npx tsc` SALAH (npx menarik paket `tsc` lain — "not the tsc you are looking
+  for"); tsc benar = `/tmp/tsc-install/node_modules/.bin/tsc --noEmit`
+  (typescript 5.6 standalone; proyek tidak punya tsc di node_modules/.bin).
+  Solver disalin ke `../work-staging-v3.py` (di luar repo, seperti work-solver.py).
+- 3 Des ~12:25 WIB: bundle baru dibangun dari a19518b ->
+  /var/tmp/staging-bundle (47,8 MB). /tmp 100% PENUH lagi — bundle + render
+  pakai /var/tmp/staging-bundle + /var/tmp/staging-render (TMPDIR + REMOTION_TMP).
+  Render verifikasi 15 frame 0.5-scale dimulai ->
+  out/demo/frames-penisilin-v3/rw-*.jpg (f1700,720,1450,240,755,1300,200,280,
+  425,1190,1560,1795,150,445,850). Render lookwork paralel masih jalan
+  (f0 selesai 05:08 UTC, f1450 dalam antrean) — CPU berbagi, render lambat.
+- 3 Des ~12:35 WIB: RENDER #1 — frame pertama f1700 330 dtk (warmup + CPU berbagi
+  dgn render lookwork), lalu frame f720 GAGAL TULIS: EDQUOT lagi (errno -122)
+  saat menulis rw-720.jpg — proses crash, 13 frame sisa tidak ter-render.
+  Kuota berfluktuasi: probe 10 MB gagal 12:35, tapi tulis 5 B / 100 KB / 1 MB
+  OK semenit kemudian (headroom >=1 MB). Render lookwork paralel SELESAI
+  (0 proses penisilin-stills) — CPU kini bebas. RESUME 14 frame ke
+  out/demo/frames-penisilin-v3/rw- (720,1450,240,755,1300,200,280,425,1190,
+  1560,1795,150,445,850) dgn bundle sama.
+- VERIFIKASI f1700 (S10c) — SELESAI, DILIHAT LANGSUNG (rw-1700.jpg, 0.5-scale):
+  mulut (garis bergelombang) di ~63% y — BERSIH dari caption "SEJARAH" (~82-84%),
+  margin ~19 pt; kepala utuh (mahkota+topi ~28%, dagu ~78%); keringat di pelipis
+  kanan terlihat; ekspresi nervous terbaca; kepala kedua TIDAK ada. Solver
+  prediksi mulut 57,8% — aktual ~63% (headTilt +10 bowed geser +5 pt, masih
+  aman). Angka (0.5-scale): lap 455,5 ✓ / edge 3,38% / warna 25.040 /
+  colorful 54,8 (target ≥70 — BELUM; sat 0,35 ✓, lum_mean 104,7, lum_std 46,0,
+  P5–P95 174 — CU wajah ketat: dinding bata ungu masih mendominasi; angkat warna
+  lanjutan milik worker paint/lights/grade). Catatan: kepala aktual LEBIH BESAR
+  dari prediksi solver (mahkota+topi), ~50% tinggi frame — tetap komposisi CU
+  yang bagus.
+- [hasil verifikasi frame lain di bawah]
