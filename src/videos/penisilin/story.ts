@@ -202,7 +202,11 @@ const S2d = (f: number) => dolly([178.6, D0 + 2.0, 67.0], [179.5, D0 + 1.4, 71.0
 // shot 3 (ejecting colleagues): two-shot laugh setup -> SIDE wind-up CU -> TRACKING the thrown dish
 // (look = dish position on its parabola) -> CU head-turn to the bin
 const S3a = (f: number) => dolly([181.8, D0 + 1.9, 66.3], [177.9, D0 + 1.44, 71.7], pushK(f, 358, 0.0015), { fov: 36 }); // pass-3 (§2 #7, solver): COL1 + FLEM two-shot — COL1 head 9.8% (76%), FLEM 12.5% (14%), both whole. §2 wants 20-25% but the 2.2 m pair cannot fit bigger in 9:16 (frame width at 20% heads = 1.35 m); this is the geometry-bound max — COL2 out by design (§2 G4 target is COL1 + Fleming).
-const S3b = (f: number) => dolly([179.5, D0 + 1.9, 69.2], [176.57, D0 + 1.5, 71.9], pushK(f, 394, 0.0015), { fov: 30 }); // pass-3 (§2 #8, solver): SIDE wind-up CU — COL1 head 22.8% (30%, 42-65%), dish pose-1 (75%, 35%) + hand (75%, 47%) in frame, dish pose-0 (7%, 62%) in frame. Look sits west of the head so the head (left) and the extended dish (right) share the frame instead of the dish running off the edge (r1: 95%; r2: 107% OUT). Mid-wind-up the dish still passes the face in world space (hand path) — cast.ts staging, not camera-fixable; stills must check f404.
+const S3b = (f: number) => dolly([180.23, D0 + 2.0, 68.53], [176.57, D0 + 1.5, 71.9], pushK(f, 394, 0.0015), { fov: 42 }); // pass-3 (§2 #8, solver): SIDE wind-up CU — COL1 head 22.8% (30%, 42-65%), dish pose-1 (75%, 35%) + hand (75%, 47%) in frame, dish pose-0 (7%, 62%) in frame. Look sits west of the head so the head (left) and the extended dish (right) share the frame instead of the dish running off the edge (r1: 95%; r2: 107% OUT). Mid-wind-up the dish still passes the face in world space (hand path) — cast.ts staging, not camera-fixable; stills must check f404.
+// Pass-3.2b (#3): kamera DIMUNDURKAN 1,0 m sepanjang sumbu pandang + fov 30 -> 42 —
+// f398 v3.2: wajah COL1 raksasa setengah-terpotong di tepi kiri (solver 22,9%).
+// Solver32 (probe_32b, C3): head 12,7%, face_x [26,9, 51,2] UTUH di frame, dish pose-0,5
+// (44,9%, 59,1%) di bawah dagu + di atas meja, cover wajah 0%. JANGAN sentuh S3c f425.
 export const dishArc = (f: number): V3 => {
   const u = clamp01((f - 414) / 21);
   // Pass-3.1 (M2): P0 y D0+1.73 (was 1.83) — the dish leaves COL1's hand at hand+0.15

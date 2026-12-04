@@ -366,10 +366,12 @@ export class World {
     // ---- St Mary's lab bench 1928 (Penisilin): bench, petri dishes, bottles, back wall + window ----
     // The bench re-uses the FIELD zone; the furrow strips underneath read as worn wooden floorboards.
     // Pass-3.2 (P3/C1): meja GELAP — planksHD x warna cokelat sangat gelap
-    // (#6e4a28). Map terang (L* ~68) x tint gelap -> L* ~19-21, ΔE vs lantai
-    // ~45 — jauh di atas gate 20. HANYA meja utama + Meja B (top/kaki/rak/
+    // (#6e4a28). Map terang (L* ~68) x tint gelap -> L* ~19-21.
+    // Pass-3.2b (#6): #6e4a28 -> #4a2f18 (pesanan L: meja LEBIH GELAP, gate G1 ΔE
+    // meja-vs-lantai >= 20; v3.2 render = 16,1 — estimasi albedo ~45 SALAH, ΔE
+    // HANYA diukur dari render). HANYA meja utama + Meja B (top/kaki/rak/
     // laci); M.wood rumah (peti, rak dinding, balok, meja lain) TAK disentuh.
-    const benchM = lam("labBenchDark", () => ({ map: planksHD(), color: "#6e4a28" }));
+    const benchM = lam("labBenchDark", () => ({ map: planksHD(), color: "#4a2f18" }));
     {
       const lb = new Batch();
       // bench top + legs + lower shelf (dark wood)
@@ -1067,12 +1069,15 @@ export class World {
       // 76.6%), OUT of S6b (341.8%), S4b, S5b, S2c, S1a/S1b; S9c (29.5%, 54.7%) IN.
       // Trade-off: it no longer reads in the S6a top-down dish ECU (it stood at (50%, 44%)
       // there) — the dish + hand + pen carry S6a without it.
+      // Pass-3.2b (#5): x 180.0 -> 180.45 — f1567 v3.2 kartu terpotong tepi kanan (solver:
+      // label_x [69,0, 104,7]%); +0,45 m -> [36,6, 72,6]% UTUH di frame. S2a (33,3%) ->
+      // ~43%, S10a (50,0%) -> ~60%, S9c (29,5%) -> ~39% — semua tetap di frame.
       textPlane("penLabel", 0.5, 0.15, 500, 150, (g) => {
         g.fillStyle = "#f6ecd2"; g.fillRect(0, 0, 500, 150);
         g.fillStyle = "#2e5a1e"; g.font = "bold 54px serif"; g.textAlign = "center"; g.textBaseline = "middle";
         g.fillText("PENICILLIUM", 250, 62);
         g.fillStyle = "#5a8a3a"; g.beginPath(); g.arc(250, 122, 14, 0, 7); g.fill();
-      }, 180.0, D0 + 1.2, 68.0, Math.PI, -0.2);
+      }, 180.45, D0 + 1.2, 68.0, Math.PI, -0.2);
       textPlane("cal1928", 0.9, 1.2, 450, 600, (g) => {
         g.fillStyle = "#f6ecd2"; g.fillRect(0, 0, 450, 600);
         g.fillStyle = "#2e2a36"; g.font = "bold 120px serif"; g.textAlign = "center";

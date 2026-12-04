@@ -803,11 +803,14 @@ export const fxSplash = (p: Pen, t: number) => {
   }
 };
 
-/** dust puff on a 300 x 300 canvas; t in 0..1 */
+/** dust puff on a 300 x 300 canvas; t in 0..1
+ * Pass-3.2b (#1): puff DIPERKECIL — f826 v3.2 menunjukkan 3 awan raksasa menutupi
+ * dagu/mulut + pena (w 0,4-0,5 di CU fov 20 = ~45% lebar frame). Radius 34/54 -> 18/29,
+ * spread 40+70t -> 25+40t, opasitas x0,55: debu halus, bukan awan. */
 export const fxPuff = (p: Pen, t: number) => {
   for (let i = 0; i < 5; i++) {
-    const a = rad(160 + i * 55), d = 40 + 70 * t, r = (34 + 20 * (i % 2)) * (1 - 0.6 * t);
-    p.ell(150 + d * Math.cos(a), 180 + d * 0.45 * Math.sin(a), r, r * 0.8, `rgba(238,225,205,${(1 - t).toFixed(3)})`, 0);
+    const a = rad(160 + i * 55), d = 25 + 40 * t, r = (18 + 11 * (i % 2)) * (1 - 0.6 * t);
+    p.ell(150 + d * Math.cos(a), 180 + d * 0.45 * Math.sin(a), r, r * 0.8, `rgba(238,225,205,${(0.55 * (1 - t)).toFixed(3)})`, 0);
   }
 };
 
