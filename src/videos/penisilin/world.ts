@@ -819,17 +819,22 @@ export class World {
         halo.position.set(lx, D0 + 3.73, lz); halo.layers.set(NOINK); R.add(halo);
       }
       // 6. MICROSCOPE (east end of the main bench): base, column, 45-deg tube, stage, eyepiece
+      // Pass-3.2 (A1b, FuelTruck dipstick): tube + eyepiece TURUN 0.15 m (D0+1.6 -> D0+1.45,
+      // D0+1.79 -> D0+1.64) — mata Fleming makin menempel ke eyepiece. Base + stage + kolom tetap.
       lab.add(boxGeo(V(186.75, D0 + 1.04, 72.025), V(187.25, D0 + 1.12, 72.375), 1), M.iron);
       lab.add(new THREE.CylinderGeometry(0.05, 0.05, 0.5, 10), M.iron, m4(187, D0 + 1.35, 72.35));
-      lab.add(new THREE.CylinderGeometry(0.06, 0.06, 0.55, 10), M.iron, m4(187, D0 + 1.6, 72.1, 0.785, 0, 0));
+      lab.add(new THREE.CylinderGeometry(0.06, 0.06, 0.55, 10), M.iron, m4(187, D0 + 1.45, 72.1, 0.785, 0, 0));
       lab.add(boxGeo(V(186.85, D0 + 1.24, 71.775), V(187.15, D0 + 1.26, 72.025), 1), M.steel);
-      lab.add(new THREE.CylinderGeometry(0.04, 0.04, 0.12, 8), M.iron, m4(187, D0 + 1.79, 72.29, 0.785, 0, 0));
+      lab.add(new THREE.CylinderGeometry(0.04, 0.04, 0.12, 8), M.iron, m4(187, D0 + 1.64, 72.29, 0.785, 0, 0));
       // 7. DESK LAMP (west end of the main bench): base + tilted arm; warm shade is its own mesh below
       lab.add(new THREE.CylinderGeometry(0.12, 0.14, 0.06, 12), M.iron, m4(171, D0 + 1.07, 73));
       lab.add(beamBetween(V(171, D0 + 1.1, 73), V(171.3, D0 + 1.68, 72.8), 0.035), M.iron);
       // 8. LYSOL TRAY + BOTTLE (tray top D0+1.08; bottle sits on it)
-      lab.add(boxGeo(V(170.9, D0 + 1.04, 70.1), V(172.1, D0 + 1.08, 70.9), 1), M.steel);
-      lab.add(new THREE.CylinderGeometry(0.09, 0.11, 0.45, 12), botMats[5], m4(171.2, D0 + 1.30, 70.3));
+      // Pass-3.2 (A3): tray + botol PINDAH ke (175.2, 69.4) — lebih dekat ke Fleming
+      // (dulu (171.2, 70.3), 7.8 m di barat) agar berbagi frame dgn kepala >=8% di
+      // kamera S4a diagonal barat-daya (probe_s4a.py: tray UTUH 33-92%).
+      lab.add(boxGeo(V(174.6, D0 + 1.04, 69.0), V(175.8, D0 + 1.08, 69.8), 1), M.steel);
+      lab.add(new THREE.CylinderGeometry(0.09, 0.11, 0.45, 12), botMats[5], m4(175.2, D0 + 1.30, 69.4));
       // 9. TEST-TUBE RACK + 6 tubes with coloured liquid
       lab.add(boxGeo(V(182.65, D0 + 1.045, 72.675), V(183.35, D0 + 1.195, 72.925), 1), M.wood);
       const liqCols = ["#e8b23a", "#7fae4e", "#6f97c6"];
@@ -1008,11 +1013,12 @@ export class World {
         m.layers.set(NOINK); m.position.set(x, y, z); m.rotation.set(rx, ry, 0); R.add(m);
         return m;
       };
+      // Pass-3.2 (A3): label ikut botol ke (175.2, 69.4) (dulu (171.2, 70.19)).
       textPlane("lysolLabel", 0.2, 0.12, 200, 120, (g) => {
         g.fillStyle = "#f6f2e8"; g.fillRect(0, 0, 200, 120);
         g.fillStyle = "#a02318"; g.font = "bold 52px serif"; g.textAlign = "center"; g.textBaseline = "middle";
         g.fillText("LYSOL", 100, 60);
-      }, 171.2, D0 + 1.30, 70.19);
+      }, 175.2, D0 + 1.30, 69.29);
       // Pass-3.1 (M3): moved (180.6, D0+1.2, 70.35) -> (180.0, D0+1.2, 68.0) — the old spot
       // sat exactly on Fleming's face in S2a/S10a (solver: label (24.6%, 53.0%) vs his eye
       // (22.8%, 49.5%)) AND inside the S6b writing CU (55%), where the wrong word

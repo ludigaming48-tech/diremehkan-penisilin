@@ -1109,13 +1109,12 @@ export const fxBottle = (p: Pen, t?: number) => {
 };
 
 /** a flat "PENICILLIN" label card, on a 300 x 400 canvas (laid flat on the desk by cast.ts).
- *  Letters appear one by one: n = floor(t * 9) of "PENICILLIN", drawn with the raw ctx
- *  (p.g) in bold serif, #2e5a1e on cream #f6ecd2. ORIENTATION ASSUMPTION: letters read
- *  left-to-right along canvas +x with letter tops toward canvas top (y = 0). When the card
- *  is laid flat, canvas top must map to the FAR side of the desk (north / away from the
- *  S6 camera) so the text reads upright from the camera side; if cast.ts lays it the
- *  other way round the word will read upside-down — verify in the S6 still and flip
- *  the card 180 deg if needed. */
+ *  Letters appear one by one: n = floor(t * 10) of "PENICILLIN", drawn with the raw ctx
+ *  (p.g) in bold serif, #2e5a1e on cream #f6ecd2.
+ *  PASS-3.2 (A1c, Spiral model): the flat card read UPSIDE-DOWN from the S6b east camera
+ *  (baseline: letters -171 deg, "ILLICINEP") — the drawing is rotated pi INSIDE the canvas
+ *  (translate to the card centre + rotate) so the word reads upright from the camera side.
+ *  The old n = min(9, floor(u*9)) NEVER drew the 10th letter N — now min(10, floor(u*10)). */
 export const fxLabelWrite = (p: Pen, t?: number) => {
   const u = clamp(t ?? 1, 0, 1);
   const g = p.g;
@@ -1123,16 +1122,35 @@ export const fxLabelWrite = (p: Pen, t?: number) => {
   p.poly(rrect(16, 16, 284, 384, 18), null, 10);
   p.poly(rrect(28, 28, 272, 372, 12), null, 5);
   const WORD = "PENICILLIN";
-  const n = Math.min(9, Math.floor(u * 9));
+  const n = Math.min(10, Math.floor(u * 10));
   if (n <= 0) return;
   g.save();
+  g.translate(150, 200);
+  g.rotate(Math.PI);
   g.font = "bold 40px Georgia, 'Times New Roman', serif";
   g.fillStyle = "#2e5a1e";
   g.textAlign = "center";
   g.textBaseline = "middle";
-  const step = 26, x0 = 150 - ((9 - 1) * step) / 2;
-  for (let i = 0; i < n; i++) g.fillText(WORD[i], x0 + i * step, 200);
+  const step = 26, x0 = -((10 - 1) * step) / 2; // -117: letters centred; canvas x = 267-26i after the pi rotation
+  for (let i = 0; i < n; i++) g.fillText(WORD[i], x0 + i * step, 0);
+  // ruled guide line under the word (in the rotated frame: y = +32, i.e. canvas y = 168)
+  g.strokeStyle = "#2e5a1e";
+  g.lineWidth = 3;
+  g.beginPath(); g.moveTo(-117, 32); g.lineTo(117, 32); g.stroke();
   g.restore();
-  // ruled guide line under the word
-  p.stroke([[46, 232], [254, 232]], 3, "#2e5a1e");
+};
+
+/** ---- Penisilin pass-3.2 (A1a, Race throw model) ---- */
+/** one dot of the dotted throw arc, on a 120 x 120 canvas. cast.ts places one per
+ *  sample along the dish parabola (dishArc) so the throw's trajectory reads in a still. */
+export const fxThrowArc = (p: Pen, _t?: number) => {
+  p.dot(60, 60, 14, "#d8b45a");
+  p.dot(60, 60, 8, "#f6ecd2");
+};
+/** an arrowhead for the end of the throw arc, on a 120 x 120 canvas. cast.ts rotates
+ *  it (rot = screen-plane angle of the trajectory at the bin) so the tip points along
+ *  the dish's flight direction into the bin. */
+export const fxThrowArrow = (p: Pen, _t?: number) => {
+  p.poly([[60, 8], [104, 96], [60, 76], [16, 96]], "#d8b45a", 0);
+  p.poly([[60, 8], [104, 96], [60, 76], [16, 96]], null, 6);
 };
