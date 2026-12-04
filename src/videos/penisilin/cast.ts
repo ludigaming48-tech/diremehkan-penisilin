@@ -650,18 +650,24 @@ export const stage = (id: number, t: number, b: BridgeState, cam: CamInfo): Stag
       place(FLEM, 179, 71.5, { mode: "stand", expr: "stern" }, { mode: "stand", expr: "stern" }, { side: true, mirror: false });
       place(COL1, 176.8, 72, { mode: "stand", expr: "laugh", headTilt: q(-8 * Math.sin(Math.PI * clamp01((F - 358) / 22)), 30) });
       place(COL2, 181.2, 72, { mode: "stand", expr: "laugh", headTilt: q(-6 * Math.sin(Math.PI * clamp01((F - 360) / 22)), 30) });
-    } else if (t < 414 / 30) { // S3b: COL1 winds up and throws (push 0->1, hands to [170,200])
-      // Pass-3.2 (A1a, Race hand-off/throw): pose HOLDS 0.5 (the OFFER — dish held out
-      // to Fleming) f394-402, then 0.5 -> 1 f402-414 (the throw). The old smooth 0->1
+    } else if (t < 414 / 30) { // S3b: COL1 winds up and throws (push 0->1, hands to [60,340])
+      // Pass-3.2 (A1a, Race hand-off/throw): pose HOLDS 0.75 (the OFFER — dish held out
+      // to Fleming) f394-402, then 0.75 -> 1 f402-414 (the throw). The old smooth 0->1
       // over f394-414 never showed the offer beat.
-      const pose = F < 402 ? 0.5 : 0.5 + 0.5 * smooth((F - 402) / 12);
+      // Pass-3.2c (#3): hold 0.5 -> 0.75 — pada pose 0.5 tangan [170,200] duduk di tepi
+      // topi (solver 42,5%, 45,6%) sehingga cawan tampak melayang; pada 0.75 tangan
+      // bergerak ke kanan-bawah mendekati cawan (probe_32c_final).
+      const pose = F < 402 ? 0.75 : 0.75 + 0.25 * smooth((F - 402) / 12);
       place(FLEM, 179, 71.5, { mode: "stand", expr: "stern" });
       // v3 fix batch 3 (15): hand target [170, 500] -> [170, 200] — the old target put the
       // hand at waist height (D0+1.03), 0.92 m below the dish, so the wind-up never touched
       // it (S3b f404: VERIFIKASI GAGAL). [170, 200] raises the hand up-forward (~D0+1.57,
       // 0.52 m forward) — a throw wind-up, not a waist push.
+      // Pass-3.2c (#3): hand target [170, 200] -> [60, 340] — tangan kini di tepi cawan
+      // (probe_32c_final, pose 0.75: tangan (55,9%, 53,7%) DI ATAS cawan x[54,4, 68,6]
+      // y[49,2, 57,2], 1,5% dari tepi kiri = menggenggam rim), bukan di tepi topi.
       place(COL1, 176.8, 72, { mode: "stand", expr: "laugh" },
-        { mode: "push", pose, hand: [170, 200] }, { side: true, mirror: true });
+        { mode: "push", pose, hand: [60, 340] }, { side: true, mirror: true });
       place(COL2, 181.2, 72, { mode: "stand", expr: "laugh" });
       // v3 fix batch 3 (15): the dish TRACKS the push hand (it is IN the hand throughout
       // the wind-up). Hand world pos from the kit's push geometry (toon.ts, side view):
@@ -681,9 +687,15 @@ export const stage = (id: number, t: number, b: BridgeState, cam: CamInfo): Stag
       // (clearance +0,125 m di atas meja), solver32 C3 cover wajah 0%, dish (44,9%, 59,1%)
       // tepat di bawah dagu. Dip HANYA memengaruhi mid-swing (sin=0 di pose 0/1) —
       // kontinuitas S3b->S3c (pose 1 = dishArc P0) TIDAK berubah.
+      // Pass-3.2c (#3): offset HORIZONTAL -0,15 m (x + z) x sin(pi*pose) — +x/+z dunia =
+      // ke KIRI layar untuk kamera ini, jadi -0,15 menggeser cawan ke KANAN menjauh dari
+      // pipi: disc pose-0,75 (44,9% -> 54,4% x) gap vs wajah +3,2% (probe_32c_final),
+      // tangan [60,340] mendarat di rim-nya. Windowed sin: 0 di pose 0/1, jadi
+      // dish(1) = P0 TETAP (S3c f425 tidak tersentuh).
       const dk = pose;
       const handY = D0 + 1.01 + 0.57 * dk;
-      petri(177.0 + (176.44 - 177.0) * dk, handY + 0.15 - 0.28 * Math.sin(Math.PI * dk), 72.2 + (71.62 - 72.2) * dk, 0.30);
+      const w32c = Math.sin(Math.PI * dk);
+      petri(177.0 + (176.44 - 177.0) * dk - 0.15 * w32c, handY + 0.15 - 0.28 * w32c, 72.2 + (71.62 - 72.2) * dk - 0.15 * w32c, 0.30);
     } else if (t < 435 / 30) { // S3c: the dish flies on its parabola (camera tracks it)
       place(FLEM, 179, 71.5, { mode: "stand", expr: "stern" });
       place(COL1, 176.8, 72, { mode: "stand", expr: "laugh" });
@@ -1065,11 +1077,11 @@ export const stage = (id: number, t: number, b: BridgeState, cam: CamInfo): Stag
       // camera could not frame (heads ~6%, flask at the edge). bodySide has no
       // headTilt/wave — the handover reads through the flask + the step-in.
       place(FLEM, 180.0, 71.5, { mode: "stand", expr: "laugh" },
-        { mode: "push", pose: 1, hand: [540, 250] }, { side: true, mirror: true });
+        { mode: "push", pose: 1, hand: [540, 250 - 106 * u] }, { side: true, mirror: true });
       place(FLOR, 176.8, 72, { mode: "stand", expr: "smile" });
       place(CHN, 182.8, 73, { mode: "stand", expr: "smile" }); // off-frame witness (was 180.6, overlapping PRYCE's lane at 181.8)
       place(PRYCE, px, 72.5, { mode: "stand", expr: "nervous" },
-        { mode: "push", pose: 1, hand: [540, 250] }, { side: true, mirror: false });
+        { mode: "push", pose: 1, hand: [700, 250 - 106 * u] }, { side: true, mirror: false });
       // Flask travels FLEM's hand -> PRYCE's hand (final position). Side-push hand
       // world pos = char + cam.right * (±0.5184) ([540,250]: (540-300)*0.00216;
       // - for FLEM mirror:true, + for PRYCE mirror:false), y D0+1.566.
@@ -1085,15 +1097,23 @@ export const stage = (id: number, t: number, b: BridgeState, cam: CamInfo): Stag
       // Labu y TETAP D0+1,57 sepanjang S10b (bukan naik dari meja): S10a sudah mengangkatnya
       // ke 1,60 di f1542; tangan side-push di 1,566 sejak awal shot — labu harus di tangan
       // sejak f1542, bukan naik dari meja (naik = teleport 0,4 m di cut S10a->S10b).
-      out.fx.push({ key: "flask", cw: 300, ch: 400, draw: fxFlask, x: lx, y: D0 + 1.57, z: lz, w: 0.48, h: 0.64 });
+      // Pass-3.2c (#5): labu NAIK +0,23*u (pusat 1,57 -> 1,80) + tangan naik mengikuti
+      // (canvas-y 250 -> 250-106u, tangan tetap di TENGAH labu) — gap dasar labu ke
+      // garis tepi jauh meja: +0,5% -> +4,2% (probe_32c_final V5f), labu terbaca
+      // MELAYANG/DIPEGANG, bukan berdiri. Naik GRADUAL dengan u (0 di f1542) = tanpa
+      // teleport di cut S10a->S10b. PRYCE hand target-x 540 -> 700: tangannya di
+      // f1567 masih 6,4% di kiri labu (tangan belum sampai — serah-terima baru 85%);
+      // 700 menempatkannya DI labu (37,7%, 44,0%). FLEM [540, ...] sudah di labu.
+      out.fx.push({ key: "flask", cw: 300, ch: 400, draw: fxFlask, x: lx, y: D0 + 1.57 + 0.23 * u, z: lz, w: 0.48, h: 0.64 });
       if (t >= 1542 / 30 && t < 1567 / 30) {
         if (TWIST_BURST === "glint") {
           // rework staging v3 (§8 flipped): SMALL glint AT the held flask (w 0.35),
           // not the old ring on the bench dish and not the big starburst — the
           // Cannonballs #16 reference supports a small glint on the object.
-          burst("glint", lx, D0 + 1.57, lz, 0.35, (t - 1542 / 30) / 0.83);
+          // Pass-3.2c (#5): glint mengikuti kenaikan labu (+0.23u).
+          burst("glint", lx, D0 + 1.57 + 0.23 * u, lz, 0.35, (t - 1542 / 30) / 0.83);
         } else {
-          burst("twist", lx, D0 + 1.57, lz, 1.1, (t - 1542 / 30) / 0.83);
+          burst("twist", lx, D0 + 1.57 + 0.23 * u, lz, 1.1, (t - 1542 / 30) / 0.83);
         }
       }
     } else if (t < 1780 / 30) { // S10c: rival CU — shock, then nervous, slow bow across the shot (pass-3 §2 #28)

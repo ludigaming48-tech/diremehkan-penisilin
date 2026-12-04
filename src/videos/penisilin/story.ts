@@ -202,11 +202,15 @@ const S2d = (f: number) => dolly([178.6, D0 + 2.0, 67.0], [179.5, D0 + 1.4, 71.0
 // shot 3 (ejecting colleagues): two-shot laugh setup -> SIDE wind-up CU -> TRACKING the thrown dish
 // (look = dish position on its parabola) -> CU head-turn to the bin
 const S3a = (f: number) => dolly([181.8, D0 + 1.9, 66.3], [177.9, D0 + 1.44, 71.7], pushK(f, 358, 0.0015), { fov: 36 }); // pass-3 (§2 #7, solver): COL1 + FLEM two-shot — COL1 head 9.8% (76%), FLEM 12.5% (14%), both whole. §2 wants 20-25% but the 2.2 m pair cannot fit bigger in 9:16 (frame width at 20% heads = 1.35 m); this is the geometry-bound max — COL2 out by design (§2 G4 target is COL1 + Fleming).
-const S3b = (f: number) => dolly([180.23, D0 + 2.0, 68.53], [176.57, D0 + 1.5, 71.9], pushK(f, 394, 0.0015), { fov: 42 }); // pass-3 (§2 #8, solver): SIDE wind-up CU — COL1 head 22.8% (30%, 42-65%), dish pose-1 (75%, 35%) + hand (75%, 47%) in frame, dish pose-0 (7%, 62%) in frame. Look sits west of the head so the head (left) and the extended dish (right) share the frame instead of the dish running off the edge (r1: 95%; r2: 107% OUT). Mid-wind-up the dish still passes the face in world space (hand path) — cast.ts staging, not camera-fixable; stills must check f404.
+const S3b = (f: number) => dolly([180.23, D0 + 2.5, 68.53], [176.57, D0 + 1.5, 71.9], pushK(f, 394, 0.0015), { fov: 42 }); // pass-3 (§2 #8, solver): SIDE wind-up CU — COL1 head 22.8% (30%, 42-65%), dish pose-1 (75%, 35%) + hand (75%, 47%) in frame, dish pose-0 (7%, 62%) in frame. Look sits west of the head so the head (left) and the extended dish (right) share the frame instead of the dish running off the edge (r1: 95%; r2: 107% OUT). Mid-wind-up the dish still passes the face in world space (hand path) — cast.ts staging, not camera-fixable; stills must check f404.
 // Pass-3.2b (#3): kamera DIMUNDURKAN 1,0 m sepanjang sumbu pandang + fov 30 -> 42 —
 // f398 v3.2: wajah COL1 raksasa setengah-terpotong di tepi kiri (solver 22,9%).
 // Solver32 (probe_32b, C3): head 12,7%, face_x [26,9, 51,2] UTUH di frame, dish pose-0,5
 // (44,9%, 59,1%) di bawah dagu + di atas meja, cover wajah 0%. JANGAN sentuh S3c f425.
+// Pass-3.2c (#3): kamera DINAIKKAN 0,5 m (D0+2,0 -> D0+2,5), look + fov TETAP — cawan
+// foreground dunia 178,4 (probe_32c_final: tengah (65,3%, 88,1%), w 35,8%) terdorong
+// keluar bawah frame -> (64,4%, 98,6%); cawan tawaran + wajah TIDAK bergeser
+// (disc y 49,4-57,2%, kepala 12,3%). JANGAN sentuh S3c f425.
 export const dishArc = (f: number): V3 => {
   const u = clamp01((f - 414) / 21);
   // Pass-3.1 (M2): P0 y D0+1.73 (was 1.83) — the dish leaves COL1's hand at hand+0.15
@@ -322,7 +326,12 @@ const S10a = (f: number) => dolly([180, D0 + 2.5, 65.0], [180, D0 + 1.35, 72], p
 // ~6% are the bound for a 2.8 m handover span in 9:16 (a 20% head needs a 1.35 m frame).
 // PRYCE starts at 183.8 OFF-frame left (-21%) and steps in to 181.8 — the step-in is
 // load-bearing, not decoration. CHN (180.6) witnesses at 46%; FLOR out by design.
-const S10b = (f: number) => dolly([180.6, D0 + 2.0, 65.0], [180.4, D0 + 1.5, 72.0], pushK(f, 1542, 0), { fov: 44 }); // pass-3.2 A1f (OVERLAP-32 probe split-CU): kamera CU (180.6,D0+2.0,65.0) fov 44 — split-CU WAJIB: heads ~6% di two-shot lama (batas geometri: kepala 20% butuh frame 1.35 m < rentang 2.8 m). Probe f1567 (u=0.85): tangan FLEM (86.6%,51.6%), PRYCE (11.6%,50.4%), flask (21.3%,48.4%) rim 0%, flask DI ANTARA tangan — PASS. JANGAN di-push-in (B1).
+const S10b = (f: number) => dolly([180.6, D0 + 2.0, 66.0], [180.4, D0 + 1.5, 72.0], pushK(f, 1542, 0), { fov: 42 }); // pass-3.2 A1f (OVERLAP-32 probe split-CU): kamera CU (180.6,D0+2.0,65.0) fov 44 — split-CU WAJIB: heads ~6% di two-shot lama (batas geometri: kepala 20% butuh frame 1.35 m < rentang 2.8 m). Probe f1567 (u=0.85): tangan FLEM (86.6%,51.6%), PRYCE (11.6%,50.4%), flask (21.3%,48.4%) rim 0%, flask DI ANTARA tangan — PASS. JANGAN di-push-in (B1).
+// Pass-3.2c (#5): kamera 1,0 m LEBIH DEKAT (z 65 -> 66) + fov 44 -> 42 — probe_32c_final
+// V5f: kepala FLEM 9,1% -> 11,2%, PRYCE 7,9% -> 9,6%; labu 14,4% -> 17,6% lebar;
+// kartu PENICILLIUM x[31,2, 87,4] y[85,0, 94,6] TETAP UTUH (margin bawah 5,4%).
+// Kepala 15-20% TIDAK TERCAPAI secara geometri dengan kartu utuh (butuh z ~68,5 =
+// kamera DI kartu) — tuas utama = kenaikan labu (cast.ts), bukan kamera.
 const S10c = (f: number) => dolly([181.0, D0 + 1.75, 68.6], [181.8, D0 + 1.44, 72], pushK(f, 1600, 0.0008), { fov: 34 }); // pass-3 (§2 #28 + E-round, solver): rival CU, push-in REMOVED, pulled back — solver head 22.3% whole (50%, crown 38.8% / chin 61.1%), eye 50%, far clear of the "SEJARAH" caption band (79-84%). UNRESOLVED: the solver-vs-render gap (code comment claimed ~34%, AL measured ~85% cut in the v2 final, a still showed ~7-10% heads) was never explained — VERIFY S10c IN STILLS before trusting any number. Rate 0.
 const S10d = (f: number) => dolly([180.4, D0 + 2.2, 63.3], [180.4, D0 + 1.44, 71.5], pushK(f, 1780, 0.0015), { fov: 34 }); // rework staging v3 (§9 solver, CAND-D3): closer group MS — FLOR 92.3% (head spans 86-98%, just inside), PRYCE 11.0%, CHN 21.8%, FLEM 71.0%, heads ~1.35x bigger; dish (20.6%, 56.5%) + label in frame. Group clustered in cast.ts. D1 rejected (FLOR 100.1% — half the head out). Pass-3: rate 0 (was 0.001); toast lift f1780-1811 rides on cast.ts wave, not the camera. Pass-3.2 B2 (probe_wides): kamera LURUS dari selatan (bukan barat-daya) — klaster rentang 2.0 m (FLOR 179.5, FLEM 180.0, CHN 181.0, PRYCE 181.5); kepala 8.5-9.5%, cawan FLOR UTUH 87.7-96.8%. Kamera SW lama: FLOR 95.5% + cawan 104.6% OUT (perspektif asimetris).
 
@@ -442,7 +451,7 @@ export const DOF: Dof[] = [
   } },
   { f: 1383, cInf: 12, focus: dishAt(180.6, 70) }, // "bening" wider
   { f: 1400, cInf: 0 }, // twist wide
-  { f: 1542, cInf: 10, focus: (f: number): V3 => { const u = smooth((f - 1542) / 33); return [180.52 + 0.16 * u, D0 + 1.60, 71.5 + 1.0 * u]; } }, // S10b handover (pass-3.2 A1f: fokus mengikuti flask tangan-FLEM (180.52, 71.5) -> tangan-PRYCE (180.68, 72.5) selama serah-terima f1542-1575)
+  { f: 1542, cInf: 10, focus: (f: number): V3 => { const u = smooth((f - 1542) / 33); return [180.52 + 0.16 * u, D0 + 1.60 + 0.23 * u, 71.5 + 1.0 * u]; } }, // S10b handover (pass-3.2 A1f: fokus mengikuti flask tangan-FLEM (180.52, 71.5) -> tangan-PRYCE (180.68, 72.5) selama serah-terima f1542-1575; pass-3.2c: fokus-y naik +0.23u mengikuti kenaikan labu)
   { f: 1600, cInf: 14, focus: eyesAt(181.8, 72) }, // rival CU
   { f: 1780, cInf: 10, focus: eyesAt(179, 71.5) }, // final group MS
 ];
