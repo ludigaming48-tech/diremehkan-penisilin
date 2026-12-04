@@ -8,7 +8,7 @@ import {
   Pen, bodyFront, bodySide, swingKid, soldier, townsfolk, OFFICER, KID, PARENT, PARMENTIER, FARMER, GUARD, NOBLE,
   FLEMING, FLOREY, CHAIN,
   fxNote, fxBurst, fxSplash, fxStars, fxCreak, fxRing, fxBlob, fxShadow, fxContact, fxPlank, fxDrum,
-  fxCoin, fxCrown, fxPotato, fxSack, fxPig, fxPetri, fxFlask, fxPen, fxPipet, fxFlowThick, fxBottle, fxLabelWrite,
+  fxCoin, fxCrown, fxPotato, fxSack, fxPig, fxPetri, fxFlask, fxPen, fxPipet, fxPuff, fxFlowThick, fxBottle, fxLabelWrite,
   fxThrowArc, fxThrowArrow,
   Outfit, Expr, FrontOpts, SideOpts,
 } from "./toon";
@@ -839,12 +839,34 @@ export const stage = (id: number, t: number, b: BridgeState, cam: CamInfo): Stag
       const put = win(808, 840); // pen down f808-840
       const bow = win(808, 867); // slow bow 0->10 f808-867
       // Pass-3.2 (A1c): Fleming di ujung slide yang dibalik (179.0, dulu 179.4).
-      place(FLEM, 179.0, 71.5, { mode: "stand", expr: t >= 853 / 30 - L ? "dazed" : "neutral", headTilt: 10 * bow, wave: 1 - 0.65 * put });
+      // Pass-3.2 (P3/E1): bow DIPERDALAM 10 -> 14; tangan mundur PENUH (wave -> 0,
+      // dulu 1 - 0.65*put); pena mengetuk cawan hero (180.6, 70) 2x SEBELUM rebah
+      // (f810-818 + f822-830: tiap ketukan pena turun 0,05 m + geser 0,12 m ke
+      // arah cawan, lalu kembali — geser lateral 0,12 m ~6% lebar frame CU, jadi
+      // ketukan TERBACA, bukan sekadar bob vertikal yang tertutup meja); pena
+      // rebah (rot 0 -> 1.2) BARU f828-840, sesudah ketukan; debu fxPuff (import
+      // dari toon.ts, toon.ts TAK diubah) melayang di atas meja; expr dazed dari
+      // f853 (sudah ada, dipertahankan).
+      place(FLEM, 179.0, 71.5, { mode: "stand", expr: t >= 853 / 30 - L ? "dazed" : "neutral", headTilt: 14 * bow, wave: 1 - put });
       const [hx, hy, hz] = handAt(179.0, 71.5);
+      const tapEnv = (f0: number, f1: number) => (F < f0 || F > f1 ? 0 : Math.sin((Math.PI * (F - f0)) / (f1 - f0)));
+      const tap = Math.max(tapEnv(810, 818), tapEnv(822, 830));
+      const lie = win(828, 840); // pen lies flat only after the taps
+      const tdx = 180.6 - hx, tdz = 70 - hz, tdn = Math.hypot(tdx, tdz) || 1;
       // Pen descends with the hand and tips over to lie on the desk (rot 0 -> 1.2) while the
       // hand withdraws; the finished label stays visible (t = 1).
-      penAt(hx, hy - 0.09 * put, hz, 1, "penDown", 1.2 * put);
+      penAt(hx + (tdx / tdn) * 0.12 * tap, hy - 0.09 * put - 0.05 * tap, hz + (tdz / tdn) * 0.12 * tap, 1, "penDown", 1.2 * lie);
       labelAt(180.85, D0 + 1.11, 70.1, 1, 0.45, 0.60); // pass-3.2 (A1c): kartu sama dgn S6b iter-1 (kontinuitas)
+      // Debu melayang di atas meja: 3 puff fxPuff (300x300, t 0..1 = naik + memudar),
+      // masing-masing naik 0,1 m sepanjang slot (offset f808/f814/f820).
+      for (const [px, py, pz, f0, w] of [
+        [180.2, D0 + 1.35, 70.3, 808, 0.5],
+        [181.2, D0 + 1.5, 69.8, 814, 0.4],
+        [179.8, D0 + 1.45, 70.6, 820, 0.45],
+      ] as const) {
+        const u = win(f0, 867);
+        if (u > 0) out.fx.push({ key: `puff${f0}`, cw: 300, ch: 300, draw: (p) => fxPuff(p, q(u, 30)), x: px, y: py + 0.1 * u, z: pz, w, h: w });
+      }
     }
   } else if (id === 7) { // PERANG + OXFORD (pass-3 §2 #19-20): MENUANG labu->labu, FLOR + CHAIN BERDUA
     // Pass-3.2 (A1d): flasks w 0.36 h 0.48 (0,6×). Rot signs FLIPPED vs pass-3.1

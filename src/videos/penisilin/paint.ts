@@ -406,6 +406,97 @@ export const planksWarmHD = () => ctex("planksWarmHD", 2048, 2048, (g, r) => {
   }
 });
 
+/** Pass-3.2 (P3/C1) — cream plaster ceiling (NEW export).
+ *  Menggantikan planksWarmHD di langit-langit: papan kayu terang vs lantai papan
+ *  terang hanya beda ΔE ~6 — langit-langit harus PLASTER KREM (L* ~92, chroma
+ *  rendah) supaya ΔE vs lantai ≥20. Dasar #f6eeda + blotch hangat/pucat lembut
+ *  + retak rambut + bintik — tanpa nat/sambungan papan. 2048 px = 2 m per tile
+ *  (quadDown langit-langit repeat 26x24); semua noda lewat wrap2 supaya seamless. */
+export const plasterHD = () => ctex("plasterHD", 2048, 2048, (g, r) => {
+  const S = 2048;
+  g.fillStyle = "#f6eeda"; g.fillRect(0, 0, S, S);
+  for (let i = 0; i < 26; i++) { // broad warm / pale mottling (trowel + age), very low contrast
+    const x = U(r, 0, S), y = U(r, 0, S), rad = U(r, 120, 320), light = r() > 0.45;
+    wrap2(S, S, x, y, rad * 1.4, (xx, yy) => blotch(g, xx, yy, rad, 1.4, light ? "255,253,244" : "232,220,192", light ? 0.10 : 0.08));
+  }
+  for (let i = 0; i < 6; i++) { // faint trowel arcs
+    const x = U(r, 0, S), y = U(r, 0, S), rad = U(r, 180, 420);
+    wrap2(S, S, x, y, rad, (xx, yy) => {
+      g.strokeStyle = "rgba(190,170,135,0.10)"; g.lineWidth = U(r, 8, 18);
+      g.beginPath(); g.arc(xx, yy, rad, U(r, 0, 3), U(r, 3, 6)); g.stroke();
+    });
+  }
+  for (let i = 0; i < 5; i++) { // hairline cracks
+    let x = U(r, 0, S), y = U(r, 0, S);
+    g.strokeStyle = "rgba(120,100,80,0.28)"; g.lineWidth = 1.4; g.beginPath(); g.moveTo(x, y);
+    for (let k = 0; k < 5; k++) { x += U(r, -40, 40); y += U(r, 20, 70); g.lineTo(x, y); }
+    g.stroke();
+  }
+  for (let i = 0; i < 500; i++) { // sparse plaster speckle
+    g.fillStyle = pick(r, ["rgba(120,100,70,0.20)", "rgba(255,255,255,0.25)"]);
+    g.beginPath(); g.arc(U(r, 0, S), U(r, 0, S), U(r, 0.8, 2), 0, TAU); g.fill();
+  }
+});
+
+/** Pass-3.2 (P3/C2) — teal glazed wall tiles (NEW export).
+ *  Pita ubin teal di dinding belakang di atas meja (ganti pita krem). 1024 px =
+ *  2 m per tile (boxGeo tile 2): 8x8 ubin 0,25 m, nat pucat #e8e2d0, tiap ubin
+ *  jit warna teal + kilau atas samar (glaze). Tanpa pola gambar — ubin polos. */
+export const tileHD = () => ctex("tileHD", 1024, 1024, (g, r) => {
+  const S = 1024, N = 8, T = S / N, J = 6;
+  g.fillStyle = "#e8e2d0"; g.fillRect(0, 0, S, S); // grout
+  const cols = ["#177a6c", "#1d8a78", "#14685c", "#238f7d", "#157365", "#1a7f70"];
+  for (let row = 0; row < N; row++) for (let col = 0; col < N; col++) {
+    const x = col * T, y = row * T;
+    g.fillStyle = jit(r, pick(r, cols), 0.09, 5, 0.12);
+    g.fillRect(x + J / 2, y + J / 2, T - J, T - J);
+    g.fillStyle = "rgba(255,255,255,0.16)"; g.fillRect(x + J / 2, y + J / 2, T - J, 10); // glaze top light
+    g.fillStyle = "rgba(10,50,45,0.18)"; g.fillRect(x + J / 2, y + T - J / 2 - 8, T - J, 8); // bottom shade
+    if (r() < 0.12) { // occasional kiln speckle
+      g.fillStyle = "rgba(255,255,255,0.25)";
+      g.beginPath(); g.arc(x + U(r, 20, T - 20), y + U(r, 20, T - 20), U(r, 2, 4), 0, TAU); g.fill();
+    }
+  }
+});
+
+/** Pass-3.2 (P3/C3) — patterned rug, ONE image per rug (NEW export).
+ *  Dipakai dgn boxGeo tile 0: satu border + satu kisi berlian per karpet (bukan
+ *  per-ulang). `nx`/`ny` = jumlah sel berlian (sel ~1 m di dunia, jadi berlian
+ *  tetap bujur sangkar meski karpetnya persegi panjang). Border 0,3 m + garis
+ *  dalam tipis + kisi berlian outline + titik berlian di tengah sel. */
+export const rugHD = (base: string, bord: string, dia: string, nx: number, ny: number) =>
+  ctex("rugHD" + base + bord + dia + nx + "x" + ny, 1024, 1024, (g, r) => {
+    const S = 1024, CW = S / nx, CH = S / ny;
+    g.fillStyle = base; g.fillRect(0, 0, S, S);
+    for (let i = 0; i < 22; i++) { // worn / faded patches
+      const x = U(r, 0, S), y = U(r, 0, S), rad = U(r, 60, 200);
+      wrap2(S, S, x, y, rad * 1.4, (xx, yy) => blotch(g, xx, yy, rad, 1.4, r() > 0.5 ? "255,240,210" : "0,0,0", 0.05));
+    }
+    for (let i = 0; i < 2600; i++) { // weave speckle
+      g.fillStyle = pick(r, ["rgba(255,255,255,0.06)", "rgba(0,0,0,0.07)"]);
+      g.fillRect(U(r, 0, S), U(r, 0, S), 2, 2);
+    }
+    // diamond lattice (one diamond per ~1 m cell, outline + centre dot)
+    g.strokeStyle = dia; g.lineWidth = 7;
+    for (let row = 0; row < ny; row++) for (let col = 0; col < nx; col++) {
+      const cx = (col + 0.5) * CW, cy = (row + 0.5) * CH, rx = CW * 0.36, ry = CH * 0.36;
+      g.beginPath(); g.moveTo(cx, cy - ry); g.lineTo(cx + rx, cy); g.lineTo(cx, cy + ry); g.lineTo(cx - rx, cy); g.closePath(); g.stroke();
+      g.fillStyle = dia; g.beginPath(); g.arc(cx, cy, 6, 0, TAU); g.fill();
+    }
+    // border: 0,3 m band on every side. Sel ~1 m (nx ≈ lebar dunia, ny ≈
+    // dalam dunia), jadi tebal border dalam px = 0,3/nx*1024 (sisi kiri/kanan)
+    // dan 0,3/ny*1024 (sisi atas/bawah) — tebal dunia SAMA di keempat sisi
+    // meski tekstur bujur sangkar direntang ke karpet persegi panjang.
+    const BX = (0.3 / nx) * S, BZ = (0.3 / ny) * S;
+    g.fillStyle = bord;
+    g.fillRect(0, 0, S, BZ); g.fillRect(0, S - BZ, S, BZ); g.fillRect(0, 0, BX, S); g.fillRect(S - BX, 0, BX, S);
+    g.strokeStyle = base; g.lineWidth = 4; g.strokeRect(BX + 8, BZ + 8, S - 2 * (BX + 8), S - 2 * (BZ + 8));
+    g.fillStyle = bord;
+    for (const [cx, cy] of [[BX / 2, BZ / 2], [S - BX / 2, BZ / 2], [BX / 2, S - BZ / 2], [S - BX / 2, S - BZ / 2]] as const) {
+      g.beginPath(); g.arc(cx, cy, 9, 0, TAU); g.fill();
+    }
+  });
+
 /** LOOK rework 3 Des + perintah L 11:55 — window glass (NEW export, world worker may wire into `glassM`).
  *  Jendela berisi LANGIT BIRU CERAH + AWAN (bukan putih polos / biru pucat datar — keluhan §7b di
  *  semua CU). Gradien biru cerah + awan putih + glint matahari + garis atap jauh.

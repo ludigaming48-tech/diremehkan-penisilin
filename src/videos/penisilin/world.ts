@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { staticFile } from "remotion";
 import { Batch, Strand, boxGeo, V, lam, buildTown, house, flagTex, Kit, Ray, kitClone } from "./build";
-import { beam, bed, rep, ctex, planksHD, planksWarmHD, glassClean, windowSky, beamHD, stoneHD, cobbleHD, grassHD, furrowHD, chainHD, waterNear, waterFar, cloudHD } from "./paint";
+import { beam, bed, rep, ctex, planksHD, plasterHD, tileHD, rugHD, glassClean, windowSky, beamHD, stoneHD, cobbleHD, grassHD, furrowHD, chainHD, waterNear, waterFar, cloudHD } from "./paint";
 import { Pen, fxSign, fxApothecary } from "./toon";
 import { LIGHTS, LOOK, LightPreset } from "./lights";
 import { TONE, CHAR, LFB, twoTone, untone } from "./shade";
@@ -365,13 +365,18 @@ export class World {
 
     // ---- St Mary's lab bench 1928 (Penisilin): bench, petri dishes, bottles, back wall + window ----
     // The bench re-uses the FIELD zone; the furrow strips underneath read as worn wooden floorboards.
+    // Pass-3.2 (P3/C1): meja GELAP — planksHD x warna cokelat sangat gelap
+    // (#6e4a28). Map terang (L* ~68) x tint gelap -> L* ~19-21, ΔE vs lantai
+    // ~45 — jauh di atas gate 20. HANYA meja utama + Meja B (top/kaki/rak/
+    // laci); M.wood rumah (peti, rak dinding, balok, meja lain) TAK disentuh.
+    const benchM = lam("labBenchDark", () => ({ map: planksHD(), color: "#6e4a28" }));
     {
       const lb = new Batch();
       // bench top + legs + lower shelf (dark wood)
-      lb.add(boxGeo(V(170, D0 + 0.92, 66), V(190, D0 + 1.04, 74), 2), M.wood);
+      lb.add(boxGeo(V(170, D0 + 0.92, 66), V(190, D0 + 1.04, 74), 2), benchM);
       for (const [x, z] of [[170.6, 66.6], [189.4, 66.6], [170.6, 73.4], [189.4, 73.4]] as const)
-        lb.add(boxGeo(V(x - 0.09, D0, z - 0.09), V(x + 0.09, D0 + 0.92, z + 0.09), 1), M.wood);
-      lb.add(boxGeo(V(171, D0 + 0.3, 67), V(189, D0 + 0.42, 73), 2), M.wood);
+        lb.add(boxGeo(V(x - 0.09, D0, z - 0.09), V(x + 0.09, D0 + 0.92, z + 0.09), 1), benchM);
+      lb.add(boxGeo(V(171, D0 + 0.3, 67), V(189, D0 + 0.42, 73), 2), benchM);
       // back wall with a window opening (bright panes = the window light), behind the bench at z 92
       lb.add(boxGeo(V(168, D0, 91.8), V(176, D0 + 6, 92.2), 2), M.wall);
       lb.add(boxGeo(V(184, D0, 91.8), V(192, D0 + 6, 92.2), 2), M.wall);
@@ -474,13 +479,12 @@ export class World {
       const m4 = (x: number, y: number, z: number, rx = 0, ry = 0, rz = 0) =>
         new THREE.Matrix4().compose(V(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), V(1, 1, 1));
       const floorM = lam("planksHD", () => ({ map: planksHD() }));
-      // v3 fix batch 3 (31): the ceiling shares floorM, but it hangs in shadow (facing down,
-      // away from the sun) so the cool ambient light turns it purple-grey — and that purple
-      // dominates every wide + cools the "golden" shots (S1/S10). A warm-tinted copy of the
-      // planks warms ONLY the ceiling (the floor keeps floorM).
-      // LOOK handoff (91384b9): ceiling = planksWarmHD, tint #e6c9a3 REMOVED (it washed the
-      // bright cream/amber planks back to flat cream — S10a/S1a dark ceiling).
-      const ceilM = lam("planksWarm", () => ({ map: planksWarmHD() }));
+      // Pass-3.2 (P3/C1): langit-langit PLASTER KREM, bukan papan kayu terang —
+      // plasterHD #f6eeda (L* ~92, chroma rendah) vs lantai papan terang (L* ~68,
+      // kuning jenuh): ΔE ~30 (ΔL* ~24 + Δb*). Balok langit-langit TETAP M.wood.
+      // (benchM didefinisikan sebelum blok bench 1928 di atas — dipakai di sana
+      // dan di Meja B + laci di bawah.)
+      const ceilM = lam("labPlaster", () => ({ map: plasterHD() }));
       const creamM = lam("labPaper", () => ({ color: "#f2ecd8" }));
       // PASS-2 WORLD [6c]: lab glass = glassClean(), NOT windowGlass(). windowGlass
       // paints sky + clouds + rooflines + specks — on a 0.3 m flask that reads as a
@@ -544,7 +548,9 @@ export class World {
       // PASS-2 WORLD [3]: darkened #6e2a22 -> #471512 — the old mat read mid-tone,
       // not a dark zone; it must pull P5 down in the S2a/S2b foreground.
       // (Verified in f150: the mat IS the dark brown band at the frame bottom-left.)
-      lab.add(boxGeo(V(176, D0 + 0.005, 58), V(184, D0 + 0.03, 62), 2), lam("labMat", () => ({ color: "#471512" })));
+      // Pass-3.2 (P3/C3): mat merah ikut rugHD berpola (border emas + berlian,
+      // 8x4 sel ~1 m), boxGeo tile 0 — satu border per mat.
+      lab.add(boxGeo(V(176, D0 + 0.005, 58), V(184, D0 + 0.03, 62), 0), lam("labMatRug", () => ({ map: rugHD("#471512", "#c8a03a", "#7a2a20", 8, 4) })));
       // PASS-2 WORLD [4] runner REMOVED (f150-verify): the 16-stripe runner at z 52-58
       // is BELOW the frame bottom of every north-looking wide — S2a/S1a bottom ray
       // hits the floor at z ~59.6, S10a/S10d cameras sit at z 60/62 (runner behind
@@ -600,10 +606,11 @@ export class World {
       // (4c) RED WALL CHART above the chalkboard — placed after the redM/brassM
       // declarations in §24 below (TS2448: consts are block-scoped).
       // 5. MEJA B (Oxford bench) + flasks + beakers
-      lab.add(boxGeo(V(158, D0 + 0.92, 66), V(168, D0 + 1.04, 74), 2), M.wood);
+      // Pass-3.2 (P3/C1): Meja B ikut benchM GELAP (sama dgn meja utama).
+      lab.add(boxGeo(V(158, D0 + 0.92, 66), V(168, D0 + 1.04, 74), 2), benchM);
       for (const [x, z] of [[158.6, 66.6], [167.4, 66.6], [158.6, 73.4], [167.4, 73.4]] as const)
-        lab.add(boxGeo(V(x - 0.09, D0, z - 0.09), V(x + 0.09, D0 + 0.92, z + 0.09), 1), M.wood);
-      lab.add(boxGeo(V(159, D0 + 0.3, 67), V(167, D0 + 0.42, 73), 2), M.wood);
+        lab.add(boxGeo(V(x - 0.09, D0, z - 0.09), V(x + 0.09, D0 + 0.92, z + 0.09), 1), benchM);
+      lab.add(boxGeo(V(159, D0 + 0.3, 67), V(167, D0 + 0.42, 73), 2), benchM);
       // SATURATED liquids (rework staging v3 — colour order CERAH+JRENG, L 3 Des 11:55):
       // shared by the bench-B row, the bright bench bottles (12b) and the S6a props (24b).
       const brightLiq = ["#d92b1f", "#f5b81e", "#1f9d4d", "#2266ee", "#e05aa0"].map(
@@ -621,6 +628,19 @@ export class World {
         lab.add(new THREE.CylinderGeometry(0.12, 0.12, 0.35, 12), glassM, m4(x, D0 + 1.04 + 0.175, 70.5));
         lab.add(new THREE.CylinderGeometry(0.09, 0.09, 0.12, 12), brightLiq[li], m4(x, D0 + 1.1, 70.5));
       }
+      // Pass-3.2 (P3/C4): CAWAN KOTOR HERO sebagai callback di Meja B (S10) —
+      // cawan yang sama dari 1928 kembali di era Oxford: kaca + agar kuning +
+      // lawn + koloni mould hijau (meniru cawan hero (180.6, 70) di meja utama).
+      // Di (163.3, 71.8): clear kertas (165, 71), deret labu (z 73.2), beaker
+      // (161/166, 70.5) dan tumpukan cawan (160/166, 69.5).
+      const heroAgarM = lam("labHeroAgar", () => ({ color: "#e8d9a0" }));
+      const heroLawnM = lam("labHeroLawn", () => ({ color: "#cbb87e" }));
+      const heroMoldM = lam("labHeroMold", () => ({ color: "#5a8a3a" }));
+      lab.add(new THREE.CylinderGeometry(0.15, 0.15, 0.03, 16), glassM, m4(163.3, D0 + 1.06, 71.8));
+      lab.add(new THREE.CylinderGeometry(0.12, 0.12, 0.015, 16), heroAgarM, m4(163.3, D0 + 1.055, 71.8));
+      lab.add(new THREE.CylinderGeometry(0.10, 0.10, 0.012, 16), heroLawnM, m4(163.3, D0 + 1.068, 71.8));
+      for (const [dx, dz] of [[0.05, 0.03], [-0.04, -0.05], [0.01, 0.05]] as const)
+        lab.add(new THREE.CylinderGeometry(0.016, 0.016, 0.014, 8), heroMoldM, m4(163.3 + dx, D0 + 1.072, 71.8 + dz));
       // 24. DRESSING PASS (v3 fix batch 4 — density): the fix3 verification stills prove the
       // composition fixes work, but the density is still JAUH (edge 1-5% vs 6% target, lap
       // 185-694 vs 350, colors 10-31k vs 100k full-res) — the big flat surfaces (bench top,
@@ -654,11 +674,14 @@ export class World {
       lab.add(boxGeo(V(156, D0, 91.7), V(204, D0 + 0.28, 91.78), 2), skirtM);
       lab.add(boxGeo(V(154.15, D0, 50), V(154.3, D0 + 0.28, 90), 2), skirtM);
       lab.add(boxGeo(V(205.7, D0, 50), V(205.85, D0 + 0.28, 90), 2), skirtM);
-      // (1) two-tone back wall: a cream band above the bench (y D0+1.2-2.0, two segments
-      // either side of the window x 176-184) + a red-brown chair rail just above the bench
-      // top (y D0+1.04-1.18). Both sit 0.05 proud of the wall face (z 91.8) — no z-fight.
+      // (1) two-tone back wall: a TEAL TILE band above the bench (y D0+1.2-2.0, two
+      // segments either side of the window x 176-184) + a red-brown chair rail just
+      // above the bench top (y D0+1.04-1.18). Pass-3.2 (P3/C2): pita krem diganti
+      // tileHD teal (labTile) — ubin hijau-teal 0,25 m, nat pucat. Keduanya 0.05
+      // proud of the wall face (z 91.8) — no z-fight.
+      const tileM = lam("labTile", () => ({ map: tileHD() }));
       for (const [x0, x1] of [[168, 176], [184, 192]] as const) {
-        lab.add(boxGeo(V(x0, D0 + 1.2, 91.7), V(x1, D0 + 2.0, 91.75), 2), creamM);
+        lab.add(boxGeo(V(x0, D0 + 1.2, 91.7), V(x1, D0 + 2.0, 91.75), 2), tileM);
         lab.add(boxGeo(V(x0, D0 + 1.04, 91.7), V(x1, D0 + 1.18, 91.75), 2), redM);
       }
       // (2) red drawer cabinet on the back wall (x 192-202, y D0+1.04-2.2) — below
@@ -709,18 +732,37 @@ export class World {
       lab.add(boxGeo(V(173, D0 + 1.045, 67.8), V(187, D0 + 1.09, 68.9), 2), redM);
       lab.add(boxGeo(V(173, D0 + 1.09, 68.25), V(187, D0 + 1.115, 68.45), 2), brassM);
       // (12d) GREEN BENCH BLOTTER (PASS-2 WORLD [2] hue block + [3] dark zone):
-      // dark-green leather blotter under the dish row, x 173.5-186.5, z 69.4-71.3,
-      // top y D0+1.05 — dishes/flasks sit ~7 mm into it (reads as seated, not
-      // buried); brass frame + 2 cross-bars break the flat green into panels (edge).
-      // In the S6a ECU it is the big green field under the hero dish; in the wides
-      // it is the second BIG hue block after the red cabinet. Clearances: runner
-      // ends z 68.9 (0.5 m wood gap); bright bottles (175.2/189.5, z 69.2) stay on
-      // wood; cross-bars dodge the dishes (178.4/182.8) and flask 24a (180.0, 69.7).
-      lab.add(boxGeo(V(173.5, D0 + 1.04, 69.4), V(186.5, D0 + 1.05, 71.3), 2), lam("labBlotter", () => ({ color: "#1e4a2e" })));
-      for (const [x0, x1, z0, z1] of [[173.5, 186.5, 69.4, 69.5], [173.5, 186.5, 71.2, 71.3], [173.5, 173.6, 69.4, 71.3], [186.4, 186.5, 69.4, 71.3]] as const)
+      // dark-green leather blotter under the dish row, x 173.5-186.5, z 68.9-71.3
+      // (Pass-3.2 (P3/C2): diperpanjang ke selatan z 69.4 -> 68.9, menutup strip
+      // kayu di antara runner (berakhir z 68.9) dan blotter; bingkai kuningan +
+      // palang ikut memanjang) — top y D0+1.05; dishes/flasks sit ~7 mm into it.
+      lab.add(boxGeo(V(173.5, D0 + 1.04, 68.9), V(186.5, D0 + 1.05, 71.3), 2), lam("labBlotter", () => ({ color: "#1e4a2e" })));
+      for (const [x0, x1, z0, z1] of [[173.5, 186.5, 68.9, 69.0], [173.5, 186.5, 71.2, 71.3], [173.5, 173.6, 68.9, 71.3], [186.4, 186.5, 68.9, 71.3]] as const)
         lab.add(boxGeo(V(x0, D0 + 1.05, z0), V(x1, D0 + 1.065, z1), 2), brassM);
       for (const bx of [177.8, 182.2] as const)
-        lab.add(boxGeo(V(bx - 0.04, D0 + 1.05, 69.5), V(bx + 0.04, D0 + 1.065, 71.2), 2), brassM);
+        lab.add(boxGeo(V(bx - 0.04, D0 + 1.05, 69.0), V(bx + 0.04, D0 + 1.065, 71.2), 2), brassM);
+      // Pass-3.2 (P3/C2 + C3): prop foreground BERWARNA di atas blotter (semua di
+      // atas blotter top D0+1.05; clear cawan hero (180.6, 70), kartu label
+      // (180.85, 70.1), kertas (181.2, 69.8), labu 24a (180.0, 69.7), cawan kecil
+      // (180.3, 70.5), dropper (181.55, 69.55), vial (181.8, 69.9), botol (12b)
+      // dan palang kuningan (177.8/182.2)).
+      // C2: buku merah (175.5, 70.6), mug merah (177.0, 70.9), cangkir biru
+      // (184.5, 70.6), pensil kuning (176.2, 69.2).
+      // C3 (z 69.5-70.5): notebook merah (183.5, 70.0), segel lilin (185.2, 70.3),
+      // pensil kedua (174.8, 70.2).
+      const cupBlueM = lam("labCupBlue", () => ({ color: "#2266ee" }));
+      const pencilM = lam("labPencil", () => ({ color: "#f5b81e" }));
+      const sealM = lam("labSeal", () => ({ color: "#8a1a12" }));
+      lab.add(new THREE.BoxGeometry(0.45, 0.05, 0.32), redM, m4(175.5, D0 + 1.075, 70.6, 0, 0.3, 0)); // red book
+      lab.add(new THREE.BoxGeometry(0.42, 0.02, 0.29), creamM, m4(175.5, D0 + 1.11, 70.6, 0, 0.3, 0)); // its pages
+      lab.add(new THREE.CylinderGeometry(0.06, 0.055, 0.12, 12), redM, m4(177.0, D0 + 1.11, 70.9)); // red mug
+      lab.add(new THREE.CylinderGeometry(0.07, 0.06, 0.10, 12), cupBlueM, m4(184.5, D0 + 1.10, 70.6)); // blue cup
+      lab.add(new THREE.BoxGeometry(0.025, 0.02, 0.28), pencilM, m4(176.2, D0 + 1.06, 69.2, 0, 0.6, 0)); // pencil
+      lab.add(new THREE.BoxGeometry(0.36, 0.015, 0.26), redM, m4(183.5, D0 + 1.0575, 70.0, 0, 0.5, 0)); // notebook cover
+      lab.add(new THREE.BoxGeometry(0.34, 0.02, 0.24), creamM, m4(183.5, D0 + 1.075, 70.0, 0, 0.5, 0)); // notebook pages
+      lab.add(new THREE.CylinderGeometry(0.05, 0.05, 0.015, 16), sealM, m4(185.2, D0 + 1.0575, 70.3)); // wax seal
+      lab.add(new THREE.CylinderGeometry(0.03, 0.03, 0.008, 12), sealM, m4(185.2, D0 + 1.069, 70.3)); // seal stamp
+      lab.add(new THREE.BoxGeometry(0.025, 0.02, 0.28), pencilM, m4(174.8, D0 + 1.06, 70.2, 0, -0.4, 0)); // pencil 2
       for (const [x, z] of [[185.5, 69], [171.5, 69.5]] as const)
         lab.add(new THREE.ConeGeometry(0.14, 0.35, 12), glassM, m4(x, D0 + 1.04 + 0.175, z));
       // (12b) BRIGHT bottles (rework staging v3 — colour order CERAH+JRENG, L 3 Des
@@ -790,12 +832,13 @@ export class World {
       // the ceiling is empty. Both are high (lamps) / low (drawers, top D0+0.90) so no head
       // or hero prop is ever covered.
       // (a) drawer banks: main bench x 172-188 (8 drawers x 2 rows) + Meja B x 159-167
-      // (4 x 2 rows), south faces z 65.95-66.05, y D0+0.45-0.88. Fronts M.wood, handles brass.
+      // (4 x 2 rows), south faces z 65.95-66.05, y D0+0.45-0.88. Fronts benchM
+      // GELAP (Pass-3.2 (P3/C1) — laci ikut meja), handles brass.
       for (const [bx0, n] of [[172, 8], [159, 4]] as const) {
         for (let i = 0; i < n; i++) {
           for (const ry of [0.45, 0.68] as const) {
             const x0 = bx0 + i * 2.0, x1 = x0 + 1.9;
-            lab.add(boxGeo(V(x0, D0 + ry, 65.95), V(x1, D0 + ry + 0.2, 66.05), 2), M.wood);
+            lab.add(boxGeo(V(x0, D0 + ry, 65.95), V(x1, D0 + ry + 0.2, 66.05), 2), benchM);
             lab.add(boxGeo(V((x0 + x1) / 2 - 0.15, D0 + ry + 0.08, 65.9), V((x0 + x1) / 2 + 0.15, D0 + ry + 0.12, 65.95), 2), brassM);
           }
         }
@@ -943,17 +986,14 @@ export class World {
       // terang = zona gelap + hue block + tepi Sobel di lantai bawah frame.
       // Medali tengah DIHAPUS (tersembunyi di bawah perabot). Clear: jalan S2b
       // (x 179.7-186, z 64.5 — jalan melintas DI ATAS karpet, wajar).
-      for (const [rx0, rx1, rz0, rz1, base, bord] of [
-        [172, 184, 62.5, 66, "#1e3a24", "#c8a03a"],
-        [184, 194, 61.5, 66, "#5a1f1a", "#d8c49a"],
-      ] as const) {
-        lab.add(boxGeo(V(rx0, D0 + 0.02, rz0), V(rx1, D0 + 0.05, rz1), 2), lam("labRugBig" + rx0, () => ({ color: base })));
-        const bM = lam("labRugBigB" + rx0, () => ({ color: bord }));
-        lab.add(boxGeo(V(rx0, D0 + 0.05, rz0), V(rx1, D0 + 0.065, rz0 + 0.3), 2), bM);
-        lab.add(boxGeo(V(rx0, D0 + 0.05, rz1 - 0.3), V(rx1, D0 + 0.065, rz1), 2), bM);
-        lab.add(boxGeo(V(rx0, D0 + 0.05, rz0), V(rx0 + 0.3, D0 + 0.065, rz1), 2), bM);
-        lab.add(boxGeo(V(rx1 - 0.3, D0 + 0.05, rz0), V(rx1, D0 + 0.065, rz1), 2), bM);
-      }
+      // Pass-3.2 (P3/C3): tekstur rugHD berpola (border + kisi berlian DALAM
+      // tekstur, boxGeo tile 0 — satu border per karpet); strip border lama
+      // (4 box per karpet) DIHAPUS. Barat 12x3,5 m (12x3 sel), timur 10x4,5 m
+      // (10x4 sel).
+      lab.add(boxGeo(V(172, D0 + 0.02, 62.5), V(184, D0 + 0.05, 66), 0),
+        lam("labRugW", () => ({ map: rugHD("#1e3a24", "#c8a03a", "#4a7a52", 12, 3) })));
+      lab.add(boxGeo(V(184, D0 + 0.02, 61.5), V(194, D0 + 0.05, 66), 0),
+        lam("labRugE", () => ({ map: rugHD("#5a1f1a", "#d8c49a", "#8a3a30", 10, 4) })));
       // (31d) BARRELS (tong kayu + cincin besi) — REPOSISI pasca-f150: barat
       // (178, 63) di atas karpet barat (alas +0,065; melayani S2a+S1a; clear
       // jalan S2b, peti B, bin, meja barat) + timur (191, 68) di timur ujung
@@ -1056,7 +1096,43 @@ export class World {
         }
         g.fillStyle = "#2e2a36"; g.font = "bold 44px serif"; g.textAlign = "center";
         g.fillText("THE WAR — 1942", 400, 505);
+        // Pass-3.2 (P3/C4): baris D-Day di kanvas poster peta (era Oxford).
+        g.fillStyle = "#a02318"; g.font = "bold 40px serif";
+        g.fillText("D-DAY • 6 JUNE 1944", 400, 62);
       }, 194, D0 + 3.8, 91.7);
+      // Pass-3.2 (P3/C4): koran 1939 + koran D-Day TERBARING di Meja B (flat
+      // textPlane, rx -π/2, ry 0 — teks terbaca tegak dari selatan; TANPA rz π:
+      // rotasi z π akan membalik teks (atas teks mengarah ke selatan = terbalik
+      // bagi pembaca dari selatan). Kertas di y D0+1.05, 1 cm di atas top meja.
+      // 1939 di (162.3, 68.2), D-Day di (164.8, 67.9): clear tumpukan cawan
+      // (160/166, 69.5), beaker (161/166, 70.5), labu 24a/30a dan kertas (165, 71).
+      textPlane("news1939", 0.7, 0.5, 700, 500, (g) => {
+        g.fillStyle = "#f6f2e8"; g.fillRect(0, 0, 700, 500);
+        g.fillStyle = "#2e2a36"; g.font = "bold 64px Georgia, serif"; g.textAlign = "center";
+        g.fillText("THE TIMES", 350, 78);
+        g.strokeStyle = "#2e2a36"; g.lineWidth = 4;
+        g.beginPath(); g.moveTo(40, 100); g.lineTo(660, 100); g.stroke();
+        g.fillStyle = "#a02318"; g.font = "bold 44px Georgia, serif";
+        g.fillText("3 SEPT 1939", 350, 158);
+        g.fillStyle = "#2e2a36"; g.font = "bold 76px Georgia, serif";
+        g.fillText("WAR DECLARED", 350, 250);
+        g.strokeStyle = "#8a7a5a"; g.lineWidth = 2;
+        for (let y = 290; y < 480; y += 22) { g.beginPath(); g.moveTo(40, y); g.lineTo(660, y); g.stroke(); }
+      }, 162.3, D0 + 1.05, 68.2, 0, -Math.PI / 2);
+      textPlane("newsDDay", 0.7, 0.5, 700, 500, (g) => {
+        g.fillStyle = "#f6f2e8"; g.fillRect(0, 0, 700, 500);
+        g.fillStyle = "#2e2a36"; g.font = "bold 64px Georgia, serif"; g.textAlign = "center";
+        g.fillText("THE TIMES", 350, 78);
+        g.strokeStyle = "#2e2a36"; g.lineWidth = 4;
+        g.beginPath(); g.moveTo(40, 100); g.lineTo(660, 100); g.stroke();
+        g.fillStyle = "#a02318"; g.font = "bold 44px Georgia, serif";
+        g.fillText("6 JUNE 1944", 350, 158);
+        g.fillStyle = "#2e2a36"; g.font = "bold 120px Georgia, serif";
+        g.fillText("D-DAY", 350, 290);
+        g.fillStyle = "#2e2a36"; g.font = "bold 34px Georgia, serif";
+        g.fillText("ALLIED FORCES LAND", 350, 360);
+        g.fillText("IN NORMANDY", 350, 405);
+      }, 164.8, D0 + 1.05, 67.9, 0, -Math.PI / 2);
       textPlane("growthChart", 1.2, 0.9, 600, 450, (g) => {
         g.fillStyle = "#f6ecd2"; g.fillRect(0, 0, 600, 450);
         g.fillStyle = "#2e2a36"; g.font = "bold 40px serif"; g.textAlign = "center";
